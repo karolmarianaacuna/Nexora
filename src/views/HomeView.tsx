@@ -29,7 +29,7 @@ export function HomeView({ account, onLogout }: HomeViewProps) {
   }
 
   return (
-    <FlowPage eyebrow="TU ESPACIO NEXORA" title={`Hola, ${account.firstName}.`} description="Tu identidad y tu billetera digital, en un solo lugar." hero="wallet">
+    <FlowPage className="nx-flow--home" eyebrow="TU ESPACIO NEXORA" title={`Hola, ${account.firstName}.`} description="Tu identidad y tu billetera digital, en un solo lugar.">
       <div className="nx-balance-card">
         <span>Billetera principal · {wallet?.currency ?? account.preferences.primaryCurrency}</span>
         <strong>{formattedBalance}</strong>

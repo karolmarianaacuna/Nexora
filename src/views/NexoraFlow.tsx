@@ -3,11 +3,12 @@ import type { Account } from '../features/auth/models'
 import { useAuth } from '../context/AuthContext'
 import { AccountActivatedView } from './AccountActivatedView'
 import { HomeView } from './HomeView'
-import { LoginView, RegisterView, VerificationView } from './IdentityViews'
+import { VerificationView } from './IdentityViews'
+import { RegisterView } from './AccessViews'
 import { OnboardingView } from './OnboardingView'
 import { WelcomeView } from './WelcomeView'
 
-type Route = 'welcome' | 'login' | 'register' | 'verification' | 'onboarding' | 'activated' | 'home'
+type Route = 'welcome' | 'register' | 'verification' | 'onboarding' | 'activated' | 'home'
 
 export function NexoraFlow() {
   const { account, pendingAccount } = useAuth()
@@ -28,16 +29,13 @@ export function NexoraFlow() {
   }
 
   if (route === 'welcome') {
-    return <WelcomeView onLogin={() => setRoute('login')} onRegister={() => setRoute('register')} />
-  }
-  if (route === 'login') {
-    return <LoginView onBack={() => setRoute('welcome')} onLogin={onLogin} onRegister={() => setRoute('register')} />
+    return <WelcomeView onLogin={onLogin} onRegister={() => setRoute('register')} />
   }
   if (route === 'register') {
-    return <RegisterView onBack={() => setRoute('welcome')} onLogin={() => setRoute('login')} onRegistered={onRegistered} />
+    return <RegisterView onBack={() => setRoute('welcome')} onLogin={() => setRoute('welcome')} onRegistered={onRegistered} />
   }
   if (route === 'verification' && pendingAccount) {
-    return <VerificationView account={pendingAccount} onBack={() => setRoute('login')} onVerified={() => setRoute('onboarding')} />
+    return <VerificationView account={pendingAccount} onBack={() => setRoute('welcome')} onVerified={() => setRoute('onboarding')} />
   }
   if (route === 'onboarding' && pendingAccount) {
     return <OnboardingView onComplete={onActivated} />
@@ -48,5 +46,5 @@ export function NexoraFlow() {
   if (route === 'home' && account) {
     return <HomeView account={account} onLogout={() => setRoute('welcome')} />
   }
-  return <WelcomeView onLogin={() => setRoute('login')} onRegister={() => setRoute('register')} />
+  return <WelcomeView onLogin={onLogin} onRegister={() => setRoute('register')} />
 }

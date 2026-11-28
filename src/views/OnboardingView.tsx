@@ -123,11 +123,9 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
     3: { title: 'A tu manera.', description: 'Ajusta algunas preferencias de lectura y experiencia.' },
   } as const
   const current = titles[step]
-  const hero = step === 1 ? 'wallet' : step === 2 ? 'passport' : 'success'
-
   return (
-    <FlowPage eyebrow={`Configuración · Paso ${step} de 3`} title={current.title} description={current.description} hero={hero}>
-      <div className="nx-stepper" aria-label={`Paso ${step} de 3`}>
+    <FlowPage className="nx-flow--onboarding" eyebrow={`Configuración · Paso ${step} de 3`} title={current.title} description={current.description}>
+      <div className="nx-stepper nx-onboarding-stepper" aria-label={`Paso ${step} de 3`}>
         {[1, 2, 3].map((item) => (
           <span className={`nx-stepper__step${item <= step ? ' is-active' : ''}`} key={item}>
             <span className="nx-stepper__number">{item}</span>
@@ -135,7 +133,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
           </span>
         ))}
       </div>
-      <form className="nx-form nx-onboarding-form" onSubmit={(event) => void activate(event)}>
+      <form className="nx-form nx-onboarding-form" data-step={step} onSubmit={(event) => void activate(event)}>
         {step === 1 && (
           <>
             <label className="nx-field">

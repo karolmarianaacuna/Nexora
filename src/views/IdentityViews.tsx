@@ -203,7 +203,7 @@ export function VerificationView({ account, onVerified, onBack }: VerificationVi
   }
 
   return (
-    <FlowPage back={onBack} eyebrow="Verificación · Paso 1 de 2" title="Confirma tu cuenta." description={`Ingresa el código de seis dígitos para ${account.email}.`} hero="envelope">
+    <FlowPage className="nx-flow--verification" back={onBack} eyebrow="Verificación · Paso 1 de 2" title="Confirma tu cuenta" description={`Ingresa el código de seis dígitos para ${account.email}.`}>
       <div className="nx-info-card">
         <div><strong>Código de prueba</strong><p>Se genera localmente, vence en 10 minutos y no se envía ningún correo.</p></div>
       </div>
@@ -212,13 +212,16 @@ export function VerificationView({ account, onVerified, onBack }: VerificationVi
           <span>Tu código temporal</span>
           <output aria-label="Código temporal de prueba">{challenge.code}</output>
           <small>Vence a las {new Date(challenge.expiresAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</small>
+          <button className="nx-code-fill" onClick={() => setCode(challenge.code)} type="button">Completar el campo con este código</button>
         </div>
       )}
       <form className="nx-form" onSubmit={(event) => void submit(event)}>
         <FlowField
           autoComplete="one-time-code"
+          className="nx-verification-input"
+          hint="Escribe los 6 números o usa el botón para completar el código de prueba."
           inputMode="numeric"
-          label="Código de 6 dígitos"
+          label="Código temporal (6 números)"
           maxLength={6}
           name="verificationCode"
           onChange={(event) => setCode(event.currentTarget.value.replace(/\D/g, '').slice(0, 6))}
