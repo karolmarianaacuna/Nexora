@@ -5,7 +5,7 @@ import { NotificationsService } from '../src/features/notifications/service.ts'
 import { OnboardingService } from '../src/features/onboarding/service.ts'
 import { PassportService } from '../src/features/passport/service.ts'
 import { WalletService } from '../src/features/wallet/service.ts'
-import { MockProvider } from '../src/infrastructure/providers/mock/provider.ts'
+import { INITIAL_WALLET_BALANCES_MINOR_UNITS, MockProvider } from '../src/infrastructure/providers/mock/provider.ts'
 import type { OnboardingInput, RegisterAccountInput } from '../src/features/auth/models.ts'
 
 const registration: RegisterAccountInput = {
@@ -66,7 +66,7 @@ test('registers with unique identifiers and rejects invalid credentials', async 
   assert.equal(emailLogin.account.id, identity.account.id)
 })
 
-test('verifies, onboards, activates once, and creates isolated zero-balance artifacts', async () => {
+test('verifies, onboards, activates once, and creates isolated simulated-balance artifacts', async () => {
   const services = createServices()
   const identity = await services.auth.register(registration)
   const challenge = await services.auth.requestVerificationCode(identity.account.id)
@@ -86,7 +86,10 @@ test('verifies, onboards, activates once, and creates isolated zero-balance arti
   const active = services.onboarding.complete(identity.account.id, onboardingInput)
   assert.equal(active.status, 'active')
   assert.match(active.nexoraTag, /^@mariaprueba-[A-F0-9]{6}$/)
-  assert.equal(services.wallet.getPrimaryWallet(active.id)?.balanceMinorUnits, 0)
+  assert.equal(
+    services.wallet.getPrimaryWallet(active.id)?.balanceMinorUnits,
+    INITIAL_WALLET_BALANCES_MINOR_UNITS.COP,
+  )
   assert.equal(services.passport.getInitialPassport(active.id)?.status, 'initialized')
   assert.equal(services.notifications.getWelcomeNotification(active.id)?.ownerId, active.id)
 

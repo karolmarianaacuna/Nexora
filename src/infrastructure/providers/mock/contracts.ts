@@ -7,6 +7,7 @@ import type {
   RegisterAccountInput,
   VerificationChallenge,
   Wallet,
+  WalletTransferRecord,
   WelcomeNotification,
 } from '../../../features/auth/models.ts'
 
@@ -31,6 +32,10 @@ export interface MockProviderContract {
   saveOnboardingProgress(userId: string, progress: OnboardingProgress): OnboardingProgress
   activateAccount(userId: string, input: OnboardingInput): Account
   getWallet(userId: string): Wallet | null
+  debitWallet(userId: string, amountMinorUnits: number): Wallet
+  topUpWallet(userId: string, amountMinorUnits: number): Wallet
+  recordTransfer(userId: string, record: WalletTransferRecord): WalletTransferRecord
+  getTransfers(userId: string): readonly WalletTransferRecord[]
   getPassport(userId: string): FinancialPassport | null
   getWelcomeNotification(userId: string): WelcomeNotification | null
 }
