@@ -40,13 +40,15 @@ function useViewport() {
  */
 interface DeviceFrameProps {
   children: ReactNode
+  /** Extiende el contenido por debajo de la barra de estado y el indicador inferior. */
+  fullBleed?: boolean
   /** Contenido decorativo a la izquierda del celular (solo computador) */
   left?: ReactNode
   /** Contenido decorativo a la derecha del celular (solo computador) */
   right?: ReactNode
 }
 
-export function DeviceFrame({ children, left, right }: DeviceFrameProps) {
+export function DeviceFrame({ children, left, right, fullBleed = false }: DeviceFrameProps) {
   const isPhone = useMediaQuery('(max-width: 767px)')
   const { w, h } = useViewport()
 
@@ -58,7 +60,7 @@ export function DeviceFrame({ children, left, right }: DeviceFrameProps) {
     return (
       <div className="nx-phone-real">
         {/* VISTA ACTIVA: el contenido de una pantalla vive en su propio componente. */}
-        <div className="nx-content">{children}</div>
+        <div className={`nx-content${fullBleed ? ' nx-content--full-bleed' : ''}`}>{children}</div>
       </div>
     )
   }
@@ -76,10 +78,10 @@ export function DeviceFrame({ children, left, right }: DeviceFrameProps) {
         <span className="nx-btn nx-btn--vol-down" aria-hidden="true" />
         <span className="nx-btn nx-btn--power" aria-hidden="true" />
 
-        <div className="nx-screen">
+        <div className={`nx-screen${fullBleed ? ' nx-screen--full-bleed' : ''}`}>
           <div className="nx-island" aria-hidden="true" />
           <StatusBar />
-          <div className="nx-content">{children}</div>
+          <div className={`nx-content${fullBleed ? ' nx-content--full-bleed' : ''}`}>{children}</div>
           <div className="nx-home" aria-hidden="true" />
         </div>
       </div>

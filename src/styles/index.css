@@ -123,6 +123,9 @@ body {
   pointer-events: none;
 }
 
+.nx-screen--full-bleed .nx-statusbar { color: #fff; }
+.nx-screen--full-bleed .nx-home { background: #fff; }
+
 /* ===== ESPACIO DE TRABAJO: solo esta área es tuya ===== */
 .nx-content {
   position: absolute;
@@ -132,6 +135,7 @@ body {
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
+.nx-content--full-bleed { inset: 0; }
 .nx-content::-webkit-scrollbar {
   display: none;
 }
@@ -148,6 +152,7 @@ body {
   inset: 0;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
+.nx-phone-real .nx-content--full-bleed { padding: 0; }
 
 /* ===================================================================
    PANELES LATERALES DE MARCA (solo computador)
