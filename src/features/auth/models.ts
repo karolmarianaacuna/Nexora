@@ -75,7 +75,26 @@ export interface Wallet {
   readonly id: string
   readonly ownerId: string
   readonly currency: CurrencyCode
-  readonly balanceMinorUnits: 0
+  readonly balanceMinorUnits: number
+  readonly createdAt: string
+}
+
+export interface WalletTransferRecord {
+  readonly id: string
+  readonly referenceCode: string
+  readonly ownerId: string
+  readonly recipientName: string
+  readonly recipientTag: string
+  readonly targetCountryName: string
+  readonly sourceCurrency: string
+  readonly targetCurrency: string
+  readonly sendAmount: number
+  readonly feeAmount: number
+  readonly totalDebit: number
+  readonly walletDebitMinorUnits: number
+  readonly walletCurrency: CurrencyCode
+  readonly recipientAmount: number
+  readonly routeName: string
   readonly createdAt: string
 }
 

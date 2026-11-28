@@ -1,17 +1,34 @@
 import { useState } from 'react'
 import type { Account } from '../features/auth/models'
+import type { TransferDraft } from '../features/transfers/models'
 import { useAuth } from '../context/AuthContext'
 import { AccountActivatedView } from './AccountActivatedView'
+import { AssistantView } from './AssistantView'
 import { HomeView } from './HomeView'
 import { LoginView, RegisterView, VerificationView } from './IdentityViews'
 import { OnboardingView } from './OnboardingView'
+import { ProtectionView } from './ProtectionView'
+import { TransfersView } from './TransfersView'
 import { WelcomeView } from './WelcomeView'
 
-type Route = 'welcome' | 'login' | 'register' | 'verification' | 'onboarding' | 'activated' | 'home'
+type Route =
+  | 'welcome'
+  | 'login'
+  | 'register'
+  | 'verification'
+  | 'onboarding'
+  | 'activated'
+  | 'home'
+  | 'transfers'
+  | 'protection'
+  | 'assistant'
 
 export function NexoraFlow() {
   const { account, pendingAccount } = useAuth()
   const [route, setRoute] = useState<Route>('welcome')
+  const [transferDraft, setTransferDraft] = useState<TransferDraft | null>(null)
+  const [protectionPrefill, setProtectionPrefill] = useState<string | undefined>(undefined)
+  const [protectionReturnRoute, setProtectionReturnRoute] = useState<'home' | 'transfers' | 'assistant'>('home')
 
   function onLogin(nextAccount: Account) {
     if (nextAccount.status === 'active') setRoute('home')
@@ -25,6 +42,17 @@ export function NexoraFlow() {
 
   function onActivated(_nextAccount: Account) {
     setRoute('activated')
+  }
+
+  function openTransfers(draft?: TransferDraft | null) {
+    setTransferDraft(draft ?? null)
+    setRoute('transfers')
+  }
+
+  function openProtection(prefillText?: string, fromRoute: 'home' | 'transfers' | 'assistant' = 'home') {
+    setProtectionPrefill(prefillText)
+    setProtectionReturnRoute(fromRoute)
+    setRoute('protection')
   }
 
   if (route === 'welcome') {
@@ -45,8 +73,60 @@ export function NexoraFlow() {
   if (route === 'activated' && account) {
     return <AccountActivatedView account={account} onContinue={() => setRoute('home')} />
   }
+  if (route === 'transfers' && account) {
+    return (
+      <TransfersView
+        initialDraft={transferDraft}
+        onBack={() => {
+          setTransferDraft(null)
+          setRoute('home')
+        }}
+        onOpenProtection={(prefillText) => openProtection(prefillText, 'transfers')}
+      />
+    )
+  }
+  if (route === 'protection' && account) {
+    return (
+      <ProtectionView
+        initialMessage={protectionPrefill}
+        onBack={() => {
+          setProtectionPrefill(undefined)
+          setRoute(protectionReturnRoute)
+        }}
+        onReturnToTransfer={
+          protectionReturnRoute === 'transfers'
+            ? () => {
+                setProtectionPrefill(undefined)
+                setRoute('transfers')
+              }
+            : undefined
+        }
+      />
+    )
+  }
+  if (route === 'assistant' && account) {
+    return (
+      <AssistantView
+        onBack={() => setRoute('home')}
+        onOpenProtection={(prefillText) => openProtection(prefillText, 'assistant')}
+        onOpenTransferDraft={(draft) => openTransfers(draft)}
+      />
+    )
+  }
   if (route === 'home' && account) {
-    return <HomeView account={account} onLogout={() => setRoute('welcome')} />
+    return (
+      <HomeView
+        account={account}
+        onLogout={() => {
+          setTransferDraft(null)
+          setProtectionPrefill(undefined)
+          setRoute('welcome')
+        }}
+        onOpenAssistant={() => setRoute('assistant')}
+        onOpenProtection={() => openProtection(undefined, 'home')}
+        onOpenTransfers={() => openTransfers(null)}
+      />
+    )
   }
   return <WelcomeView onLogin={() => setRoute('login')} onRegister={() => setRoute('register')} />
 }

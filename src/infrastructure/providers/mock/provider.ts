@@ -1,6 +1,7 @@
 import { AppError } from '../../../shared/errors/AppError.ts'
 import type {
   Account,
+  CurrencyCode,
   FinancialPassport,
   MockSession,
   OnboardingInput,
@@ -8,6 +9,7 @@ import type {
   RegisterAccountInput,
   VerificationChallenge,
   Wallet,
+  WalletTransferRecord,
   WelcomeNotification,
 } from '../../../features/auth/models.ts'
 import {
@@ -39,6 +41,17 @@ const DEFAULT_ACCESSIBILITY = {
   reducedMotion: false,
 } as const
 
+export const INITIAL_WALLET_BALANCES_MINOR_UNITS: Readonly<Record<CurrencyCode, number>> = {
+  COP: 150000000, // $1.500.000 COP
+  USD: 50000, // US$500.00
+  ARS: 60000000, // $600.000 ARS
+  CLP: 45000000, // $450.000 CLP
+  BRL: 250000, // R$2.500,00 BRL
+  MXN: 900000, // $9.000,00 MXN
+  PEN: 180000, // S/1.800,00 PEN
+  EUR: 45000, // €450,00 EUR
+}
+
 export class MockProvider implements MockProviderContract {
   private readonly accounts = new Map<string, Account>()
   private readonly credentialsByUser = new Map<string, StoredCredential>()
@@ -46,6 +59,7 @@ export class MockProvider implements MockProviderContract {
   private readonly challenges = new Map<string, StoredChallenge>()
   private readonly onboarding = new Map<string, OnboardingProgress>()
   private readonly wallets = new Map<string, Wallet>()
+  private readonly transfers = new Map<string, WalletTransferRecord[]>()
   private readonly passports = new Map<string, FinancialPassport>()
   private readonly notifications = new Map<string, WelcomeNotification>()
 
@@ -185,9 +199,10 @@ export class MockProvider implements MockProviderContract {
       id: randomId(),
       ownerId: userId,
       currency: input.primaryCurrency,
-      balanceMinorUnits: 0,
+      balanceMinorUnits: INITIAL_WALLET_BALANCES_MINOR_UNITS[input.primaryCurrency] ?? 50000,
       createdAt: now,
     })
+    this.transfers.set(userId, [])
     this.passports.set(userId, {
       id: randomId(),
       ownerId: userId,
@@ -207,6 +222,49 @@ export class MockProvider implements MockProviderContract {
 
   getWallet(userId: string): Wallet | null {
     return this.wallets.get(userId) ?? null
+  }
+
+  debitWallet(userId: string, amountMinorUnits: number): Wallet {
+    const wallet = this.wallets.get(userId)
+    if (!wallet) throw new AppError('WALLET_NOT_FOUND', 'No se encontró la billetera de la cuenta.')
+    const cleanAmount = Math.round(amountMinorUnits)
+    if (!Number.isFinite(cleanAmount) || cleanAmount <= 0) {
+      throw new AppError('INVALID_AMOUNT', 'El monto a descontar debe ser mayor a cero.')
+    }
+    if (cleanAmount > wallet.balanceMinorUnits) {
+      throw new AppError('INSUFFICIENT_BALANCE', 'El monto supera tu saldo disponible simulado.')
+    }
+    const updated: Wallet = {
+      ...wallet,
+      balanceMinorUnits: wallet.balanceMinorUnits - cleanAmount,
+    }
+    this.wallets.set(userId, updated)
+    return updated
+  }
+
+  topUpWallet(userId: string, amountMinorUnits: number): Wallet {
+    const wallet = this.wallets.get(userId)
+    if (!wallet) throw new AppError('WALLET_NOT_FOUND', 'No se encontró la billetera de la cuenta.')
+    const cleanAmount = Math.round(amountMinorUnits)
+    if (!Number.isFinite(cleanAmount) || cleanAmount <= 0) {
+      throw new AppError('INVALID_AMOUNT', 'El monto a recargar debe ser mayor a cero.')
+    }
+    const updated: Wallet = {
+      ...wallet,
+      balanceMinorUnits: wallet.balanceMinorUnits + cleanAmount,
+    }
+    this.wallets.set(userId, updated)
+    return updated
+  }
+
+  recordTransfer(userId: string, record: WalletTransferRecord): WalletTransferRecord {
+    const existing = this.transfers.get(userId) ?? []
+    this.transfers.set(userId, [record, ...existing])
+    return record
+  }
+
+  getTransfers(userId: string): readonly WalletTransferRecord[] {
+    return this.transfers.get(userId) ?? []
   }
 
   getPassport(userId: string): FinancialPassport | null {
