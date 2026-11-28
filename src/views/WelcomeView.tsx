@@ -1,10 +1,23 @@
-/** Vista inicial mínima. Las demás vistas se crean en archivos separados. */
-export function WelcomeView() {
+import { FlowButton, FlowPage } from '../components/flow/FlowPrimitives'
+
+interface WelcomeViewProps {
+  readonly onLogin: () => void
+  readonly onRegister: () => void
+}
+
+export function WelcomeView({ onLogin, onRegister }: WelcomeViewProps) {
   return (
-    <main className="flex min-h-full items-center justify-center bg-white px-6 text-center">
-      <h1 className="text-5xl font-extrabold tracking-tight text-petroleo">
-        Hola, <span className="text-coral">mundo.</span>
-      </h1>
-    </main>
+    <FlowPage
+      eyebrow="Plata sin fronteras"
+      title="Tu dinero. Tu mundo."
+      description="Explora una nueva forma de relacionarte con tus finanzas, estés donde estés."
+      hero="wallet"
+    >
+      <div className="nx-welcome-actions">
+        <FlowButton onClick={onRegister} type="button">Crear mi cuenta</FlowButton>
+        <FlowButton onClick={onLogin} type="button" variant="secondary">Iniciar sesión</FlowButton>
+      </div>
+      <p className="nx-form-note nx-welcome-note">Prototipo de Nexora · Usa únicamente datos ficticios.</p>
+    </FlowPage>
   )
 }

@@ -1,0 +1,247 @@
+import { AppError } from '../../../shared/errors/AppError.ts'
+import type {
+  Account,
+  FinancialPassport,
+  MockSession,
+  OnboardingInput,
+  OnboardingProgress,
+  RegisterAccountInput,
+  VerificationChallenge,
+  Wallet,
+  WelcomeNotification,
+} from '../../../features/auth/models.ts'
+import {
+  hashVerificationCode,
+  randomId,
+  randomTagSuffix,
+  randomVerificationCode,
+  verifyCode,
+  verifyPassword,
+} from './crypto.ts'
+import type { MockProviderContract, PasswordCredential, SessionIdentity } from './contracts.ts'
+
+interface StoredCredential extends PasswordCredential {
+  readonly userId: string
+}
+
+interface StoredChallenge extends PasswordCredential {
+  readonly expiresAt: number
+  attempts: number
+}
+
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000
+const CHALLENGE_TTL_MS = 10 * 60 * 1000
+const DEFAULT_ACCESSIBILITY = {
+  experience: 'essential',
+  textSize: 'normal',
+  highContrast: false,
+  simpleExplanations: true,
+  reducedMotion: false,
+} as const
+
+export class MockProvider implements MockProviderContract {
+  private readonly accounts = new Map<string, Account>()
+  private readonly credentialsByUser = new Map<string, StoredCredential>()
+  private readonly sessions = new Map<string, MockSession>()
+  private readonly challenges = new Map<string, StoredChallenge>()
+  private readonly onboarding = new Map<string, OnboardingProgress>()
+  private readonly wallets = new Map<string, Wallet>()
+  private readonly passports = new Map<string, FinancialPassport>()
+  private readonly notifications = new Map<string, WelcomeNotification>()
+
+  async register(input: RegisterAccountInput, credential: PasswordCredential): Promise<SessionIdentity> {
+    const aliasTaken = [...this.accounts.values()].some((account) => account.alias === input.alias)
+    const emailTaken = [...this.accounts.values()].some((account) => account.email === input.email)
+    if (aliasTaken || emailTaken) {
+      throw new AppError('DUPLICATE_ACCOUNT', 'Ese nombre de usuario o correo ya está registrado.')
+    }
+
+    const now = new Date()
+    const account: Account = {
+      id: randomId(),
+      firstName: input.firstName,
+      lastName: input.lastName,
+      displayName: `${input.firstName} ${input.lastName}`,
+      alias: input.alias,
+      email: input.email,
+      nexoraTag: '',
+      status: 'pending_verification',
+      preferences: {
+        countryCode: 'CO',
+        primaryCurrency: 'COP',
+        locale: 'es-CO',
+        financialInterests: [],
+        accessibility: { ...DEFAULT_ACCESSIBILITY },
+      },
+      createdAt: now.toISOString(),
+    }
+
+    this.accounts.set(account.id, account)
+    this.credentialsByUser.set(account.id, { ...credential, userId: account.id })
+    return { account, session: this.createSession(account.id, now) }
+  }
+
+  async login(identifier: string, password: string): Promise<SessionIdentity> {
+    const normalized = identifier.trim().toLowerCase()
+    const account = [...this.accounts.values()].find(
+      (candidate) => candidate.email === normalized || candidate.alias === normalized,
+    )
+    const credential = account ? this.credentialsByUser.get(account.id) : undefined
+    const isValid = credential ? await verifyPassword(password, credential.salt, credential.hash) : false
+    if (!account || !credential || !isValid) {
+      throw new AppError('INVALID_CREDENTIALS', 'No se pudo iniciar sesión con esos datos.')
+    }
+    return { account, session: this.createSession(account.id) }
+  }
+
+  getCurrentUser(sessionId: string): Account {
+    const session = this.sessions.get(sessionId)
+    if (!session || Date.parse(session.expiresAt) <= Date.now()) {
+      this.sessions.delete(sessionId)
+      throw new AppError('SESSION_EXPIRED', 'La sesión ya no está disponible. Inicia sesión nuevamente.')
+    }
+    const account = this.accounts.get(session.userId)
+    if (!account) throw new AppError('USER_NOT_FOUND', 'No se encontró la cuenta de la sesión.')
+    return account
+  }
+
+  logout(sessionId: string): void {
+    this.sessions.delete(sessionId)
+  }
+
+  async requestVerificationCode(userId: string): Promise<VerificationChallenge> {
+    const account = this.requireAccount(userId)
+    if (account.status !== 'pending_verification') {
+      throw new AppError('INVALID_STATE_TRANSITION', 'La cuenta no requiere verificación.')
+    }
+    const code = randomVerificationCode()
+    const { salt, hash } = await hashVerificationCode(code)
+    const expiresAt = Date.now() + CHALLENGE_TTL_MS
+    this.challenges.set(userId, { salt, hash, expiresAt, attempts: 0 })
+    return { code, expiresAt: new Date(expiresAt).toISOString() }
+  }
+
+  async verifyAccount(userId: string, code: string): Promise<Account> {
+    const account = this.requireAccount(userId)
+    if (account.status !== 'pending_verification') {
+      throw new AppError('INVALID_STATE_TRANSITION', 'La cuenta no requiere verificación.')
+    }
+    const challenge = this.challenges.get(userId)
+    if (!challenge || challenge.expiresAt <= Date.now()) {
+      this.challenges.delete(userId)
+      throw new AppError('VERIFICATION_CODE_EXPIRED', 'El código venció. Genera uno nuevo.')
+    }
+    const matches = await verifyCode(code, challenge.salt, challenge.hash)
+    if (!matches) {
+      challenge.attempts += 1
+      if (challenge.attempts >= 5) this.challenges.delete(userId)
+      throw new AppError('INVALID_VERIFICATION_CODE', 'El código no es válido.')
+    }
+    this.challenges.delete(userId)
+    const verified: Account = { ...account, status: 'pending_onboarding' }
+    this.accounts.set(userId, verified)
+    return verified
+  }
+
+  getOnboardingProgress(userId: string): OnboardingProgress {
+    this.requireAccount(userId, 'pending_onboarding')
+    return this.onboarding.get(userId) ?? { currentStep: 1, preferences: {} }
+  }
+
+  saveOnboardingProgress(userId: string, progress: OnboardingProgress): OnboardingProgress {
+    this.requireAccount(userId, 'pending_onboarding')
+    const previous = this.getOnboardingProgress(userId)
+    const saved: OnboardingProgress = {
+      currentStep: progress.currentStep,
+      preferences: { ...previous.preferences, ...progress.preferences },
+    }
+    this.onboarding.set(userId, saved)
+    return saved
+  }
+
+  activateAccount(userId: string, input: OnboardingInput): Account {
+    const account = this.requireAccount(userId)
+    if (account.status === 'active') return account
+    if (account.status !== 'pending_onboarding') {
+      throw new AppError('INVALID_STATE_TRANSITION', 'Verifica la cuenta antes de activarla.')
+    }
+
+    const now = new Date().toISOString()
+    const active: Account = {
+      ...account,
+      status: 'active',
+      nexoraTag: this.createNexoraTag(account.alias),
+      preferences: {
+        countryCode: input.countryCode,
+        primaryCurrency: input.primaryCurrency,
+        locale: `${input.language}-${input.countryCode}`,
+        financialInterests: [...input.financialInterests],
+        accessibility: { ...input.accessibility },
+      },
+    }
+
+    this.accounts.set(userId, active)
+    this.wallets.set(userId, {
+      id: randomId(),
+      ownerId: userId,
+      currency: input.primaryCurrency,
+      balanceMinorUnits: 0,
+      createdAt: now,
+    })
+    this.passports.set(userId, {
+      id: randomId(),
+      ownerId: userId,
+      status: 'initialized',
+      createdAt: now,
+    })
+    this.notifications.set(userId, {
+      id: randomId(),
+      ownerId: userId,
+      title: 'Te damos la bienvenida a Nexora',
+      message: 'Tu identidad digital y billetera inicial están listas.',
+      createdAt: now,
+    })
+    this.onboarding.delete(userId)
+    return active
+  }
+
+  getWallet(userId: string): Wallet | null {
+    return this.wallets.get(userId) ?? null
+  }
+
+  getPassport(userId: string): FinancialPassport | null {
+    return this.passports.get(userId) ?? null
+  }
+
+  getWelcomeNotification(userId: string): WelcomeNotification | null {
+    return this.notifications.get(userId) ?? null
+  }
+
+  private requireAccount(userId: string, expectedStatus?: Account['status']): Account {
+    const account = this.accounts.get(userId)
+    if (!account) throw new AppError('USER_NOT_FOUND', 'No se encontró la cuenta.')
+    if (expectedStatus && account.status !== expectedStatus) {
+      throw new AppError('INVALID_STATE_TRANSITION', 'El estado de la cuenta no permite esta acción.')
+    }
+    return account
+  }
+
+  private createSession(userId: string, now = new Date()): MockSession {
+    const session: MockSession = {
+      id: randomId(),
+      userId,
+      expiresAt: new Date(now.getTime() + SESSION_TTL_MS).toISOString(),
+    }
+    this.sessions.set(session.id, session)
+    return session
+  }
+
+  private createNexoraTag(alias: string): string {
+    const base = alias.replace(/[^a-z0-9]/g, '').slice(0, 16)
+    let tag = `@${base}-${randomTagSuffix()}`
+    while ([...this.accounts.values()].some((account) => account.nexoraTag === tag)) {
+      tag = `@${base}-${randomTagSuffix()}`
+    }
+    return tag
+  }
+}

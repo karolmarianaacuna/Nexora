@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { DeviceFrame } from './components/DeviceFrame'
 import { LeftPanel, RightPanel } from './components/SidePanels'
+import { AuthProvider } from './context/AuthContext'
+import { NexoraFlow } from './views/NexoraFlow'
 import { SplashScreen } from './views/SplashScreen'
-import { WelcomeView } from './views/WelcomeView'
 
 type SplashPhase = 'showing' | 'leaving' | 'done'
 
@@ -35,11 +36,12 @@ export default function App() {
   }, [])
 
   return (
-    <DeviceFrame left={<LeftPanel />} right={<RightPanel />} fullBleed={splashPhase !== 'done'}>
-      {/* El splash vuelve a mostrarse en cada carga completa de la página. */}
-      {splashPhase === 'done'
-        ? <WelcomeView />
-        : <SplashScreen onComplete={finishSplash} reducedMotion={reducedMotion} exiting={splashPhase === 'leaving'} />}
-    </DeviceFrame>
+    <AuthProvider>
+      <DeviceFrame left={<LeftPanel />} right={<RightPanel />} fullBleed={splashPhase !== 'done'}>
+        {splashPhase === 'done'
+          ? <NexoraFlow />
+          : <SplashScreen onComplete={finishSplash} reducedMotion={reducedMotion} exiting={splashPhase === 'leaving'} />}
+      </DeviceFrame>
+    </AuthProvider>
   )
 }
