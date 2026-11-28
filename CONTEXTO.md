@@ -25,11 +25,11 @@ Teléfono:   vista activa a pantalla completa
 
 | Área | Archivos | Regla de trabajo |
 |---|---|---|
-| Vista que ve el usuario | `plantilla-celular/plantilla/src/views/` | Cada pantalla nueva va en su propio componente. |
-| Integración y selección de la vista | `plantilla-celular/plantilla/src/App.tsx` | Lo modifica solo la persona integradora. |
-| Marco, área de contenido, notch y barra de estado | `plantilla-celular/plantilla/src/components/DeviceFrame.tsx` | Infraestructura compartida; no modificar para resolver estilos locales de una vista. |
-| Paneles externos de marca | `plantilla-celular/plantilla/src/components/SidePanels.tsx` | Infraestructura visual compartida; no son pantallas de la app. |
-| Tema, Tailwind y estilos del marco | `plantilla-celular/plantilla/src/styles/index.css` | Estilos globales compartidos; coordinar cualquier cambio. |
+| Vista que ve el usuario | `src/views/` | Cada pantalla nueva va en su propio componente. |
+| Integración y selección de la vista | `src/App.tsx` | Lo modifica solo la persona integradora. |
+| Marco, área de contenido, notch y barra de estado | `src/components/DeviceFrame.tsx` | Infraestructura compartida; no modificar para resolver estilos locales de una vista. |
+| Paneles externos de marca | `src/components/SidePanels.tsx` | Infraestructura visual compartida; no son pantallas de la app. |
+| Tema, Tailwind y estilos del marco | `src/styles/index.css` | Estilos globales compartidos; coordinar cualquier cambio. |
 
 Las vistas no deben renderizar su propio `DeviceFrame`, barra de estado ni notch. `App.tsx` compone la plantilla y muestra la vista elegida. El contenido de una vista se entrega como `children` a `DeviceFrame`.
 
@@ -47,25 +47,25 @@ Las vistas no deben renderizar su propio `DeviceFrame`, barra de estado ni notch
 
 ## 3. Estructura actual y estructura futura
 
-La raíz del repositorio Git contiene este documento, `README.md` y la carpeta `plantilla/`. La aplicación Vite vive en `plantilla/`.
+La raíz del repositorio Git es también la raíz de la aplicación Vite. `package.json`, `src/`, `public/`, `README.md` y este `CONTEXTO.md` están en el mismo nivel. No hay que entrar a una subcarpeta para instalar o ejecutar la app.
 
 ```text
-plantilla-celular/
+Nexora/
 ├── README.md                     # Guía para ejecutar y colaborar
 ├── CONTEXTO.md                   # Producto, arquitectura y acuerdos del equipo
-└── plantilla/                    # Raíz de la aplicación Vite
-    ├── package.json
-    ├── public/                   # Logos y recursos estáticos
-    └── src/
-        ├── main.tsx              # Punto de entrada React; importa estilos globales
-        ├── App.tsx               # Integración y selección de vista
-        ├── components/
-        │   ├── DeviceFrame.tsx   # Marco y área de pantalla
-        │   └── SidePanels.tsx    # Paneles externos para escritorio
-        ├── views/
-        │   └── WelcomeView.tsx   # Única vista de ejemplo implementada
-        └── styles/
-            └── index.css         # Tailwind, tokens y estilos compartidos
+├── package.json                  # Scripts y dependencias de la app
+├── index.html
+├── public/                       # Logos y recursos estáticos
+└── src/
+    ├── main.tsx                  # Punto de entrada React; importa estilos globales
+    ├── App.tsx                   # Integración y selección de vista
+    ├── components/
+    │   ├── DeviceFrame.tsx       # Marco y área de pantalla
+    │   └── SidePanels.tsx        # Paneles externos para escritorio
+    ├── views/
+    │   └── WelcomeView.tsx       # Única vista de ejemplo implementada
+    └── styles/
+        └── index.css             # Tailwind, tokens y estilos compartidos
 ```
 
 Carpetas como `features/`, `services/`, `mocks/` y `types/` pueden proponerse cuando una necesidad concreta lo requiera. **No existen todavía en esta plantilla**; acordar su diseño antes de crearlas para evitar estructuras duplicadas.
@@ -87,7 +87,7 @@ Estos módulos son el alcance conceptual previsto. Cada uno debe implementarse c
 
 ### Asignación sugerida por vista
 
-Los archivos futuros se crean en `plantilla/src/views/`. La asignación debe anotarse en el tablero del equipo antes de comenzar; una persona es dueña de cada archivo durante ese trabajo.
+Los archivos futuros se crean en `src/views/`. La asignación debe anotarse en el tablero del equipo antes de comenzar; una persona es dueña de cada archivo durante ese trabajo.
 
 | Vista / persona responsable | Archivos propios | Alcance |
 |---|---|---|
@@ -104,7 +104,7 @@ Los nombres de las personas se acuerdan entre el equipo; esta tabla define lími
 ## 5. Cómo trabajar en una vista
 
 1. Confirmar con el equipo la vista asignada y registrar quién modifica sus archivos.
-2. Crear un componente independiente `NombreView.tsx` en `plantilla/src/views/`.
+2. Crear un componente independiente `NombreView.tsx` en `src/views/`.
 3. Mantener en ese componente el JSX y el estado local de la pantalla. No copiar la pantalla dentro de `App.tsx`.
 4. Crear un CSS junto al componente solo cuando Tailwind no alcance. Importarlo desde esa vista y usar nombres de clase con un prefijo propio, por ejemplo `transfers-summary`.
 5. No renderizar `DeviceFrame` desde la vista. La persona integradora le pasa la vista a la plantilla.
@@ -136,7 +136,7 @@ export function HomeView() {
 
 ## 7. Tailwind y estilos
 
-Tailwind CSS v4 se carga desde `plantilla/src/styles/index.css`; los colores personalizados también se definen allí. Usar utilidades en `className`:
+Tailwind CSS v4 se carga desde `src/styles/index.css`; los colores personalizados también se definen allí. Usar utilidades en `className`:
 
 ```tsx
 <main className="flex min-h-full items-center justify-center bg-white px-6 text-center">
@@ -159,12 +159,11 @@ Usar modificadores responsive de Tailwind si una composición lo necesita (`text
 
 ## 8. Integración, comandos y revisión
 
-La persona integradora conserva `plantilla/src/App.tsx` como punto de composición: importa la vista elegida y la coloca dentro de `<DeviceFrame>`. La navegación entre vistas, si se agrega, se decide centralmente; no hay que asumir que React Router está instalado.
+La persona integradora conserva `src/App.tsx` como punto de composición: importa la vista elegida y la coloca dentro de `<DeviceFrame>`. La navegación entre vistas, si se agrega, se decide centralmente; no hay que asumir que React Router está instalado.
 
 Desde la raíz del repositorio:
 
 ```bash
-cd plantilla
 npm install
 npm run dev
 npm run build
@@ -195,7 +194,7 @@ Antes de combinar una vista, revisar los archivos modificados, validar que no se
 | Marfil | `#F8F7F3` | Fondo complementario |
 | Salmón | `#EB927D` | Acento de tarjeta |
 
-La plantilla usa React, TypeScript, Vite y Tailwind CSS v4. Los logos están en `plantilla/public/`. Belo, MPC y servicios de IA son integraciones previstas, pendientes de documentación y backend; hasta entonces, usar datos simulados. No asumir que bibliotecas como React Router o Lucide están instaladas: confirmar `package.json` antes de importarlas.
+La plantilla usa React, TypeScript, Vite y Tailwind CSS v4. Los logos están en `public/`. Belo, MPC y servicios de IA son integraciones previstas, pendientes de documentación y backend; hasta entonces, usar datos simulados. No asumir que bibliotecas como React Router o Lucide están instaladas: confirmar `package.json` antes de importarlas.
 
 ## Instrucciones para asistentes de IA
 
