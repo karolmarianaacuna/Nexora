@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
-const SCREEN_W = 393 // ancho interior del celular
+const SCREEN_W = 368 // ancho interior del marco compacto de escritorio
 const BEZEL = 11
 
 function useMediaQuery(query: string) {
@@ -52,9 +52,9 @@ export function DeviceFrame({ children, left, right, fullBleed = false }: Device
   const isPhone = useMediaQuery('(max-width: 767px)')
   const { w, h } = useViewport()
 
-  // El marco mide 415 × 874 px contando el bisel. Calculamos con sus medidas
-  // exteriores para que también quepan los botones y el borde en ventanas bajas.
-  const scale = Math.min(1, Math.max(0, (h - 96) / 874), Math.max(0, (w - 32) / (SCREEN_W + BEZEL * 2)))
+  // El marco compacto de escritorio mide 390 × 820 px; la app móvil real
+  // conserva el tamaño que reporta el dispositivo. Escalamos el marco para que quepa.
+  const scale = Math.min(0.82, Math.max(0, (h - 96) / (820 + BEZEL * 2)), Math.max(0, (w - 32) / (SCREEN_W + BEZEL * 2)))
 
   if (isPhone) {
     return (

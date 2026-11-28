@@ -31,7 +31,8 @@ export function AccountActivatedView({ account, onContinue }: AccountActivatedVi
     : 'No disponible'
 
   return (
-    <FlowPage eyebrow="¡Todo listo!" title="Tu cuenta está activa." description="Tu identidad y billetera inicial están listas en el proveedor de prueba." hero="success">
+    <FlowPage className="nx-flow--activated" eyebrow="REGISTRO COMPLETADO" title="¡Cuenta lista!" description="Ya puedes empezar a usar Nexora.">
+      <div aria-live="polite" className="nx-success-dialog" role="status">
       <div className="nx-activated-badge" aria-hidden="true">✓</div>
       <div className="nx-tag-card">
         <span className="nx-tag-card__label">TU NEXORA TAG</span>
@@ -48,12 +49,13 @@ export function AccountActivatedView({ account, onContinue }: AccountActivatedVi
       {copyError && <FormError>{copyError}</FormError>}
       <div className="nx-info-card">
         <div>
-          <strong>{passport ? 'Pasaporte financiero inicializado' : 'Pasaporte no disponible'}</strong>
-          <p>{notification?.message ?? 'Tu cuenta de prueba está lista para continuar.'}</p>
+          <strong>{passport ? 'Pasaporte financiero listo' : 'Pasaporte no disponible'}</strong>
+          <p>{notification?.message ?? 'Tu cuenta de prueba está lista.'}</p>
         </div>
       </div>
-      <p className="nx-form-note">Los datos son ficticios, viven en memoria y se reinician al recargar. No se mueve dinero real.</p>
+      <p className="nx-form-note">Cuenta de prueba · Sin dinero real</p>
       <FlowButton onClick={onContinue} type="button">Ir a mi inicio</FlowButton>
+      </div>
     </FlowPage>
   )
 }
