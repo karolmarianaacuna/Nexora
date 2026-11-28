@@ -1,0 +1,290 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-petroleo: #193842;
+  --color-oceano: #24515c;
+  --color-coral: #e45b38;
+  --color-menta: #d3ebdd;
+  --color-marfil: #f8f7f3;
+  --color-salmon: #eb927d;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  overflow: hidden;
+  background: #f8f7f3;
+  color: #193842;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== Fondo del computador ===== */
+.nx-stage {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #f8f7f3;
+}
+
+/* ===== Cuerpo del celular ===== */
+.nx-device {
+  position: relative;
+  box-sizing: border-box;
+  width: 415px;
+  height: 874px;
+  align-self: start;
+  justify-self: center;
+  margin-top: 18px;
+  padding: 11px;
+  border-radius: 60px;
+  background: #121a1d;
+  box-shadow:
+    inset 0 0 0 1.5px #3b464b,
+    0 0 0 1px #0b1012,
+    0 40px 80px -40px rgb(25 56 66 / 0.45);
+  transform: scale(var(--nx-device-scale, 1));
+  transform-origin: top center;
+}
+
+.nx-btn {
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: #1b2428;
+}
+.nx-btn--action { left: -3px; top: 118px; height: 30px; }
+.nx-btn--vol-up { left: -3px; top: 170px; height: 56px; }
+.nx-btn--vol-down { left: -3px; top: 238px; height: 56px; }
+.nx-btn--power { right: -3px; top: 196px; height: 88px; }
+
+/* ===== Pantalla ===== */
+.nx-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 49px;
+  overflow: hidden;
+  background: #fff;
+  transform: translateZ(0); /* los position:fixed quedan dentro de la pantalla */
+}
+
+.nx-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 124px;
+  height: 36px;
+  transform: translateX(-50%);
+  border-radius: 20px;
+  background: #000;
+  z-index: 20;
+}
+
+.nx-statusbar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 54px;
+  padding: 0 30px 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  color: #193842;
+  z-index: 20;
+  pointer-events: none;
+}
+.nx-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nx-home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 134px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: #193842;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* ===== ESPACIO DE TRABAJO: solo esta área es tuya ===== */
+.nx-content {
+  position: absolute;
+  inset: 54px 0 22px 0; /* debajo de la barra de estado y encima de la barra de inicio */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.nx-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== Celular real: sin marco ===== */
+.nx-phone-real {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  background: #fff;
+  overflow: hidden;
+}
+.nx-phone-real .nx-content {
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ===================================================================
+   PANELES LATERALES DE MARCA (solo computador)
+   El celular queda al centro, sobre la división oscuro / claro.
+   =================================================================== */
+.nx-stage {
+  --nx-phone-half: 208px; /* mitad del ancho del celular */
+  --nx-gap: clamp(32px, 4vw, 72px);
+}
+.nx-device {
+  z-index: 2;
+}
+
+.nx-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+}
+.nx-side--left { left: 0; }
+.nx-side--right { right: 0; }
+
+.nx-panel {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-family: "Montserrat", var(--font-sans);
+}
+.nx-panel__body {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+}
+
+/* ----- Izquierda: oscuro ----- */
+.nx-panel--dark {
+  background: radial-gradient(120% 90% at 0% 0%, #1a3e48 0%, #234f5b 55%, #24515c 100%);
+  padding: 48px calc(var(--nx-phone-half) + var(--nx-gap)) 48px clamp(32px, 5vw, 96px);
+  align-items: flex-end;
+}
+.nx-panel--dark .nx-panel__body {
+  width: 100%;
+}
+.nx-rings {
+  position: absolute;
+  top: -22%;
+  left: -18%;
+  width: 70%;
+  max-width: 560px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.07;
+  stroke-width: 34;
+}
+.nx-headline {
+  margin: 0;
+  font-size: clamp(30px, 2.75vw, 56px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.nx-headline span {
+  display: block;
+}
+.nx-lead {
+  margin: 22px 0 0;
+  max-width: 34ch;
+  font-size: clamp(14px, 1.05vw, 18px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.nx-pill {
+  display: inline-block;
+  margin-top: 32px;
+  padding: 16px 30px;
+  border-radius: 999px;
+  background: #2d6370;
+  color: #fff;
+  font-size: clamp(14px, 1vw, 17px);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.nx-panel__logo-chip {
+  position: absolute;
+  left: clamp(32px, 5vw, 96px);
+  bottom: 36px;
+  height: 30px;
+  width: auto;
+}
+
+/* ----- Derecha: claro ----- */
+.nx-panel--light {
+  background: #ffffff;
+  padding: 48px clamp(32px, 5vw, 96px) 48px calc(var(--nx-phone-half) + var(--nx-gap));
+}
+.nx-panel__logo-img {
+  position: absolute;
+  top: 36px;
+  right: clamp(32px, 5vw, 96px);
+  height: 30px;
+  width: auto;
+}
+.nx-statement {
+  margin: 0 0 18vh;
+  color: #24515c;
+  font-size: clamp(22px, 1.95vw, 38px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.nx-swoosh {
+  position: absolute;
+  left: calc(var(--nx-phone-half) + var(--nx-gap) * 0.2);
+  bottom: -6%;
+  width: min(40vh, 52%);
+  fill: none;
+  stroke: #e57b65;
+  stroke-width: 46;
+  stroke-linecap: round;
+}
+.nx-panel__tag {
+  position: absolute;
+  right: clamp(32px, 5vw, 96px);
+  bottom: 32px;
+  color: #24515c;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Pantallas medianas: se ocultan textos largos, queda el fondo de marca */
+@media (max-width: 1180px) {
+  .nx-statement, .nx-lead, .nx-pill, .nx-panel__tag { display: none; }
+  .nx-headline { font-size: clamp(22px, 2.6vw, 30px); }
+}
+@media (max-width: 960px) {
+  .nx-panel__body, .nx-panel__logo-img, .nx-panel__logo-chip { display: none; }
+}
