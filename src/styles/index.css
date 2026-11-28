@@ -8,6 +8,21 @@
   --color-menta: #d3ebdd;
   --color-marfil: #f8f7f3;
   --color-salmon: #eb927d;
+
+  /* Bolsillo familiar (src/views/bolsillo): nombres propios del módulo apuntando a la paleta de Nexora */
+  --color-nexus-50: #f1f8f4;
+  --color-nexus-100: var(--color-menta);
+  --color-nexus-200: #bfe0cd;
+  --color-nexus-300: #a3d3b9;
+  --color-nexus-500: var(--color-oceano);
+  --color-nexus-600: var(--color-petroleo);
+  --color-nexus-700: #12292f;
+  --color-nexus-900: #0e2026;
+  --color-tinta: var(--color-petroleo);
+  --color-tinta-suave: #5b6b78;
+  --color-coral-suave: #fbe3dc;
+  --color-borde: #e3ebe6;
+  --shadow-tarjeta: 0 6px 24px -12px rgb(25 56 66 / 0.2);
 }
 
 html,
