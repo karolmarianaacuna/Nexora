@@ -42,3 +42,11 @@ export function NexoraIllustration({ kind }: { readonly kind: NexoraIllustration
 export function NexoraWordmark() {
   return <span aria-label="Nexora" className="nx-wordmark">nexora<span>.</span></span>
 }
+
+export function NexoraMark() {
+  return (
+    <svg aria-hidden="true" className="nx-brand-mark" fill="none" viewBox="12 14 40 36">
+      <path d="M15 47V17l34 30V17" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="7" />
+    </svg>
+  )
+}

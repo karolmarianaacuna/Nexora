@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Account, Wallet } from '../features/auth/models'
 import type { TransferCurrency } from '../features/transfers/models'
-import { formatMoney } from '../features/transfers/service'
+import { convertToWalletMinorUnits, formatMoney } from '../features/transfers/service'
 import { useAuth } from '../context/AuthContext'
 import { nexoraServices } from '../lib/nexora-services'
 import { getErrorMessage } from '../utils/errors'
@@ -14,6 +14,49 @@ interface HomeViewProps {
   readonly onOpenProtection?: () => void
   readonly onOpenAssistant?: () => void
 }
+
+interface SmartRemittancePlan {
+  readonly id: 'balanced' | 'protector' | 'liquidity'
+  readonly name: string
+  readonly badge: string
+  readonly copPct: number
+  readonly usdcPct: number
+  readonly longTermPct: number
+  readonly summary: string
+}
+
+const SMART_REMITTANCE_PLANS: readonly SmartRemittancePlan[] = [
+  {
+    id: 'balanced',
+    name: 'Plan Inteligente',
+    badge: 'Recomendado',
+    copPct: 50,
+    usdcPct: 35,
+    longTermPct: 15,
+    summary: '50% COP · 35% USDC (+5.2%) · 15% BTC/Oro',
+  },
+  {
+    id: 'protector',
+    name: 'Escudo Inflación',
+    badge: 'Más ahorro',
+    copPct: 35,
+    usdcPct: 45,
+    longTermPct: 20,
+    summary: '35% COP · 45% USDC (+5.2%) · 20% BTC/Oro',
+  },
+  {
+    id: 'liquidity',
+    name: 'Liquidez rápida',
+    badge: 'Uso diario',
+    copPct: 80,
+    usdcPct: 20,
+    longTermPct: 0,
+    summary: '80% COP · 20% USDC (+5.2%)',
+  },
+] as const
+
+const REMITTANCE_USDC_AMOUNT = 300
+const REMITTANCE_COP_DISPLAY = 1250000
 
 const SIMULATED_USD_RATES: Readonly<Record<string, number>> = {
   COP: 4180,
@@ -42,6 +85,8 @@ export function HomeView({
   const [activeSlide, setActiveSlide] = useState<0 | 1>(0)
   const [topUpFeedback, setTopUpFeedback] = useState<string | null>(null)
   const [openDrawer, setOpenDrawer] = useState<'none' | 'notifications' | 'profile'>('none')
+  const [showRemittanceModal, setShowRemittanceModal] = useState<boolean>(false)
+  const [selectedPlanId, setSelectedPlanId] = useState<SmartRemittancePlan['id']>('balanced')
   const [error, setError] = useState<string | null>(null)
   const [showPassport, setShowPassport] = useState(false)
 
@@ -63,8 +108,8 @@ export function HomeView({
     }
   }, [account.id])
 
-  const latestTransfer = nexoraServices.wallet.getLatestTransfer(account.id)
-  const transfersCount = nexoraServices.wallet.getTransferHistory(account.id).length
+  const recentTransfers = nexoraServices.wallet.getTransferHistory(account.id).slice(0, 3)
+  const latestTransfer = recentTransfers[0] ?? null
   const welcomeNotification = nexoraServices.notifications.getWelcomeNotification(account.id)
   const passport = nexoraServices.passport.getInitialPassport(account.id)
 
@@ -136,18 +181,45 @@ export function HomeView({
     setActiveSlide(index)
   }
 
-  function handleQuickTopUp() {
+  const selectedRemittancePlan =
+    SMART_REMITTANCE_PLANS.find((plan) => plan.id === selectedPlanId) ?? SMART_REMITTANCE_PLANS[0]
+
+  function handleApplyRemittancePlan() {
     setError(null)
     try {
-      const updated = nexoraServices.wallet.topUpTestBalance(account.id)
-      setWallet(updated)
-      setTopUpFeedback('Saldo de prueba recargado al instante.')
+      const targetWalletCurrency = wallet?.currency ?? account.preferences.primaryCurrency
+      const creditMinorUnits =
+        targetWalletCurrency === 'COP'
+          ? REMITTANCE_COP_DISPLAY * 100
+          : convertToWalletMinorUnits(REMITTANCE_USDC_AMOUNT, 'USDC', targetWalletCurrency)
+      const creditMajor = creditMinorUnits / 100
+
+      const result = nexoraServices.wallet.creditRemittance(account.id, creditMinorUnits, {
+        referenceCode: `REM-${Math.floor(1000 + Math.random() * 9000)}`,
+        planSummary: selectedRemittancePlan.summary,
+        recipientName: 'Remesa recibida (+$300 USDC)',
+        recipientTag: account.nexoraTag,
+        targetCountryName: selectedRemittancePlan.name,
+        sourceCurrency: targetWalletCurrency,
+        targetCurrency: 'USDC',
+        sendAmount: creditMajor,
+        feeAmount: 0,
+        totalDebit: creditMajor,
+        walletDebitMinorUnits: creditMinorUnits,
+        walletCurrency: targetWalletCurrency,
+        recipientAmount: REMITTANCE_USDC_AMOUNT,
+        routeName: selectedRemittancePlan.name,
+        createdAt: new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }),
+      })
+      setWallet(result.wallet)
+      setShowRemittanceModal(false)
+      setTopUpFeedback(`Plan "${selectedRemittancePlan.name}" aplicado: +$300 USDC sumados a tu saldo.`)
       if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current)
       feedbackTimerRef.current = window.setTimeout(() => {
         setTopUpFeedback(null)
-      }, 2800)
+      }, 3600)
     } catch (reason) {
-      setError(getErrorMessage(reason, 'No se pudo recargar el saldo de prueba.'))
+      setError(getErrorMessage(reason, 'No se pudo acreditar la remesa simulada.'))
     }
   }
 
@@ -174,7 +246,7 @@ export function HomeView({
               Nexora<span className="text-coral">.</span>
             </span>
             <p className="mt-0.5 text-[11px] font-medium text-oceano/80">
-              Hola, {account.firstName}
+              Hola, <span className="capitalize">{account.firstName}</span>
             </p>
           </div>
 
@@ -182,7 +254,7 @@ export function HomeView({
             <button
               aria-label="Notificaciones"
               aria-expanded={openDrawer === 'notifications'}
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-petroleo/10 bg-white text-petroleo shadow-2xs transition hover:bg-menta/35 active:scale-[0.97]"
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-petroleo/10 bg-white text-petroleo shadow-2xs transition-transform hover:bg-menta/35 active:scale-[0.98]"
               onClick={() =>
                 setOpenDrawer((prev) => (prev === 'notifications' ? 'none' : 'notifications'))
               }
@@ -197,7 +269,7 @@ export function HomeView({
             <button
               aria-label="Perfil y sesión"
               aria-expanded={openDrawer === 'profile'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-petroleo/10 bg-white text-petroleo shadow-2xs transition hover:bg-menta/35 active:scale-[0.97]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-petroleo/10 bg-white text-petroleo shadow-2xs transition-transform hover:bg-menta/35 active:scale-[0.98]"
               onClick={() => setOpenDrawer((prev) => (prev === 'profile' ? 'none' : 'profile'))}
               type="button"
             >
@@ -343,8 +415,10 @@ export function HomeView({
                     <rect fill="#F8F7F3" fillOpacity="0.92" height="28" rx="6" width="40" />
                     <path d="M0 10h13M27 10h13M0 18h13M27 18h13M13 0v28M27 0v28" stroke="#E45B38" strokeOpacity="0.45" strokeWidth="1.2" />
                   </svg>
-                  <svg aria-hidden="true" className="h-5 w-5 text-white/90" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path d="M8.5 16.5a5 5 0 010-9M12 19a8.5 8.5 0 010-14M15.5 21.5a12 12 0 010-19" strokeLinecap="round" />
+                  <svg aria-hidden="true" className="h-5 w-5 text-white/90" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" viewBox="0 0 24 24">
+                    <path d="M8.5 9.5a4 4 0 0 1 0 5" />
+                    <path d="M12 7a7.5 7.5 0 0 1 0 10" />
+                    <path d="M15.5 4.5a11 11 0 0 1 0 15" />
                   </svg>
                 </div>
 
@@ -498,7 +572,7 @@ export function HomeView({
 
         {/* Tarjeta protagonista y moderna del Asistente ("Tu contador Nexora") */}
         <button
-          className="group relative mb-4 flex min-h-[112px] w-full items-center justify-between gap-3 overflow-hidden rounded-[26px] bg-gradient-to-br from-petroleo via-oceano to-[#132a33] p-4 text-left text-white shadow-sm ring-1 ring-white/10 transition hover:brightness-105 active:scale-[0.99]"
+          className="group relative mb-4 flex min-h-[112px] w-full items-center justify-between gap-3 overflow-hidden rounded-[26px] bg-gradient-to-br from-petroleo via-oceano to-[#132a33] p-4 text-left text-white shadow-sm ring-1 ring-white/10 transition-transform hover:brightness-105 active:scale-[0.98]"
           onClick={onOpenAssistant}
           type="button"
         >
@@ -559,7 +633,7 @@ export function HomeView({
         <section aria-label="Acciones rápidas" className="mb-4">
           <div className="grid grid-cols-3 gap-2.5">
             <button
-              className="flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-petroleo px-2 py-3 text-white shadow-xs transition hover:bg-oceano active:scale-[0.98]"
+              className="flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-petroleo px-2 py-3 text-white shadow-xs transition-transform hover:bg-oceano active:scale-[0.98]"
               onClick={onOpenTransfers}
               type="button"
             >
@@ -570,7 +644,7 @@ export function HomeView({
             </button>
 
             <button
-              className="flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-petroleo/10 bg-white px-2 py-3 text-petroleo shadow-2xs transition hover:bg-menta/30 active:scale-[0.98]"
+              className="flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-petroleo/10 bg-white px-2 py-3 text-petroleo shadow-2xs transition-transform hover:bg-menta/30 active:scale-[0.98]"
               onClick={onOpenProtection}
               type="button"
             >
@@ -582,14 +656,15 @@ export function HomeView({
             </button>
 
             <button
-              className="flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-petroleo/10 bg-white px-2 py-3 text-petroleo shadow-2xs transition hover:bg-menta/30 active:scale-[0.98]"
-              onClick={handleQuickTopUp}
+              className="flex min-h-[78px] flex-col items-center justify-center gap-1 rounded-2xl border border-petroleo/10 bg-white px-2 py-3 text-petroleo shadow-2xs transition-transform hover:bg-menta/30 active:scale-[0.98]"
+              onClick={() => setShowRemittanceModal(true)}
               type="button"
             >
-              <svg aria-hidden="true" className="h-5 w-5 text-coral" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
-                <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+              <svg aria-hidden="true" className="h-5 w-5 text-coral" fill="none" stroke="currentColor" strokeWidth="2.3" viewBox="0 0 24 24">
+                <path d="M17 7L7 17M16 17H7V8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span className="text-[11px] font-extrabold">Recargar</span>
+              <span className="text-[11px] leading-tight font-extrabold">Recibir</span>
+              <span className="text-[9px] font-semibold text-oceano/75">Remesa</span>
             </button>
           </div>
 
@@ -606,14 +681,14 @@ export function HomeView({
           )}
         </section>
 
-        {/* Lista inferior limpia: Passport + Movimientos + Seguridad y Anti-Estafas */}
-        <section aria-label="Resumen y seguridad" className="space-y-2.5">
+        {/* Lista inferior minimalista: Passport + Movimientos + Seguridad y Anti-Estafas */}
+        <section aria-label="Resumen y seguridad" className="space-y-3">
           <button
-            className="flex min-h-[68px] w-full items-center gap-3 rounded-3xl border border-petroleo/10 bg-white p-3.5 text-left shadow-2xs transition hover:border-coral/30 active:scale-[0.99]"
+            className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border border-petroleo/8 bg-white p-3.5 text-left transition-transform hover:border-coral/30 active:scale-[0.98]"
             onClick={() => setShowPassport(true)}
             type="button"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-petroleo text-menta">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-petroleo text-menta">
               <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path d="M5 3h12a2 2 0 012 2v16H7a2 2 0 01-2-2V3z" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M8 3v18M11 8h5M11 12h5" strokeLinecap="round" />
@@ -635,42 +710,104 @@ export function HomeView({
             </svg>
           </button>
 
-          <button
-            className="flex min-h-[68px] w-full items-center gap-3 rounded-3xl border border-petroleo/10 bg-white p-3.5 text-left shadow-2xs transition hover:border-petroleo/25 active:scale-[0.99]"
-            onClick={onOpenTransfers}
-            type="button"
-          >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-coral/12 text-coral">
-              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
-                <path d="M7 17L17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+          <div className="overflow-hidden rounded-2xl border border-petroleo/8 bg-white">
+            <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
+              <span className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
+                Movimientos
+              </span>
+              <button
+                className="min-h-[36px] rounded-lg px-2 text-[11px] font-bold text-oceano transition hover:bg-marfil hover:text-petroleo"
+                onClick={onOpenTransfers}
+                type="button"
+              >
+                Nuevo envío
+              </button>
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <strong className="text-xs font-extrabold text-petroleo">Movimientos</strong>
-                {latestTransfer && (
-                  <span className="shrink-0 text-xs font-extrabold text-coral tabular-nums">
-                    -{formatMoney(latestTransfer.totalDebit, latestTransfer.sourceCurrency as TransferCurrency)}
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5 truncate text-[11px] text-oceano/80">
-                {latestTransfer
-                  ? `Último envío a ${latestTransfer.recipientName} (${transfersCount})`
-                  : 'Sin envíos todavía · Saldo inicial listo para probar'}
-              </p>
+
+            <div className="divide-y divide-petroleo/5">
+              {recentTransfers.length > 0 ? (
+                recentTransfers.map((tx) => {
+                  const isIncoming = tx.direction === 'in'
+                  return (
+                    <button
+                      className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-marfil/60 active:bg-marfil"
+                      key={tx.id}
+                      onClick={isIncoming ? () => setShowRemittanceModal(true) : onOpenTransfers}
+                      type="button"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <strong className="truncate text-xs font-bold text-petroleo">
+                            {tx.recipientName}
+                          </strong>
+                          <span className="shrink-0 rounded-full bg-menta/70 px-2 py-0.5 text-[9px] font-bold text-petroleo">
+                            {isIncoming ? 'Plan activo' : 'Completada'}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 truncate text-[11px] text-oceano/70">
+                          {tx.planSummary ?? `${tx.targetCountryName} · ${tx.createdAt}`}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <strong
+                          className={`block text-xs font-extrabold tabular-nums ${
+                            isIncoming ? 'text-oceano' : 'text-petroleo'
+                          }`}
+                        >
+                          {isIncoming ? '+' : '-'}
+                          {formatMoney(tx.totalDebit, tx.sourceCurrency as TransferCurrency)}
+                        </strong>
+                        <span className="mt-0.5 block text-[10px] font-medium text-oceano/70 tabular-nums">
+                          {formatMoney(tx.recipientAmount, tx.targetCurrency as TransferCurrency)}
+                        </span>
+                      </div>
+                    </button>
+                  )
+                })
+              ) : (
+                <>
+                  <div className="flex min-h-[62px] items-center justify-between gap-3 px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <strong className="truncate text-xs font-bold text-petroleo">
+                          Saldo inicial de prueba
+                        </strong>
+                        <span className="shrink-0 rounded-full bg-menta/70 px-2 py-0.5 text-[9px] font-bold text-petroleo">
+                          Simulado
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-[11px] text-oceano/70">
+                        Billetera activa · {primaryCurrency}
+                      </p>
+                    </div>
+                    <strong className="shrink-0 text-xs font-extrabold text-petroleo tabular-nums">
+                      {hideBalance ? '••••••' : `+${formattedPrimaryBalance}`}
+                    </strong>
+                  </div>
+
+                  <button
+                    className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition hover:bg-marfil/60"
+                    onClick={onOpenTransfers}
+                    type="button"
+                  >
+                    <span className="text-xs font-semibold text-oceano">
+                      Haz tu primer envío internacional
+                    </span>
+                    <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-oceano/60" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                      <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </>
+              )}
             </div>
-            <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-oceano/70" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-              <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+          </div>
 
           <button
-            className="flex min-h-[68px] w-full items-center gap-3 rounded-3xl border border-petroleo/10 bg-white p-3.5 text-left shadow-2xs transition hover:border-oceano/30 active:scale-[0.99]"
+            className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border border-petroleo/8 bg-white p-3.5 text-left transition-transform hover:border-oceano/25 active:scale-[0.98]"
             onClick={onOpenProtection}
             type="button"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-menta text-petroleo">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-menta/75 text-petroleo">
               <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
                 <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -680,11 +817,11 @@ export function HomeView({
               <strong className="block text-xs font-extrabold text-petroleo">
                 Seguridad y Anti-Estafas
               </strong>
-              <p className="mt-0.5 truncate text-[11px] text-oceano/80">
+              <p className="mt-0.5 truncate text-[11px] text-oceano/75">
                 Analiza chats, QR y ofertas
               </p>
             </div>
-            <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-oceano/70" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+            <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-oceano/60" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
               <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
@@ -776,6 +913,168 @@ export function HomeView({
           </button>
         </div>
       </nav>
+
+      {/* Bottom-Sheet Modal "Anti-Pasamanos" al recibir remesa simulada */}
+      {showRemittanceModal && (
+        <div
+          aria-labelledby="remittance-modal-title"
+          aria-modal="true"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-petroleo/55 backdrop-blur-[2px]"
+          role="dialog"
+        >
+          <div className="box-border max-h-[88%] w-full max-w-full overflow-y-auto rounded-t-[28px] bg-white px-5 pt-3 pb-6 text-petroleo shadow-xl">
+            <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-petroleo/15" />
+
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-menta/80 px-2.5 py-0.5 text-[10px] font-extrabold text-petroleo uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-oceano" />
+                  Remesa entrante · Anti-Pasamanos
+                </span>
+                <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-petroleo" id="remittance-modal-title">
+                  Te llegaron +$300 USDC
+                </h2>
+                <p className="text-xs font-semibold text-oceano tabular-nums">
+                  Aproximadamente $1.250.000 COP · Simulado
+                </p>
+              </div>
+
+              <button
+                aria-label="Cerrar ventana"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-marfil text-petroleo transition hover:bg-petroleo/10"
+                onClick={() => setShowRemittanceModal(false)}
+                type="button"
+              >
+                <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.3" viewBox="0 0 24 24">
+                  <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Comparativa Anti-Pasamanos */}
+            <div className="mt-3.5 rounded-2xl border border-coral/25 bg-coral/8 p-3.5">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-coral/15 text-coral">
+                  <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.3" viewBox="0 0 24 24">
+                    <path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <div className="min-w-0 flex-1 text-xs">
+                  <strong className="block font-extrabold text-petroleo">
+                    Protege tu dinero del efecto pasamanos
+                  </strong>
+                  <p className="mt-0.5 leading-snug text-petroleo/85">
+                    Si retiras el 100% hoy a pesos, en 6 meses pierdes aprox.{' '}
+                    <strong className="text-coral tabular-nums">$112.000 COP</strong> por inflación y cambio.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Selector de Plan Inteligente */}
+            <div className="mt-4">
+              <p className="mb-2 text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
+                Elige tu Plan Inteligente
+              </p>
+              <div className="grid grid-cols-3 gap-1.5">
+                {SMART_REMITTANCE_PLANS.map((plan) => {
+                  const active = plan.id === selectedRemittancePlan.id
+                  return (
+                    <button
+                      aria-pressed={active}
+                      className={`min-h-[54px] rounded-2xl border px-2 py-2 text-center transition-transform active:scale-[0.98] ${
+                        active
+                          ? 'border-petroleo bg-petroleo text-white'
+                          : 'border-petroleo/10 bg-marfil text-petroleo hover:border-oceano/35'
+                      }`}
+                      key={plan.id}
+                      onClick={() => setSelectedPlanId(plan.id)}
+                      type="button"
+                    >
+                      <span className="block text-[11px] leading-tight font-extrabold">
+                        {plan.name}
+                      </span>
+                      <span
+                        className={`mt-0.5 block text-[9px] font-bold ${
+                          active ? 'text-menta' : 'text-oceano/75'
+                        }`}
+                      >
+                        {plan.badge}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Barra visual de distribución */}
+              <div className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-marfil">
+                <div
+                  className="bg-petroleo transition-all duration-300"
+                  style={{ width: `${selectedRemittancePlan.copPct}%` }}
+                />
+                <div
+                  className="bg-oceano transition-all duration-300"
+                  style={{ width: `${selectedRemittancePlan.usdcPct}%` }}
+                />
+                <div
+                  className="bg-coral transition-all duration-300"
+                  style={{ width: `${selectedRemittancePlan.longTermPct}%` }}
+                />
+              </div>
+
+              {/* Desglose claro del plan */}
+              <div className="mt-3 space-y-2 rounded-2xl border border-petroleo/8 bg-marfil/70 p-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-petroleo" />
+                    <span className="truncate font-semibold text-petroleo">
+                      {selectedRemittancePlan.copPct}% Gastos del mes (COP)
+                    </span>
+                  </div>
+                  <strong className="shrink-0 font-extrabold text-petroleo tabular-nums">
+                    ${Math.round((REMITTANCE_COP_DISPLAY * selectedRemittancePlan.copPct) / 100).toLocaleString('es-CO')}
+                  </strong>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-oceano" />
+                    <span className="truncate font-semibold text-petroleo">
+                      {selectedRemittancePlan.usdcPct}% Dólares digitales (USDC +5.2% anual)
+                    </span>
+                  </div>
+                  <strong className="shrink-0 font-extrabold text-oceano tabular-nums">
+                    US${Math.round((REMITTANCE_USDC_AMOUNT * selectedRemittancePlan.usdcPct) / 100)}
+                  </strong>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-coral" />
+                    <span className="truncate font-semibold text-petroleo">
+                      {selectedRemittancePlan.longTermPct}% Ahorro largo plazo (BTC / Oro digital)
+                    </span>
+                  </div>
+                  <strong className="shrink-0 font-extrabold text-coral tabular-nums">
+                    US${Math.round((REMITTANCE_USDC_AMOUNT * selectedRemittancePlan.longTermPct) / 100)}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            <button
+              className="mt-4 min-h-[50px] w-full rounded-2xl bg-petroleo px-4 text-sm font-extrabold text-white shadow-xs transition-transform hover:bg-oceano active:scale-[0.98]"
+              onClick={handleApplyRemittancePlan}
+              type="button"
+            >
+              Aplicar plan y sumar a mi saldo
+            </button>
+            <p className="mt-2 text-center text-[10px] text-oceano/70">
+              Control humano · Solo se acredita cuando tú confirmas. Datos simulados en memoria.
+            </p>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

@@ -83,6 +83,8 @@ export interface WalletTransferRecord {
   readonly id: string
   readonly referenceCode: string
   readonly ownerId: string
+  readonly direction?: 'out' | 'in'
+  readonly planSummary?: string
   readonly recipientName: string
   readonly recipientTag: string
   readonly targetCountryName: string

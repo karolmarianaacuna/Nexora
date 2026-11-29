@@ -43,6 +43,21 @@ export class WalletService {
     return this.provider.topUpWallet(userId, customAmountMinorUnits ?? fallbackAmount)
   }
 
+  creditRemittance(
+    userId: string,
+    amountMinorUnits: number,
+    record: Omit<WalletTransferRecord, 'id' | 'ownerId' | 'direction'>,
+  ): { readonly wallet: Wallet; readonly transfer: WalletTransferRecord } {
+    const wallet = this.provider.topUpWallet(userId, amountMinorUnits)
+    const transfer = this.provider.recordTransfer(userId, {
+      ...record,
+      direction: 'in',
+      id: `rem-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+      ownerId: userId,
+    })
+    return { wallet, transfer }
+  }
+
   getTransferHistory(userId: string): readonly WalletTransferRecord[] {
     return this.provider.getTransfers(userId)
   }

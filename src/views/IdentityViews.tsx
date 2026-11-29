@@ -203,7 +203,7 @@ export function VerificationView({ account, onVerified, onBack }: VerificationVi
   }
 
   return (
-    <FlowPage className="nx-flow--verification" back={onBack} eyebrow="Verificación · Paso 1 de 2" title="Confirma tu cuenta" description={`Ingresa el código de seis dígitos para ${account.email}.`}>
+    <FlowPage className="nx-flow--verification" back={onBack} progress={{ current: 1, total: 2, label: 'Progreso de verificación' }} title="Confirma tu cuenta" description={`Ingresa el código de seis dígitos para ${account.email}.`}>
       <div className="nx-info-card">
         <div><strong>Código de prueba</strong><p>Se genera localmente, vence en 10 minutos y no se envía ningún correo.</p></div>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useAuth } from '../context/AuthContext'
 
 const SCREEN_W = 368 // ancho interior del marco compacto de escritorio
 const BEZEL = 11
@@ -49,8 +50,13 @@ interface DeviceFrameProps {
 }
 
 export function DeviceFrame({ children, left, right, fullBleed = false }: DeviceFrameProps) {
+  const { account, pendingAccount } = useAuth()
   const isPhone = useMediaQuery('(max-width: 767px)')
   const { w, h } = useViewport()
+  const accessibility = account?.preferences.accessibility ?? pendingAccount?.preferences.accessibility
+  const accessibilityClass = accessibility
+    ? ` nx-app-text-${accessibility.textSize}${accessibility.highContrast ? ' nx-app-high-contrast' : ''}${accessibility.reducedMotion ? ' nx-app-reduce-motion' : ''}`
+    : ''
 
   // El marco compacto de escritorio mide 390 × 820 px; la app móvil real
   // conserva el tamaño que reporta el dispositivo. Escalamos el marco para que quepa.
@@ -60,7 +66,7 @@ export function DeviceFrame({ children, left, right, fullBleed = false }: Device
     return (
       <div className="nx-phone-real">
         {/* VISTA ACTIVA: el contenido de una pantalla vive en su propio componente. */}
-        <div className={`nx-content${fullBleed ? ' nx-content--full-bleed' : ''}`}>{children}</div>
+        <div className={`nx-content${fullBleed ? ' nx-content--full-bleed' : ''}${accessibilityClass}`}>{children}</div>
       </div>
     )
   }
@@ -81,7 +87,7 @@ export function DeviceFrame({ children, left, right, fullBleed = false }: Device
         <div className={`nx-screen${fullBleed ? ' nx-screen--full-bleed' : ''}`}>
           <div className="nx-island" aria-hidden="true" />
           <StatusBar />
-          <div className={`nx-content${fullBleed ? ' nx-content--full-bleed' : ''}`}>{children}</div>
+          <div className={`nx-content${fullBleed ? ' nx-content--full-bleed' : ''}${accessibilityClass}`}>{children}</div>
           <div className="nx-home" aria-hidden="true" />
         </div>
       </div>

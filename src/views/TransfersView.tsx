@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import type { Wallet } from '../features/auth/models'
 import type {
@@ -85,6 +85,103 @@ function getQuickAmounts(currency: TransferCurrency): readonly number[] {
   }
 }
 
+function formatCompactQuickAmount(amount: number, currency: TransferCurrency): string {
+  const prefix =
+    currency === 'USD'
+      ? 'US$'
+      : currency === 'BRL'
+        ? 'R$'
+        : currency === 'PEN'
+          ? 'S/'
+          : currency === 'USDC'
+            ? ''
+            : '$'
+  const suffix = currency === 'USDC' ? ' USDC' : ''
+
+  if (amount >= 1000000) {
+    const millions = amount / 1000000
+    const compact = Number.isInteger(millions) ? String(millions) : millions.toFixed(1)
+    return `${prefix}${compact}M${suffix}`
+  }
+  if (amount >= 1000) {
+    const thousands = amount / 1000
+    const compact = Number.isInteger(thousands) ? String(thousands) : thousands.toFixed(1)
+    return `${prefix}${compact}k${suffix}`
+  }
+  return `${prefix}${amount}${suffix}`
+}
+
+function formatAmountForDisplay(amount: number, currency: TransferCurrency): string {
+  if (!Number.isFinite(amount) || amount <= 0) return ''
+  const corridor = getCorridorByCurrency(currency)
+  if (corridor.decimals === 0) {
+    return Math.round(amount)
+      .toString()
+      .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  }
+  const [intPart, decPart] = amount.toFixed(2).replace(/\.00$/, '').split('.')
+  const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return decPart ? `${formattedInt},${decPart}` : formattedInt
+}
+
+function parseFormattedAmountInput(
+  rawValue: string,
+  currency: TransferCurrency,
+): { readonly numeric: number; readonly display: string } {
+  const corridor = getCorridorByCurrency(currency)
+  if (corridor.decimals === 0) {
+    const digitsOnly = rawValue.replace(/\D/g, '')
+    if (!digitsOnly) return { numeric: 0, display: '' }
+    const numeric = Number(digitsOnly)
+    const display = digitsOnly.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+    return { numeric: Number.isFinite(numeric) ? numeric : 0, display }
+  }
+
+  // Para monedas con decimales (USD, USDC, MXN, BRL, PEN): acepta "," como decimal y "." como miles
+  const cleaned = rawValue.replace(/[^\d.,]/g, '')
+  if (!cleaned) return { numeric: 0, display: '' }
+
+  const hasComma = cleaned.includes(',')
+  let intRaw = cleaned
+  let decRaw = ''
+  if (hasComma) {
+    const parts = cleaned.split(',')
+    intRaw = parts[0].replace(/\./g, '')
+    decRaw = parts.slice(1).join('').replace(/\D/g, '').slice(0, 2)
+  } else {
+    // Si tiene un único punto y <=2 dígitos al final (ej. "120.50"), tratar como decimal
+    const singleDotDecimal = cleaned.match(/^(\d+)\.(\d{0,2})$/)
+    if (singleDotDecimal) {
+      intRaw = singleDotDecimal[1]
+      decRaw = singleDotDecimal[2]
+    } else {
+      intRaw = cleaned.replace(/\./g, '')
+    }
+  }
+
+  const cleanInt = intRaw.replace(/^0+(?=\d)/, '') || (decRaw ? '0' : '')
+  const formattedInt = cleanInt.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  const hasTrailingSep = (hasComma && cleaned.endsWith(',')) || (!hasComma && /^\d+\.$/.test(cleaned))
+  const display =
+    decRaw || hasTrailingSep ? `${formattedInt},${decRaw}` : formattedInt
+  const numeric = Number(`${cleanInt || '0'}${decRaw ? `.${decRaw}` : ''}`)
+  return { numeric: Number.isFinite(numeric) ? numeric : 0, display }
+}
+
+function pickCalmSpanishVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null
+  const voices = window.speechSynthesis.getVoices()
+  return (
+    voices.find((v) => /^es-CO$/i.test(v.lang)) ??
+    voices.find((v) => /^es-419$/i.test(v.lang)) ??
+    voices.find((v) => /^es-ES$/i.test(v.lang)) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith('es')) ??
+    null
+  )
+}
+
+const HUMAN_PAUSE_SECONDS = 5
+
 export function TransfersView({
   initialDraft,
   onBack,
@@ -115,9 +212,10 @@ export function TransfersView({
         }
       : createDefaultTransferDraft(accountPrimaryCurrency),
   )
-  const [amountInput, setAmountInput] = useState<string>(() =>
-    String(initialDraft?.amount ?? createDefaultTransferDraft(accountPrimaryCurrency).amount),
-  )
+  const [amountInput, setAmountInput] = useState<string>(() => {
+    const initial = initialDraft ?? createDefaultTransferDraft(accountPrimaryCurrency)
+    return formatAmountForDisplay(initial.amount, initial.sourceCurrency ?? accountPrimaryCurrency)
+  })
   const [selectedRouteId, setSelectedRouteId] = useState<TransferRouteId>(
     initialDraft?.routeId ?? 'nexora_usdc',
   )
@@ -126,7 +224,10 @@ export function TransfersView({
     noUrgencyPressure: false,
     noUnrealisticPromise: false,
   })
+  const [pauseSecondsLeft, setPauseSecondsLeft] = useState<number>(0)
+  const [pauseVoiceMuted, setPauseVoiceMuted] = useState<boolean>(false)
   const [receipt, setReceipt] = useState<SimulatedTransferReceipt | null>(null)
+  const lastSpokenPauseKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (account) {
@@ -136,11 +237,12 @@ export function TransfersView({
 
   useEffect(() => {
     if (!initialDraft) return
+    const nextCurrency = initialDraft.sourceCurrency ?? accountPrimaryCurrency
     setDraft({
       ...initialDraft,
-      sourceCurrency: initialDraft.sourceCurrency ?? accountPrimaryCurrency,
+      sourceCurrency: nextCurrency,
     })
-    setAmountInput(String(initialDraft.amount))
+    setAmountInput(formatAmountForDisplay(initialDraft.amount, nextCurrency))
     setSelectedRouteId(initialDraft.routeId ?? 'nexora_usdc')
     setPauseChecks({
       knownRecipient: false,
@@ -191,19 +293,109 @@ export function TransfersView({
     pauseChecks.noUrgencyPressure &&
     pauseChecks.noUnrealisticPromise
 
+  // Cuenta regresiva interactiva de 5 segundos + alerta de voz calmada al activarse Pausa Humana
+  const pauseTriggerKey = mirror.requiresHumanPause
+    ? `${draft.isNewRecipient ? 'new' : 'saved'}-${mirror.usdEquivalent >= 400 ? 'high' : 'normal'}`
+    : null
+
+  useEffect(() => {
+    if (!pauseTriggerKey || receipt) {
+      setPauseSecondsLeft(0)
+      lastSpokenPauseKeyRef.current = null
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+      return
+    }
+
+    setPauseSecondsLeft(HUMAN_PAUSE_SECONDS)
+    const timer = window.setInterval(() => {
+      setPauseSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer)
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+
+    if (
+      !pauseVoiceMuted &&
+      lastSpokenPauseKeyRef.current !== pauseTriggerKey &&
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window
+    ) {
+      lastSpokenPauseKeyRef.current = pauseTriggerKey
+      try {
+        window.speechSynthesis.cancel()
+        const alertText = draft.isNewRecipient
+          ? 'Espera un segundo. Estás enviando a un contacto nuevo. Verifica que nadie te esté presionando.'
+          : 'Espera un segundo. Estás enviando un monto alto. Tomamos cinco segundos para verificar con calma.'
+        const utterance = new SpeechSynthesisUtterance(alertText)
+        const voice = pickCalmSpanishVoice()
+        if (voice) {
+          utterance.voice = voice
+          utterance.lang = voice.lang
+        } else {
+          utterance.lang = 'es-CO'
+        }
+        utterance.rate = 0.98
+        window.speechSynthesis.speak(utterance)
+      } catch {
+        // Ignorar errores de síntesis de voz en navegadores sin soporte
+      }
+    }
+
+    return () => {
+      window.clearInterval(timer)
+    }
+  }, [pauseTriggerKey, receipt, pauseVoiceMuted, draft.isNewRecipient])
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+    }
+  }, [])
+
+  function togglePauseVoiceMute() {
+    setPauseVoiceMuted((prev) => {
+      const next = !prev
+      if (next && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+      return next
+    })
+  }
+
   const canConfirm =
     !insufficientBalance &&
     mirror.trafficLight.status !== 'red' &&
-    (!mirror.requiresHumanPause || allPauseChecksCompleted)
+    (!mirror.requiresHumanPause || (allPauseChecksCompleted && pauseSecondsLeft === 0))
 
   function updateAmount(rawValue: string) {
-    setAmountInput(rawValue)
     setSubmitError(null)
-    const sanitized = rawValue.replace(/[^\d.]/g, '')
-    const parsed = Number(sanitized)
+    const parsed = parseFormattedAmountInput(rawValue, draft.sourceCurrency)
+    setAmountInput(parsed.display)
     setDraft((prev) => ({
       ...prev,
-      amount: Number.isFinite(parsed) ? parsed : 0,
+      amount: parsed.numeric,
+    }))
+    setPauseChecks({
+      knownRecipient: false,
+      noUrgencyPressure: false,
+      noUnrealisticPromise: false,
+    })
+  }
+
+  function applyNumericAmount(numericAmount: number, currency: TransferCurrency = draft.sourceCurrency) {
+    setSubmitError(null)
+    setAmountInput(formatAmountForDisplay(numericAmount, currency))
+    setDraft((prev) => ({
+      ...prev,
+      sourceCurrency: currency,
+      amount: numericAmount,
     }))
     setPauseChecks({
       knownRecipient: false,
@@ -218,6 +410,25 @@ export function TransfersView({
     const updated = nexoraServices.wallet.topUpTestBalance(account.id)
     setWallet(updated)
     setWalletNotice('Recarga de prueba acreditada en memoria.')
+  }
+
+  function handleSetMaxAmount() {
+    if (!wallet || wallet.balanceMinorUnits <= 0) return
+    const walletMajor = wallet.balanceMinorUnits / 100
+    const walletCorridor = getCorridorByCurrency(resolveAccountCurrency(wallet.currency))
+    const srcCorridor = getCorridorByCurrency(draft.sourceCurrency)
+    const rawInSource =
+      wallet.currency === draft.sourceCurrency
+        ? walletMajor
+        : (walletMajor / walletCorridor.usdRate) * srcCorridor.usdRate
+
+    // Reserva sutil (~0.8%) para cubrir la comisión de la ruta directa sin exceder el saldo
+    const safeMax = Math.max(0, rawInSource * 0.992)
+    const rounded =
+      srcCorridor.decimals === 0
+        ? Math.floor(safeMax)
+        : Math.floor(safeMax * 100) / 100
+    applyNumericAmount(rounded)
   }
 
   function selectContact(contactId: string) {
@@ -450,7 +661,8 @@ export function TransfersView({
   }
 
   return (
-    <main className={`box-border min-h-full w-full max-w-full overflow-x-hidden bg-marfil px-4 py-4 text-petroleo ${textSizeClass}`}>
+    <main className={`relative flex min-h-full w-full max-w-full flex-col overflow-x-clip bg-marfil text-petroleo ${textSizeClass}`}>
+      <div className="box-border flex-1 overflow-x-hidden px-4 pt-4 pb-28">
       {/* Header limpio y bien alineado */}
       <header className="mb-4 flex items-center justify-between gap-2">
         {onBack ? (
@@ -553,7 +765,7 @@ export function TransfersView({
       )}
 
       {/* 1. Destinatario con avatares circulares y sin scrollbar visible */}
-      <section className="mb-4 rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
+      <section className="mb-4 rounded-2xl border border-petroleo/8 bg-white p-4 shadow-none">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
             1. Destinatario
@@ -666,74 +878,89 @@ export function TransfersView({
         )}
       </section>
 
-      {/* 2. Monto y monedas (input sin desbordamiento horizontal) */}
-      <section className="mb-4 rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
-            2. Monto y monedas
-          </h2>
-          <span className="shrink-0 rounded-full bg-marfil px-2.5 py-0.5 text-[10px] font-extrabold text-petroleo">
-            {draft.sourceCurrency} → {draft.targetCurrency}
+      {/* 2. Bloque de monto limpio y aireado */}
+      <section className="mb-4 rounded-2xl border border-petroleo/8 bg-white p-4 shadow-none">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <label className="text-xs font-semibold text-oceano" htmlFor="transfer-amount-input">
+            ¿Cuánto quieres enviar?
+          </label>
+          {wallet && (
+            <button
+              className="min-h-[36px] shrink-0 rounded-full bg-menta/55 px-3 text-[11px] font-bold text-petroleo transition hover:bg-menta active:scale-[0.98]"
+              onClick={handleSetMaxAmount}
+              type="button"
+            >
+              Máximo
+            </button>
+          )}
+        </div>
+
+        {/* Input grande y nítido sin cajas recargadas */}
+        <div
+          className={`box-border flex w-full min-w-0 items-baseline gap-2 border-b pb-3 transition ${
+            insufficientBalance
+              ? 'border-coral'
+              : 'border-petroleo/10 focus-within:border-petroleo'
+          }`}
+        >
+          <span className="shrink-0 text-xl font-bold text-oceano/55">
+            {sourceCorridor.symbol.trim()}
+          </span>
+          <input
+            aria-label="Monto a enviar"
+            className="box-border min-h-[44px] w-full min-w-0 flex-1 bg-transparent text-3xl leading-none font-extrabold tracking-tight text-petroleo outline-none tabular-nums"
+            id="transfer-amount-input"
+            inputMode="decimal"
+            onChange={(e) => updateAmount(e.target.value)}
+            placeholder="0"
+            type="text"
+            value={amountInput}
+          />
+          <span className="shrink-0 rounded-full bg-marfil px-2.5 py-1 text-[11px] font-extrabold text-petroleo">
+            {draft.sourceCurrency}
           </span>
         </div>
 
-        <label className="grid w-full min-w-0 gap-1.5">
-          <span className="text-[11px] font-bold text-oceano">¿Cuánto quieres enviar?</span>
-          <div
-            className={`box-border flex w-full min-w-0 items-center gap-2 overflow-hidden rounded-2xl border bg-marfil/70 px-4 py-3 transition focus-within:bg-white ${
-              insufficientBalance
-                ? 'border-coral'
-                : 'border-petroleo/10 focus-within:border-petroleo'
-            }`}
-          >
-            <span className="shrink-0 text-lg font-extrabold text-oceano/85">
-              {sourceCorridor.symbol.trim()}
-            </span>
-            <input
-              aria-label="Monto a enviar"
-              className="box-border min-h-[36px] w-full min-w-0 flex-1 bg-transparent text-2xl leading-none font-extrabold tracking-tight text-petroleo outline-none tabular-nums"
-              inputMode="decimal"
-              onChange={(e) => updateAmount(e.target.value)}
-              placeholder="0"
-              type="text"
-              value={amountInput}
-            />
-            <span className="shrink-0 rounded-xl bg-petroleo px-2.5 py-1 text-[11px] font-extrabold text-white">
-              {draft.sourceCurrency}
-            </span>
-          </div>
-        </label>
+        {/* Línea limpia de equivalente en moneda local */}
+        <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+          <span className="text-oceano/75">Equivalente en moneda local</span>
+          <strong className="truncate font-extrabold text-petroleo tabular-nums">
+            {formatMoney(mirror.recipientAmount, draft.targetCurrency)}
+          </strong>
+        </div>
 
-        {/* Montos rápidos */}
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
+        {/* Montos rápidos en una sola fila limpia */}
+        <div className="mt-3 grid grid-cols-3 gap-2">
           {quickAmounts.map((preset) => (
             <button
-              className={`min-h-[38px] rounded-full border px-3 text-[11px] font-bold tabular-nums transition ${
+              className={`min-h-[40px] rounded-full border px-2 text-xs font-bold whitespace-nowrap tabular-nums transition-transform active:scale-[0.98] ${
                 draft.amount === preset
                   ? 'border-petroleo bg-petroleo text-white'
-                  : 'border-petroleo/12 bg-white text-oceano hover:bg-marfil'
+                  : 'border-petroleo/8 bg-marfil/70 text-oceano hover:bg-marfil'
               }`}
               key={preset}
-              onClick={() => updateAmount(String(preset))}
+              onClick={() => applyNumericAmount(preset)}
               type="button"
             >
-              {formatMoney(preset, draft.sourceCurrency)}
+              {formatCompactQuickAmount(preset, draft.sourceCurrency)}
             </button>
           ))}
         </div>
 
         {/* Selectores de monedas origen/destino con min-w-0 */}
-        <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <div className="mt-3.5 grid grid-cols-2 gap-2.5">
           <label className="grid min-w-0 gap-1">
-            <span className="text-[10px] font-bold tracking-wide text-oceano uppercase">Envías en</span>
+            <span className="text-[10px] font-bold tracking-wide text-oceano/80 uppercase">Envías en</span>
             <select
-              className="box-border min-h-[44px] w-full min-w-0 rounded-xl border border-petroleo/12 bg-marfil/70 px-2.5 text-xs font-bold text-petroleo outline-none focus:border-oceano"
-              onChange={(e) =>
+              className="box-border min-h-[44px] w-full min-w-0 rounded-xl border border-petroleo/8 bg-marfil/60 px-2.5 text-xs font-bold text-petroleo outline-none focus:border-oceano"
+              onChange={(e) => {
+                const nextCurrency = e.target.value as TransferCurrency
+                setAmountInput(formatAmountForDisplay(draft.amount, nextCurrency))
                 setDraft((prev) => ({
                   ...prev,
-                  sourceCurrency: e.target.value as TransferCurrency,
+                  sourceCurrency: nextCurrency,
                 }))
-              }
+              }}
               value={draft.sourceCurrency}
             >
               {SOURCE_CURRENCIES.map((code) => (
@@ -745,9 +972,9 @@ export function TransfersView({
           </label>
 
           <label className="grid min-w-0 gap-1">
-            <span className="text-[10px] font-bold tracking-wide text-oceano uppercase">Recibe en</span>
+            <span className="text-[10px] font-bold tracking-wide text-oceano/80 uppercase">Recibe en</span>
             <select
-              className="box-border min-h-[44px] w-full min-w-0 rounded-xl border border-petroleo/12 bg-marfil/70 px-2.5 text-xs font-bold text-petroleo outline-none focus:border-oceano"
+              className="box-border min-h-[44px] w-full min-w-0 rounded-xl border border-petroleo/8 bg-marfil/60 px-2.5 text-xs font-bold text-petroleo outline-none focus:border-oceano"
               onChange={(e) => handleTargetCurrencyChange(e.target.value as TransferCurrency)}
               value={draft.targetCurrency}
             >
@@ -762,7 +989,7 @@ export function TransfersView({
 
         {insufficientBalance && formattedWalletBalance && (
           <div
-            className="mt-3 rounded-2xl border border-coral/35 bg-coral/8 p-3 text-xs text-petroleo"
+            className="mt-3 rounded-2xl border border-coral/30 bg-coral/8 p-3 text-xs text-petroleo"
             role="alert"
           >
             <p className="font-bold text-coral">
@@ -772,7 +999,7 @@ export function TransfersView({
               Ajusta el monto o recarga saldo simulado para continuar con la demo.
             </p>
             <button
-              className="mt-2 min-h-[44px] w-full rounded-xl bg-white px-3 text-xs font-extrabold text-coral ring-1 ring-coral/35 transition hover:bg-marfil"
+              className="mt-2 min-h-[44px] w-full rounded-xl bg-white px-3 text-xs font-extrabold text-coral ring-1 ring-coral/30 transition hover:bg-marfil"
               onClick={handleTopUpTestBalance}
               type="button"
             >
@@ -782,14 +1009,14 @@ export function TransfersView({
         )}
       </section>
 
-      {/* 3. GPS del dinero: comparador de 3 rutas */}
-      <section className="mb-4 rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
+      {/* 3. GPS del dinero: comparador ligero con tintes suaves */}
+      <section className="mb-4 rounded-2xl border border-petroleo/8 bg-white p-4 shadow-none">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
-              3. GPS del dinero
+              GPS del dinero
             </h2>
-            <p className="text-[11px] text-oceano/80">Compara costo, tiempo y ahorro real</p>
+            <p className="text-[11px] text-oceano/75">Compara costo, tiempo y ahorro real</p>
           </div>
           <svg aria-hidden="true" className="h-5 w-5 shrink-0 text-coral" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z" strokeLinecap="round" strokeLinejoin="round" />
@@ -800,14 +1027,18 @@ export function TransfersView({
         <div aria-label="Comparador de rutas internacionales" className="grid gap-2.5" role="radiogroup">
           {routes.map((route) => {
             const isSelected = route.id === selectedRoute.id
+            const cardStyle = route.recommended
+              ? isSelected
+                ? 'border-oceano/45 bg-menta/30 text-petroleo'
+                : 'border-petroleo/8 bg-menta/20 text-petroleo hover:border-oceano/30'
+              : isSelected
+                ? 'border-petroleo/45 bg-marfil text-petroleo'
+                : 'border-petroleo/8 bg-white text-petroleo hover:bg-marfil/60'
+
             return (
               <button
                 aria-checked={isSelected}
-                className={`box-border w-full min-w-0 rounded-2xl border p-3.5 text-left transition ${
-                  isSelected
-                    ? 'border-petroleo bg-gradient-to-br from-petroleo via-oceano to-[#132a33] text-white shadow-sm'
-                    : 'border-petroleo/10 bg-marfil/70 text-petroleo hover:border-oceano/35'
-                }`}
+                className={`box-border w-full min-w-0 rounded-2xl border p-3.5 text-left shadow-none transition ${cardStyle}`}
                 key={route.id}
                 onClick={() => setSelectedRouteId(route.id)}
                 role="radio"
@@ -823,14 +1054,14 @@ export function TransfersView({
 
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <span className="block text-xs font-extrabold">{route.name}</span>
-                    <p className={`mt-0.5 text-[11px] leading-snug ${isSelected ? 'text-white/75' : 'text-oceano/80'}`}>
+                    <span className="block text-xs font-extrabold text-petroleo">{route.name}</span>
+                    <p className="mt-0.5 text-[11px] leading-snug text-oceano/80">
                       {route.subtitle}
                     </p>
                   </div>
                   <span
                     className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                      isSelected ? 'border-menta bg-menta text-petroleo' : 'border-petroleo/25 bg-white'
+                      isSelected ? 'border-petroleo bg-petroleo text-white' : 'border-petroleo/20 bg-white'
                     }`}
                   >
                     {isSelected && (
@@ -841,26 +1072,26 @@ export function TransfersView({
                   </span>
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-1.5 border-t border-current/12 pt-2.5 text-[11px]">
+                <div className="mt-3 grid grid-cols-3 gap-1.5 border-t border-petroleo/8 pt-2.5 text-[11px]">
                   <div className="min-w-0">
-                    <span className={`block text-[10px] ${isSelected ? 'text-white/65' : 'text-oceano/75'}`}>
+                    <span className="block text-[10px] text-oceano/70">
                       Comisión
                     </span>
-                    <strong className="block truncate font-bold tabular-nums">
+                    <strong className="block truncate font-bold text-petroleo tabular-nums">
                       {formatMoney(route.feeInSource, draft.sourceCurrency)}
                     </strong>
                   </div>
                   <div className="min-w-0">
-                    <span className={`block text-[10px] ${isSelected ? 'text-white/65' : 'text-oceano/75'}`}>
+                    <span className="block text-[10px] text-oceano/70">
                       Tiempo
                     </span>
-                    <strong className="block truncate font-bold">{route.estimatedTime}</strong>
+                    <strong className="block truncate font-bold text-petroleo">{route.estimatedTime}</strong>
                   </div>
                   <div className="min-w-0 text-right">
-                    <span className={`block text-[10px] ${isSelected ? 'text-white/65' : 'text-oceano/75'}`}>
+                    <span className="block text-[10px] text-oceano/70">
                       Recibe
                     </span>
-                    <strong className="block truncate font-extrabold tabular-nums">
+                    <strong className="block truncate font-extrabold text-petroleo tabular-nums">
                       {formatMoney(route.recipientAmount, draft.targetCurrency)}
                     </strong>
                   </div>
@@ -872,7 +1103,7 @@ export function TransfersView({
       </section>
 
       {/* 4. Espejo financiero internacional */}
-      <section className="mb-4 rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
+      <section className="mb-4 rounded-2xl border border-petroleo/8 bg-white p-4 shadow-none">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
@@ -1012,32 +1243,81 @@ export function TransfersView({
         </div>
       </section>
 
-      {/* 5. Escudo Anti-Estafas / Pausa humana */}
+      {/* 5. Pausa Humana interactiva con cuenta regresiva (5s) + voz */}
       {mirror.requiresHumanPause && (
         <section
           aria-label="Pausa humana de seguridad"
-          className="mb-4 rounded-2xl border-2 border-coral/40 bg-white p-4 shadow-xs"
+          className="mb-4 rounded-2xl border-2 border-coral/35 bg-white p-4 shadow-none"
         >
-          <div className="flex items-start gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-coral/12 text-coral">
-              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M12 9v4M12 16h.01" strokeLinecap="round" />
-              </svg>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 items-start gap-2.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-coral/12 text-coral">
+                <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                  <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M12 9v4M12 16h.01" strokeLinecap="round" />
+                </svg>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-extrabold tracking-wider text-coral uppercase">
+                  Pausa de Seguridad ({HUMAN_PAUSE_SECONDS}s)
+                </p>
+                <h2 className="text-sm leading-snug font-extrabold text-petroleo">
+                  Tomamos 5 segundos para proteger tu plata
+                </h2>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-extrabold tracking-wider text-coral uppercase">
-                Escudo Anti-Estafas · Pausa humana
-              </p>
-              <h2 className="text-sm font-extrabold text-petroleo">
-                Tómate 10 segundos antes de enviar
-              </h2>
-              <ul className="mt-1 space-y-0.5 text-[11px] text-oceano">
-                {mirror.humanPauseReasons.map((reason) => (
-                  <li key={reason}>• {reason}</li>
-                ))}
-              </ul>
+
+            <button
+              aria-label={pauseVoiceMuted ? 'Activar alerta de voz' : 'Silenciar alerta de voz'}
+              aria-pressed={pauseVoiceMuted}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-petroleo/10 bg-marfil text-petroleo transition hover:bg-menta/35"
+              onClick={togglePauseVoiceMute}
+              type="button"
+            >
+              {pauseVoiceMuted ? (
+                <svg aria-hidden="true" className="h-4 w-4 text-oceano/70" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                  <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ) : (
+                <svg aria-hidden="true" className="h-4 w-4 text-coral" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                  <path d="M11 5L6 9H2v6h4l5 4V5z" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M15.5 8.5a5 5 0 010 7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+            </button>
+          </div>
+
+          {/* Barra y contador regresivo suave (5s -> 0s) */}
+          <div className="mt-3 rounded-2xl bg-marfil/90 p-3">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-bold text-petroleo">
+                {pauseSecondsLeft > 0
+                  ? 'Respirando antes de confirmar...'
+                  : 'Pausa completada · Ya puedes revisar y confirmar'}
+              </span>
+              <span
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums ${
+                  pauseSecondsLeft > 0 ? 'bg-coral text-white' : 'bg-menta text-petroleo'
+                }`}
+              >
+                {pauseSecondsLeft > 0 ? `${pauseSecondsLeft}s` : 'Lista'}
+              </span>
             </div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white">
+              <div
+                className={`h-full rounded-full transition-all duration-700 ${
+                  pauseSecondsLeft > 0 ? 'bg-coral' : 'bg-oceano'
+                }`}
+                style={{
+                  width: `${((HUMAN_PAUSE_SECONDS - pauseSecondsLeft) / HUMAN_PAUSE_SECONDS) * 100}%`,
+                }}
+              />
+            </div>
+            <ul className="mt-2 space-y-0.5 text-[11px] text-oceano">
+              {mirror.humanPauseReasons.map((reason) => (
+                <li key={reason}>• {reason}</li>
+              ))}
+            </ul>
           </div>
 
           <div className="mt-3 space-y-2">
@@ -1103,24 +1383,36 @@ export function TransfersView({
         </p>
       )}
 
-      {/* Acción final con control humano */}
-      <div className="space-y-2.5 pb-4">
+      <p className="pb-2 text-center text-[11px] leading-relaxed text-oceano/75">
+        Control humano: Nexora nunca envía dinero por sí sola. Tasas, saldos y rutas simuladas sin dinero real.
+      </p>
+      </div>
+
+      {/* Barra inferior fija con resumen en vivo y botón Confirmar envío */}
+      <footer className="sticky right-0 bottom-0 left-0 z-20 border-t border-petroleo/10 bg-white/95 px-4 py-3 backdrop-blur-sm">
+        <div className="mb-2 flex items-center justify-between gap-2 text-[11px] tabular-nums">
+          <span className="truncate font-semibold text-oceano">
+            Envías <strong className="font-extrabold text-petroleo">{formatMoney(mirror.totalDebit, mirror.sourceCurrency)}</strong>
+          </span>
+          <span className="shrink-0 font-semibold text-oceano">
+            Recibe <strong className="font-extrabold text-petroleo">{formatMoney(mirror.recipientAmount, mirror.targetCurrency)}</strong>
+          </span>
+        </div>
         <button
-          className="min-h-[52px] w-full rounded-2xl bg-petroleo px-4 text-sm font-extrabold text-white shadow-xs transition hover:bg-oceano active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
+          className="min-h-[50px] w-full rounded-2xl bg-petroleo px-4 text-sm font-extrabold text-white shadow-xs transition-transform hover:bg-oceano active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!canConfirm}
           onClick={handleConfirmTransfer}
           type="button"
         >
           {insufficientBalance
             ? 'Saldo insuficiente · Recarga para continuar'
-            : mirror.requiresHumanPause && !allPauseChecksCompleted
-              ? 'Completa la pausa humana para confirmar'
-              : 'Confirmar envío'}
+            : mirror.requiresHumanPause && pauseSecondsLeft > 0
+              ? `Pausa de seguridad (${pauseSecondsLeft}s)...`
+              : mirror.requiresHumanPause && !allPauseChecksCompleted
+                ? 'Completa la pausa humana para confirmar'
+                : 'Confirmar envío'}
         </button>
-        <p className="text-center text-[11px] leading-relaxed text-oceano/75">
-          Control humano: Nexora nunca envía dinero por sí sola. Tasas, saldos y rutas simuladas sin dinero real.
-        </p>
-      </div>
+      </footer>
     </main>
   )
 }

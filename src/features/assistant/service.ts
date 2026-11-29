@@ -325,9 +325,16 @@ function findRegisteredContactStrict(normalized: string) {
   })
 }
 
+function capitalizeFirstName(name?: string): string | undefined {
+  const trimmed = name?.trim()
+  if (!trimmed) return undefined
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
+}
+
 export function createInitialAssistantMessages(userFirstName?: string): readonly AssistantMessage[] {
-  const greeting = userFirstName
-    ? `¡Hola, ${userFirstName}! Qué bueno escucharte.`
+  const formattedName = capitalizeFirstName(userFirstName)
+  const greeting = formattedName
+    ? `¡Hola, ${formattedName}! Qué bueno escucharte.`
     : '¡Hola! Qué bueno escucharte.'
   return [
     {
@@ -346,9 +353,10 @@ export function processAssistantPrompt(
 ): AssistantMessage {
   const cleanPrompt = prompt.trim()
   const normalized = normalizeAssistantText(cleanPrompt)
-  const namePrefix = userFirstName ? `${userFirstName}, ` : ''
-  const hiName = userFirstName ? `¡Hola, ${userFirstName}!` : '¡Hola!'
-  const friendlyName = userFirstName || 'amigo'
+  const formattedName = capitalizeFirstName(userFirstName)
+  const namePrefix = formattedName ? `${formattedName}, ` : ''
+  const hiName = formattedName ? `¡Hola, ${formattedName}!` : '¡Hola!'
+  const friendlyName = formattedName || 'amigo'
 
   // 1. Intención de seguridad / anti-estafas
   const isSafetyIntent =
