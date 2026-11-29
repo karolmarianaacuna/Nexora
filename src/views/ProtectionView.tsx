@@ -276,8 +276,8 @@ export function ProtectionView({
             <h2 className="mt-1.5 text-[15px] leading-tight font-extrabold tracking-tight text-white">
               Verifica antes de enviar
             </h2>
-            <p className="mt-0.5 truncate text-[11px] text-white/80">
-              Detecta señales de engaño en chats, QR y facturas.
+            <p className="mt-0.5 text-[11px] leading-snug text-white/80">
+              Detecta engaños en chats, QR y facturas.
             </p>
           </div>
 
@@ -374,11 +374,11 @@ export function ProtectionView({
       {mode === 'message' && (
         <section className="mb-4 space-y-3">
           <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
+            <div className="mb-1.5 flex items-center justify-between gap-2 pr-1">
               <span className="text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
                 Ejemplos rápidos
               </span>
-              <span className="text-[10px] text-oceano/70">Toca para cargar</span>
+              <span className="shrink-0 text-[10px] text-oceano/70">Toca para cargar</span>
             </div>
             <div className="flex w-full max-w-full justify-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {MESSAGE_EXAMPLES.map((example) => {
@@ -447,12 +447,25 @@ export function ProtectionView({
             />
 
             <button
-              className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-petroleo px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-oceano active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
+              className={`mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition-all ${
+                !messageText.trim() || isAnalyzing
+                  ? 'cursor-not-allowed bg-petroleo/15 text-petroleo/45'
+                  : 'bg-petroleo text-white shadow-xs hover:bg-oceano active:scale-[0.98]'
+              }`}
               disabled={!messageText.trim() || isAnalyzing}
               onClick={() => runOnDemandAnalysis('message', messageText)}
               type="button"
             >
-              <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-menta" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <svg
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 ${
+                  !messageText.trim() || isAnalyzing ? 'text-petroleo/45' : 'text-menta'
+                }`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                viewBox="0 0 24 24"
+              >
                 <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -465,11 +478,11 @@ export function ProtectionView({
       {mode === 'qr_link' && (
         <section className="mb-4 space-y-3">
           <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
+            <div className="mb-1.5 flex items-center justify-between gap-2 pr-1">
               <span className="text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
                 Ejemplos de QR y enlaces
               </span>
-              <span className="text-[10px] text-oceano/70">Toca para cargar</span>
+              <span className="shrink-0 text-[10px] text-oceano/70">Toca para cargar</span>
             </div>
             <div className="flex w-full max-w-full justify-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {QR_LINK_EXAMPLES.map((item) => {
@@ -570,12 +583,25 @@ export function ProtectionView({
             </div>
 
             <button
-              className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-petroleo px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-oceano active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
+              className={`mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition-all ${
+                !qrInput.trim() || isAnalyzing
+                  ? 'cursor-not-allowed bg-petroleo/15 text-petroleo/45'
+                  : 'bg-petroleo text-white shadow-xs hover:bg-oceano active:scale-[0.98]'
+              }`}
               disabled={!qrInput.trim() || isAnalyzing}
               onClick={() => runOnDemandAnalysis('qr_link', qrInput)}
               type="button"
             >
-              <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-menta" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <svg
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 ${
+                  !qrInput.trim() || isAnalyzing ? 'text-petroleo/45' : 'text-menta'
+                }`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                viewBox="0 0 24 24"
+              >
                 <path d="M4 7V5a1 1 0 011-1h2M20 7V5a1 1 0 00-1-1h-2M4 17v2a1 1 0 001 1h2M20 17v2a1 1 0 01-1 1h-2M7 12h10" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <span>{isAnalyzing ? 'Analizando...' : 'Analizar enlace o QR'}</span>
@@ -587,11 +613,11 @@ export function ProtectionView({
       {mode === 'invoice_offer' && (
         <section className="mb-4 space-y-3">
           <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
+            <div className="mb-1.5 flex items-center justify-between gap-2 pr-1">
               <span className="text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
                 Documentos de prueba
               </span>
-              <span className="text-[10px] text-oceano/70">Toca para cargar</span>
+              <span className="shrink-0 text-[10px] text-oceano/70">Toca para cargar</span>
             </div>
             <div className="flex w-full max-w-full justify-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {INVOICE_OFFER_EXAMPLES.map((doc) => {
@@ -670,12 +696,23 @@ export function ProtectionView({
             </div>
 
             <button
-              className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-petroleo px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-oceano active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
+              className={`mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition-all ${
+                isAnalyzing
+                  ? 'cursor-not-allowed bg-petroleo/15 text-petroleo/45'
+                  : 'bg-petroleo text-white shadow-xs hover:bg-oceano active:scale-[0.98]'
+              }`}
               disabled={isAnalyzing}
               onClick={handleAnalyzeInvoice}
               type="button"
             >
-              <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-menta" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <svg
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 ${isAnalyzing ? 'text-petroleo/45' : 'text-menta'}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                viewBox="0 0 24 24"
+              >
                 <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
