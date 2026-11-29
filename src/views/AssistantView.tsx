@@ -379,13 +379,13 @@ export function AssistantView({
 
   return (
     <main className={`flex min-h-full w-full max-w-full flex-col bg-marfil text-petroleo ${textSizeClass}`}>
-      {/* Barra superior + Escenario Conversation Live */}
-      <header className="sticky top-0 z-10 bg-gradient-to-b from-petroleo via-petroleo to-oceano px-4 pt-3.5 pb-4 text-white shadow-sm">
+      {/* Barra superior compacta + Escenario Conversation Live */}
+      <header className="sticky top-0 z-10 bg-gradient-to-b from-petroleo via-petroleo to-oceano px-4 pt-2.5 pb-3 text-white shadow-sm">
         <div className="flex items-center justify-between gap-2">
           {onBack ? (
             <button
               aria-label="Volver al inicio"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-transform hover:bg-white/20 active:scale-[0.98]"
               onClick={() => {
                 stopSpeechOutput()
                 onBack()
@@ -401,7 +401,7 @@ export function AssistantView({
           )}
 
           <div className="min-w-0 text-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.12em] text-menta uppercase">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-0.5 text-[9px] font-extrabold tracking-[0.12em] text-menta uppercase">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   liveStatus === 'listening' ? 'bg-coral' : 'bg-menta'
@@ -409,7 +409,7 @@ export function AssistantView({
               />
               <span>En vivo</span>
             </div>
-            <h1 className="mt-0.5 truncate text-base font-extrabold tracking-tight text-white">
+            <h1 className="mt-0.5 truncate text-[15px] font-extrabold tracking-tight text-white">
               Tu contador Nexora
             </h1>
           </div>
@@ -417,7 +417,7 @@ export function AssistantView({
           <button
             aria-label={voiceOutputEnabled ? 'Silenciar voz del asistente' : 'Activar voz del asistente'}
             aria-pressed={voiceOutputEnabled}
-            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition ${
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-[0.98] ${
               voiceOutputEnabled
                 ? 'border-menta/40 bg-menta/20 text-menta hover:bg-menta/30'
                 : 'border-white/15 bg-white/10 text-white/65 hover:bg-white/20'
@@ -438,9 +438,9 @@ export function AssistantView({
           </button>
         </div>
 
-        {/* Orbe central moderno Conversation Live */}
-        <div className="relative mt-3 overflow-hidden rounded-3xl border border-white/12 bg-white/8 px-4 py-4 backdrop-blur-xs">
-          <div className="flex flex-col items-center text-center">
+        {/* Orbe compacto y luminoso Conversation Live */}
+        <div className="relative mt-2.5 overflow-hidden rounded-2xl border border-white/12 bg-white/8 px-3.5 py-2.5 backdrop-blur-xs">
+          <div className="flex items-center gap-3.5">
             <button
               aria-label={
                 liveStatus === 'listening'
@@ -449,20 +449,20 @@ export function AssistantView({
                     ? 'Interrumpir y hablar'
                     : 'Iniciar conversación por voz'
               }
-              className="relative flex h-24 w-24 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-menta"
+              className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition-transform active:scale-[0.96] focus:outline-none focus:ring-2 focus:ring-menta"
               onClick={handleToggleMicrophone}
               type="button"
             >
-              {/* Capas de brillo suave (blur aura) */}
+              {/* Capas de brillo suave */}
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute -inset-2 rounded-full blur-xl transition-all duration-500 ${statusMeta.glowPrimary} ${
+                className={`pointer-events-none absolute -inset-1.5 rounded-full blur-lg transition-all duration-500 ${statusMeta.glowPrimary} ${
                   !reducedMotion && liveStatus !== 'idle' ? 'animate-pulse' : ''
                 }`}
               />
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-1 rounded-full blur-md transition-all duration-500 ${statusMeta.glowSecondary}`}
+                className={`pointer-events-none absolute inset-1 rounded-full blur-sm transition-all duration-500 ${statusMeta.glowSecondary}`}
               />
 
               {/* Anillos concéntricos reactivos */}
@@ -476,45 +476,25 @@ export function AssistantView({
               />
               <span
                 aria-hidden="true"
-                className={`absolute inset-2 rounded-full border border-dashed transition-all duration-300 ${statusMeta.ringClass} ${
+                className={`absolute inset-1.5 rounded-full border border-dashed transition-all duration-300 ${statusMeta.ringClass} ${
                   !reducedMotion && liveStatus === 'thinking' ? 'animate-spin' : 'opacity-80'
                 }`}
               />
 
               {/* Esfera luminosa central */}
               <span
-                className={`relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br shadow-lg ring-2 ring-white/25 transition-transform duration-300 ${statusMeta.orbCore}`}
+                className={`relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br shadow-md ring-2 ring-white/25 transition-transform duration-300 ${statusMeta.orbCore}`}
               >
                 {liveStatus === 'listening' || liveStatus === 'speaking' ? (
-                  <span aria-hidden="true" className="flex items-end gap-1">
-                    <span
-                      className={`w-1 rounded-full bg-white ${
-                        !reducedMotion ? 'h-4 animate-bounce' : 'h-3'
-                      }`}
-                    />
-                    <span
-                      className={`w-1 rounded-full bg-menta ${
-                        !reducedMotion ? 'h-7 animate-pulse' : 'h-5'
-                      }`}
-                    />
-                    <span
-                      className={`w-1 rounded-full bg-white ${
-                        !reducedMotion ? 'h-5 animate-bounce [animation-delay:120ms]' : 'h-4'
-                      }`}
-                    />
-                    <span
-                      className={`w-1 rounded-full bg-menta ${
-                        !reducedMotion ? 'h-6 animate-pulse [animation-delay:200ms]' : 'h-4'
-                      }`}
-                    />
-                    <span
-                      className={`w-1 rounded-full bg-white ${
-                        !reducedMotion ? 'h-3.5 animate-bounce [animation-delay:80ms]' : 'h-2.5'
-                      }`}
-                    />
+                  <span aria-hidden="true" className="flex items-end gap-0.5">
+                    <span className={`w-1 rounded-full bg-white ${!reducedMotion ? 'h-3 animate-bounce' : 'h-2.5'}`} />
+                    <span className={`w-1 rounded-full bg-menta ${!reducedMotion ? 'h-5 animate-pulse' : 'h-4'}`} />
+                    <span className={`w-1 rounded-full bg-white ${!reducedMotion ? 'h-4 animate-bounce [animation-delay:120ms]' : 'h-3'}`} />
+                    <span className={`w-1 rounded-full bg-menta ${!reducedMotion ? 'h-4.5 animate-pulse [animation-delay:200ms]' : 'h-3.5'}`} />
+                    <span className={`w-1 rounded-full bg-white ${!reducedMotion ? 'h-2.5 animate-bounce [animation-delay:80ms]' : 'h-2'}`} />
                   </span>
                 ) : (
-                  <svg aria-hidden="true" className="h-7 w-7 text-white" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                     <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M19 10v2a7 7 0 01-14 0v-2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -522,32 +502,34 @@ export function AssistantView({
               </span>
             </button>
 
-            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
-              <span className={`rounded-full px-3 py-0.5 text-[10px] font-extrabold ${statusMeta.badgeClass}`}>
-                {statusMeta.label}
-              </span>
-              <span className="text-[10px] font-semibold text-white/75">
-                {voiceOutputEnabled ? 'Voz activa' : 'Silenciado'}
-              </span>
+            <div className="min-w-0 flex-1 text-left">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${statusMeta.badgeClass}`}>
+                  {statusMeta.label}
+                </span>
+                <span className="text-[10px] font-semibold text-white/75">
+                  {voiceOutputEnabled ? 'Voz activa' : 'Silenciado'}
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-snug font-medium text-white/90">
+                {voiceSubcaption}
+              </p>
+              {liveStatus === 'speaking' && (
+                <button
+                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-lg bg-white/15 px-2.5 text-[10px] font-bold text-menta transition hover:bg-white/25"
+                  onClick={stopSpeechOutput}
+                  type="button"
+                >
+                  Detener voz
+                </button>
+              )}
             </div>
-            <p className="mt-1 text-xs leading-snug font-medium text-white/90">
-              {voiceSubcaption}
-            </p>
-            {liveStatus === 'speaking' && (
-              <button
-                className="mt-2 inline-flex min-h-[36px] items-center rounded-xl bg-white/15 px-3 text-[11px] font-bold text-menta transition hover:bg-white/25"
-                onClick={stopSpeechOutput}
-                type="button"
-              >
-                Detener voz
-              </button>
-            )}
           </div>
         </div>
       </header>
 
       {/* Historial conversacional */}
-      <section aria-label="Conversación con el asistente" className="flex-1 space-y-3.5 px-4 py-4">
+      <section aria-label="Conversación con el asistente" className="mt-2 flex-1 space-y-3.5 px-4 pt-4 pb-4">
         {messages.map((message) => {
           const isUser = message.role === 'user'
           const draft = message.transferDraft
@@ -738,16 +720,16 @@ export function AssistantView({
         <div ref={endOfChatRef} />
       </section>
 
-      {/* Chips rápidos + controles de voz y texto */}
-      <footer className="sticky bottom-0 border-t border-petroleo/10 bg-white px-4 pt-3 pb-4">
-        <div className="mb-2.5">
-          <p className="mb-1.5 text-[10px] font-extrabold tracking-wider text-oceano uppercase">
+      {/* Chips rápidos + barra compacta integrada de voz y texto */}
+      <footer className="sticky bottom-0 border-t border-petroleo/8 bg-white/95 px-4 pt-2.5 pb-3 backdrop-blur-xs">
+        <div className="mb-2">
+          <p className="mb-1 text-[9px] font-extrabold tracking-[0.12em] text-oceano/80 uppercase">
             Prueba en vivo con un toque
           </p>
-          <div className="flex max-w-full gap-1.5 overflow-x-auto pb-1">
+          <div className="flex max-w-full gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {ASSISTANT_QUICK_CHIPS.map((chip) => (
               <button
-                className="min-h-[44px] shrink-0 rounded-2xl border border-petroleo/12 bg-marfil px-3 py-2 text-left text-[11px] font-bold text-petroleo transition hover:border-oceano/45 hover:bg-menta/35"
+                className="min-h-[40px] shrink-0 rounded-full border border-petroleo/10 bg-marfil px-3 py-1.5 text-left text-[11px] font-bold text-petroleo transition-transform hover:border-oceano/35 hover:bg-menta/35 active:scale-[0.98]"
                 key={chip.id}
                 onClick={() => sendPrompt(chip.prompt)}
                 type="button"
@@ -758,54 +740,58 @@ export function AssistantView({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
+        <form className="flex items-center gap-2" onSubmit={handleSubmit}>
           <button
-            aria-pressed={liveStatus === 'listening'}
-            className={`flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 text-sm font-extrabold transition active:scale-[0.99] ${
+            aria-label={
               liveStatus === 'listening'
-                ? 'bg-coral text-white'
+                ? 'Detener micrófono'
+                : liveStatus === 'speaking'
+                  ? 'Interrumpir y hablar'
+                  : 'Hablar en vivo'
+            }
+            aria-pressed={liveStatus === 'listening'}
+            className={`inline-flex h-[46px] shrink-0 items-center justify-center gap-1.5 rounded-2xl px-3.5 text-xs font-extrabold transition-transform active:scale-[0.98] ${
+              liveStatus === 'listening'
+                ? 'bg-coral text-white shadow-xs'
                 : 'bg-petroleo text-white hover:bg-oceano'
             }`}
             onClick={handleToggleMicrophone}
             type="button"
           >
-            <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+            <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.3" viewBox="0 0 24 24">
               <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span>
-              {liveStatus === 'listening'
-                ? 'Detener micrófono'
-                : liveStatus === 'speaking'
-                  ? 'Interrumpir y hablar'
-                  : 'Hablar en vivo'}
-            </span>
+            <span>{liveStatus === 'listening' ? 'Parar' : 'Hablar'}</span>
           </button>
 
-          <form className="flex items-center gap-2" onSubmit={handleSubmit}>
-            <input
-              aria-label="Escribe tu consulta o instrucción"
-              className="min-h-[46px] min-w-0 flex-1 rounded-2xl border border-petroleo/15 bg-marfil px-3.5 text-xs text-petroleo outline-none focus:border-oceano focus:bg-white"
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder="O escribe aquí tu pregunta..."
-              type="text"
-              value={inputText}
-            />
-            <button
-              aria-label="Enviar mensaje"
-              className="inline-flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-2xl bg-oceano text-white transition hover:bg-petroleo disabled:opacity-45"
-              disabled={!inputText.trim()}
-              type="submit"
-            >
-              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          </form>
-        </div>
+          <input
+            aria-label="Escribe tu consulta o instrucción"
+            className="box-border min-h-[46px] min-w-0 flex-1 rounded-2xl border border-petroleo/12 bg-marfil px-3.5 text-xs text-petroleo outline-none focus:border-oceano focus:bg-white"
+            onChange={(e) => setInputText(e.target.value)}
+            placeholder="O escribe tu pregunta..."
+            type="text"
+            value={inputText}
+          />
 
-        <p className="mt-2 text-center text-[10px] text-oceano/75">
-          Conversación simulada · Prepara borradores, nunca ejecuta transferencias sin ti.
+          <button
+            aria-label="Enviar mensaje"
+            className={`inline-flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-2xl transition-all ${
+              !inputText.trim()
+                ? 'cursor-not-allowed bg-petroleo/15 text-petroleo/45'
+                : 'bg-oceano text-white hover:bg-petroleo active:scale-[0.98]'
+            }`}
+            disabled={!inputText.trim()}
+            type="submit"
+          >
+            <svg aria-hidden="true" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </form>
+
+        <p className="mt-1.5 text-center text-[10px] text-oceano/70">
+          Conversación simulada · Nunca ejecuta transferencias sin ti.
         </p>
       </footer>
     </main>

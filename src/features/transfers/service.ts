@@ -313,7 +313,7 @@ export function compareTransferRoutes(
       name: 'Transferencia bancaria tradicional',
       subtitle: 'Red SWIFT con bancos corresponsales',
       recommended: false,
-      estimatedTime: '2 a 4 días hábiles',
+      estimatedTime: '2-4 días háb.',
       feeInSource: bankFeeSource,
       feeInUsd: Number(bankFeeUsd.toFixed(2)),
       appliedRate: bankRate,
