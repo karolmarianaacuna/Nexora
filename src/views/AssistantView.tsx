@@ -84,6 +84,24 @@ function pickSpanishVoice(): SpeechSynthesisVoice | null {
   )
 }
 
+function NexoraVoiceOrb({ speaking, listening, reducedMotion }: { speaking: boolean; listening: boolean; reducedMotion: boolean }) {
+  const state = speaking ? 'is-speaking' : listening ? 'is-listening' : 'is-waiting'
+  return (
+    <div className="nx-assistant-orb-wrap relative grid h-[104px] w-[104px] shrink-0 place-items-center">
+      <span aria-hidden="true" className={`absolute inset-0 rounded-full border border-[#8AF0D8]/50 ${!reducedMotion && (speaking || listening) ? 'animate-ping' : ''}`} />
+      <span aria-hidden="true" className="absolute inset-[5px] rounded-full border border-white/25 shadow-[0_0_20px_rgba(106,232,208,0.22)]" />
+      <div aria-hidden="true" className={`nx-assistant-orb ${state} ${reducedMotion ? 'is-static' : ''}`}>
+        <span className="nx-assistant-orb__fluid nx-assistant-orb__fluid--one" />
+        <span className="nx-assistant-orb__fluid nx-assistant-orb__fluid--two" />
+        <span className="nx-assistant-orb__fluid nx-assistant-orb__fluid--three" />
+        <span className="nx-assistant-orb__shine" />
+        {(speaking || listening) && <span className={`nx-assistant-orb__voice-wave ${reducedMotion ? 'is-static' : ''}`}><i /><i /><i /><i /><i /></span>}
+      </div>
+      <span aria-hidden="true" className={`absolute right-[5px] bottom-[5px] h-4 w-4 rounded-full border-[3px] border-[#173F48] ${listening ? 'bg-[#E65D3D]' : speaking ? 'bg-[#77E2C8]' : 'bg-[#A8D9C9]'}`} />
+    </div>
+  )
+}
+
 export function AssistantView({
   onBack,
   onOpenTransferDraft,
@@ -378,7 +396,7 @@ export function AssistantView({
             }
 
   return (
-    <main className={`flex min-h-full w-full max-w-full flex-col bg-marfil text-petroleo ${textSizeClass}`}>
+    <main className={`nx-assistant-screen flex min-h-full w-full max-w-full flex-col bg-marfil text-petroleo ${textSizeClass}`}>
       {/* Barra superior compacta + Escenario Conversation Live */}
       <header className="sticky top-0 z-10 bg-gradient-to-b from-petroleo via-petroleo to-oceano px-4 pt-2.5 pb-3 text-white shadow-sm">
         <div className="flex items-center justify-between gap-2">
@@ -438,94 +456,38 @@ export function AssistantView({
           </button>
         </div>
 
-        {/* Orbe compacto y luminoso Conversation Live */}
-        <div className="relative mt-2.5 overflow-hidden rounded-2xl border border-white/12 bg-white/8 px-3.5 py-2.5 backdrop-blur-xs">
-          <div className="flex items-center gap-3.5">
+        {/* Presencia visual y control de voz de Nexora */}
+        <section className="nx-assistant-voice-panel relative mt-3 overflow-hidden rounded-[26px] border border-white/15 bg-[radial-gradient(circle_at_88%_0%,rgba(47,190,170,0.26),transparent_42%),linear-gradient(135deg,#173F49,#24505C_58%,#0D5555)] px-3 py-3 shadow-[0_12px_28px_rgba(5,35,42,0.25)]">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-8 -bottom-12 h-36 w-36 rounded-full border border-white/10 shadow-[0_0_0_14px_rgba(255,255,255,0.025),0_0_0_30px_rgba(255,255,255,0.02)]" />
+          <div className="relative flex items-center gap-2.5">
             <button
-              aria-label={
-                liveStatus === 'listening'
-                  ? 'Detener escucha'
-                  : liveStatus === 'speaking'
-                    ? 'Interrumpir y hablar'
-                    : 'Iniciar conversación por voz'
-              }
-              className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition-transform active:scale-[0.96] focus:outline-none focus:ring-2 focus:ring-menta"
+              aria-label={liveStatus === 'listening' ? 'Detener escucha' : liveStatus === 'speaking' ? 'Interrumpir a Nexora y hablar' : 'Hablar con Nexora'}
+              aria-pressed={liveStatus === 'listening'}
+              className="grid shrink-0 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9CF3DC]"
               onClick={handleToggleMicrophone}
               type="button"
             >
-              {/* Capas de brillo suave */}
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute -inset-1.5 rounded-full blur-lg transition-all duration-500 ${statusMeta.glowPrimary} ${
-                  !reducedMotion && liveStatus !== 'idle' ? 'animate-pulse' : ''
-                }`}
-              />
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-1 rounded-full blur-sm transition-all duration-500 ${statusMeta.glowSecondary}`}
-              />
-
-              {/* Anillos concéntricos reactivos */}
-              <span
-                aria-hidden="true"
-                className={`absolute inset-0 rounded-full border-2 transition-all duration-300 ${statusMeta.ringClass} ${
-                  !reducedMotion && (liveStatus === 'listening' || liveStatus === 'speaking')
-                    ? 'animate-ping opacity-55'
-                    : 'opacity-75'
-                }`}
-              />
-              <span
-                aria-hidden="true"
-                className={`absolute inset-1.5 rounded-full border border-dashed transition-all duration-300 ${statusMeta.ringClass} ${
-                  !reducedMotion && liveStatus === 'thinking' ? 'animate-spin' : 'opacity-80'
-                }`}
-              />
-
-              {/* Esfera luminosa central */}
-              <span
-                className={`relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br shadow-md ring-2 ring-white/25 transition-transform duration-300 ${statusMeta.orbCore}`}
-              >
-                {liveStatus === 'listening' || liveStatus === 'speaking' ? (
-                  <span aria-hidden="true" className="flex items-end gap-0.5">
-                    <span className={`w-1 rounded-full bg-white ${!reducedMotion ? 'h-3 animate-bounce' : 'h-2.5'}`} />
-                    <span className={`w-1 rounded-full bg-menta ${!reducedMotion ? 'h-5 animate-pulse' : 'h-4'}`} />
-                    <span className={`w-1 rounded-full bg-white ${!reducedMotion ? 'h-4 animate-bounce [animation-delay:120ms]' : 'h-3'}`} />
-                    <span className={`w-1 rounded-full bg-menta ${!reducedMotion ? 'h-4.5 animate-pulse [animation-delay:200ms]' : 'h-3.5'}`} />
-                    <span className={`w-1 rounded-full bg-white ${!reducedMotion ? 'h-2.5 animate-bounce [animation-delay:80ms]' : 'h-2'}`} />
-                  </span>
-                ) : (
-                  <svg aria-hidden="true" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                    <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M19 10v2a7 7 0 01-14 0v-2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-              </span>
+              <NexoraVoiceOrb speaking={liveStatus === 'speaking'} listening={liveStatus === 'listening'} reducedMotion={reducedMotion} />
             </button>
-
-            <div className="min-w-0 flex-1 text-left">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${statusMeta.badgeClass}`}>
-                  {statusMeta.label}
-                </span>
-                <span className="text-[10px] font-semibold text-white/75">
-                  {voiceOutputEnabled ? 'Voz activa' : 'Silenciado'}
-                </span>
+            <div className="min-w-0 flex-1 py-1 text-left">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[9px] font-black tracking-[0.16em] text-[#9CEBDD]">NEXORA</span>
+                <span className="h-1 w-1 rounded-full bg-[#E65D3D]" />
+                <span className="text-[9px] font-semibold text-white/60">Tu gu?a personal</span>
               </div>
-              <p className="mt-1 text-[11px] leading-snug font-medium text-white/90">
-                {voiceSubcaption}
-              </p>
-              {liveStatus === 'speaking' && (
-                <button
-                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-lg bg-white/15 px-2.5 text-[10px] font-bold text-menta transition hover:bg-white/25"
-                  onClick={stopSpeechOutput}
-                  type="button"
-                >
-                  Detener voz
-                </button>
-              )}
+              <h2 className="mt-1 text-[17px] font-extrabold leading-tight tracking-tight text-white">Hola, {account?.firstName || 'estoy contigo'}</h2>
+              <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-white/75">{voiceSubcaption}</p>
+              <div className="mt-2 flex items-center gap-2">
+                <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold ${statusMeta.badgeClass}`}>{statusMeta.label}</span>
+                <span aria-hidden="true" className="flex h-4 items-center gap-[2px]">
+                  {[0, 1, 2, 3, 4, 5, 6].map((bar) => <span className={`w-[2px] rounded-full ${liveStatus === 'listening' ? 'bg-[#E65D3D]' : 'bg-[#8AE7D2]'} ${liveStatus !== 'idle' && !reducedMotion ? 'animate-pulse' : ''}`} key={bar} style={{ height: `${5 + ((bar * 7) % 9)}px`, animationDelay: `${bar * 70}ms` }} />)}
+                </span>
+                <span className="text-[9px] font-semibold text-white/55">{voiceOutputEnabled ? 'voz activa' : 'voz apagada'}</span>
+              </div>
+              {liveStatus === 'speaking' && <button className="mt-1.5 min-h-8 rounded-full border border-white/20 bg-white/10 px-3 text-[10px] font-bold text-white hover:bg-white/20" onClick={stopSpeechOutput} type="button">Interrumpir</button>}
             </div>
           </div>
-        </div>
+        </section>
       </header>
 
       {/* Historial conversacional */}
@@ -542,12 +504,24 @@ export function AssistantView({
               key={message.id}
             >
               <div
-                className={`max-w-[90%] rounded-3xl px-4 py-3 text-[13px] leading-relaxed shadow-2xs ${
+                className={`nx-assistant-message max-w-[94%] px-4 py-3 text-[14px] leading-relaxed shadow-[0_8px_22px_rgba(25,69,67,0.07)] ${
                   isUser
-                    ? 'rounded-br-md bg-petroleo text-white'
-                    : 'rounded-bl-md border border-petroleo/10 bg-white text-petroleo'
+                    ? 'rounded-[22px] rounded-br-md bg-gradient-to-br from-[#24505C] to-[#173B45] text-white'
+                    : 'rounded-[22px] rounded-bl-md border border-[#DDEBE6] bg-gradient-to-br from-white to-[#F5FAF7] text-petroleo'
                 }`}
               >
+                {!isUser && (
+                  <div className="mb-2.5 flex items-center gap-2 border-b border-petroleo/8 pb-2">
+                    <span className="grid h-7 w-7 place-items-center rounded-[10px] bg-gradient-to-br from-[#6EDBC5] to-[#168C8C] text-[12px] font-black text-white shadow-sm">N</span>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block text-[10px] font-extrabold text-petroleo">Nexora</strong>
+                      <span className="block text-[9px] font-medium text-oceano/65">Tu guía personal</span>
+                    </span>
+                    <button aria-label="Escuchar respuesta de Nexora" className="grid h-8 w-8 place-items-center rounded-full bg-menta/55 text-oceano transition hover:bg-menta" onClick={() => speakReply(message.text)} type="button">
+                      <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" /></svg>
+                    </button>
+                  </div>
+                )}
                 <p>{message.text}</p>
                 <span
                   className={`mt-1.5 block text-[10px] ${
@@ -721,7 +695,7 @@ export function AssistantView({
       </section>
 
       {/* Chips rápidos + barra compacta integrada de voz y texto */}
-      <footer className="sticky bottom-0 border-t border-petroleo/8 bg-white/95 px-4 pt-2.5 pb-3 backdrop-blur-xs">
+      <footer className="nx-assistant-footer sticky bottom-0 border-t border-petroleo/8 bg-white/95 px-4 pt-2.5 pb-3 backdrop-blur-xs">
         <div className="mb-2">
           <p className="mb-1 text-[9px] font-extrabold tracking-[0.12em] text-oceano/80 uppercase">
             Prueba en vivo con un toque

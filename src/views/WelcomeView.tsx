@@ -181,15 +181,24 @@ export function WelcomeView({ onLogin, onRegister }: WelcomeViewProps) {
           <div className={`nx-tour-target${isTourTarget('signin') ? ' is-tour-active' : ''}`} data-tour="signin"><FlowButton disabled={isSubmitting || (!loginError && (!isDocumentComplete || pin.length !== 4))} type="submit">{isSubmitting ? 'Ingresando…' : loginError ? 'Intentar de nuevo' : 'Iniciar sesión'}</FlowButton></div>
         </form>
         </div>
-        <div className={`nx-welcome__account-prompt nx-tour-target${isTourTarget('register') ? ' is-tour-active' : ''}`} data-tour="register"><span>¿Primera vez en Nexora?</span><button className="nx-link" onClick={onRegister} type="button">Crear cuenta</button></div>
-        <p className="nx-form-note nx-welcome-note">Demo · Sin dinero real</p>
-        <aside aria-label="Credenciales de la cuenta de demostración" className="nx-jury-demo">
-          <div>
-            <strong>Acceso para el jurado</strong>
-            <span>Cédula: {JURY_DEMO_DOCUMENT} · PIN: {JURY_DEMO_PIN}</span>
+        <div className="nx-welcome__entry-options">
+          <div className={`nx-welcome__account-prompt nx-tour-target${isTourTarget('register') ? ' is-tour-active' : ''}`} data-tour="register">
+            <span>¿Primera vez?</span>
+            <button className="nx-link" onClick={onRegister} type="button">Crear cuenta</button>
           </div>
-          <button onClick={fillJuryDemoCredentials} type="button">Usar cuenta demo</button>
-        </aside>
+          <button
+            aria-label={`Completar acceso demo del jurado. Cédula ${JURY_DEMO_DOCUMENT}, PIN ${JURY_DEMO_PIN}`}
+            className="nx-jury-demo"
+            onClick={fillJuryDemoCredentials}
+            type="button"
+          >
+            <span className="nx-jury-demo__copy">
+              <span>Cuenta del jurado</span>
+              <span>CC {JURY_DEMO_DOCUMENT} · PIN {JURY_DEMO_PIN}</span>
+            </span>
+            <strong><span>Usar</span><span aria-hidden="true">→</span></strong>
+          </button>
+        </div>
         </div>
       </section>
       {tourStep !== null && (

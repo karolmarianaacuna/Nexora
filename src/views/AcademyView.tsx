@@ -115,7 +115,7 @@ export function AcademyView({ onBack, onOpenSimulator }: AcademyViewProps) {
   };
 
   return (
-    <main className="min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
+    <main className="nx-academy-view min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
       {/* Encabezado */}
       <header className="mb-4">
         <div className="mb-3 flex items-center justify-between gap-2">
