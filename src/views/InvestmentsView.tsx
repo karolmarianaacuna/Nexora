@@ -271,7 +271,7 @@ export function InvestmentsView({
   ).toFixed(1);
 
   return (
-    <main className="min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
+    <main className="nx-investments-view min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
       {/* Encabezado */}
       <header className="mb-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

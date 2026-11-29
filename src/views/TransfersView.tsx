@@ -526,7 +526,7 @@ export function TransfersView({
 
   if (receipt) {
     return (
-      <main className={`box-border min-h-full w-full max-w-full overflow-x-hidden bg-marfil px-4 py-4 text-petroleo ${textSizeClass}`}>
+      <main className={`nx-transfers-view box-border min-h-full w-full max-w-full overflow-x-hidden bg-marfil px-4 py-4 text-petroleo ${textSizeClass}`}>
         <header className="mb-4 flex items-center justify-between gap-2">
           {onBack ? (
             <button
@@ -661,7 +661,7 @@ export function TransfersView({
   }
 
   return (
-    <main className={`relative flex min-h-full w-full max-w-full flex-col overflow-x-clip bg-marfil text-petroleo ${textSizeClass}`}>
+    <main className={`nx-transfers-view relative flex min-h-full w-full max-w-full flex-col overflow-x-clip bg-marfil text-petroleo ${textSizeClass}`}>
       <div className="box-border flex-1 overflow-x-hidden px-4 pt-4 pb-28">
       {/* Header limpio y bien alineado */}
       <header className="mb-4 flex items-center justify-between gap-2">
