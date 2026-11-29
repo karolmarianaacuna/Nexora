@@ -16,6 +16,24 @@ export interface ProtectionViewProps {
 
 const ANALYSIS_DELAY_MS = 1000
 
+const MESSAGE_CHIP_META: Readonly<Record<string, { readonly shortTitle: string; readonly dotClass: string }>> = {
+  'family-urgency': { shortTitle: 'Urgencia familiar', dotClass: 'bg-coral' },
+  'fake-investment-x3': { shortTitle: 'Inversión x3', dotClass: 'bg-coral' },
+  'legit-payment': { shortTitle: 'Cobro legítimo', dotClass: 'bg-oceano' },
+}
+
+const QR_CHIP_META: Readonly<Record<string, { readonly shortTitle: string; readonly dotClass: string }>> = {
+  'qr-phishing': { shortTitle: 'QR premio falso', dotClass: 'bg-coral' },
+  'qr-shortener': { shortTitle: 'Link acortado', dotClass: 'bg-salmon' },
+  'qr-safe-cafe': { shortTitle: 'QR verificado', dotClass: 'bg-oceano' },
+}
+
+const INVOICE_CHIP_META: Readonly<Record<string, { readonly shortTitle: string; readonly dotClass: string }>> = {
+  'invoice-altered-account': { shortTitle: 'Cuenta cambiada', dotClass: 'bg-coral' },
+  'offer-crypto-x3': { shortTitle: 'Oferta cripto x3', dotClass: 'bg-coral' },
+  'invoice-legit-internet': { shortTitle: 'Factura regular', dotClass: 'bg-oceano' },
+}
+
 export function ProtectionView({
   initialMessage,
   onBack,
@@ -23,6 +41,7 @@ export function ProtectionView({
 }: ProtectionViewProps) {
   const { account } = useAuth()
   const accessibility = account?.preferences.accessibility
+  const reducedMotion = Boolean(accessibility?.reducedMotion)
   const textSizeClass =
     accessibility?.textSize === 'largest'
       ? 'text-[17px]'
@@ -81,7 +100,7 @@ export function ProtectionView({
   function scrollToResultArea() {
     window.requestAnimationFrame(() => {
       resultSectionRef.current?.scrollIntoView({
-        behavior: accessibility?.reducedMotion ? 'auto' : 'smooth',
+        behavior: reducedMotion ? 'auto' : 'smooth',
         block: 'nearest',
       })
     })
@@ -178,35 +197,38 @@ export function ProtectionView({
   const riskStyles =
     analysis?.riskLevel === 'high'
       ? {
-          container: 'border-coral/40 bg-white',
-          headerBg: 'bg-coral/10',
+          border: 'border-coral/35',
+          headerBg: 'bg-coral/8',
           badge: 'bg-coral text-white',
-          bar: 'bg-coral',
-          scoreColor: 'text-coral',
+          barFill: 'bg-coral',
+          scoreText: 'text-coral',
           label: 'Riesgo Alto',
+          segmentIndex: 2,
         }
       : analysis?.riskLevel === 'medium'
         ? {
-            container: 'border-salmon/80 bg-white',
-            headerBg: 'bg-salmon/20',
-            badge: 'bg-salmon text-petroleo',
-            bar: 'bg-salmon',
-            scoreColor: 'text-petroleo',
+            border: 'border-amber-400/50',
+            headerBg: 'bg-amber-50',
+            badge: 'bg-amber-500 text-white',
+            barFill: 'bg-amber-500',
+            scoreText: 'text-amber-700',
             label: 'Riesgo Medio',
+            segmentIndex: 1,
           }
         : {
-            container: 'border-oceano/25 bg-white',
-            headerBg: 'bg-menta/55',
+            border: 'border-oceano/25',
+            headerBg: 'bg-menta/50',
             badge: 'bg-oceano text-white',
-            bar: 'bg-oceano',
-            scoreColor: 'text-oceano',
+            barFill: 'bg-emerald-600',
+            scoreText: 'text-oceano',
             label: 'Riesgo Bajo',
+            segmentIndex: 0,
           }
 
   return (
     <main className={`box-border min-h-full w-full max-w-full overflow-x-hidden bg-marfil px-4 py-4 text-petroleo ${textSizeClass}`}>
       {/* Header limpio */}
-      <header className="mb-4 flex items-center justify-between gap-2">
+      <header className="mb-3.5 flex items-center justify-between gap-2">
         {onBack ? (
           <button
             aria-label="Volver"
@@ -224,55 +246,57 @@ export function ProtectionView({
 
         <div className="min-w-0 flex-1 text-center">
           <h1 className="truncate text-[17px] leading-tight font-extrabold tracking-tight text-petroleo">
-            Escudo Anti-Estafas
+            Centro de Protección
           </h1>
           <p className="mt-0.5 truncate text-[11px] font-medium text-oceano/75">
-            Protección financiera preventiva
+            Escudo Anti-Estafas Nexora
           </p>
         </div>
 
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-oceano shadow-2xs ring-1 ring-petroleo/10">
-          <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
-            <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
+        <span className="w-11 shrink-0" />
       </header>
 
-      {/* Banner superior nivel HomeView */}
-      <section className="relative mb-4 overflow-hidden rounded-[24px] bg-gradient-to-br from-petroleo via-oceano to-[#132a33] p-4 text-white shadow-sm ring-1 ring-white/10">
+      {/* 1. Hero compacto "Centro de Protección" */}
+      <section className="relative mb-3.5 overflow-hidden rounded-2xl bg-gradient-to-br from-petroleo via-oceano to-[#132a33] p-4 text-white shadow-sm ring-1 ring-white/10">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -top-8 -right-6 h-28 w-28 rounded-full bg-menta/20 blur-2xl"
         />
 
-        <div className="relative flex items-start justify-between gap-3">
+        <div className="relative flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-0.5 text-[9px] font-extrabold tracking-[0.14em] text-menta uppercase">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-menta">
               <span
                 className={`h-1.5 w-1.5 rounded-full bg-menta ${
-                  accessibility?.reducedMotion ? '' : 'animate-pulse'
+                  reducedMotion ? '' : 'animate-pulse'
                 }`}
               />
-              <span>Antivirus IA · Simulado</span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-white/90">
-              Antes de pagar o responder bajo presión, carga un mensaje, QR o factura y pulsa analizar
-              para ver alertas claras.
+              Escudo activo · Simulado
+            </span>
+            <h2 className="mt-1.5 text-[15px] leading-tight font-extrabold tracking-tight text-white">
+              Verifica antes de enviar
+            </h2>
+            <p className="mt-0.5 truncate text-[11px] text-white/80">
+              Detecta señales de engaño en chats, QR y facturas.
             </p>
           </div>
 
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-menta ring-1 ring-white/15">
-            <svg aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          {/* Escudo SVG dentro de círculo luminoso con anillos concéntricos suaves */}
+          <div aria-hidden="true" className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+            <span className="absolute inset-0 rounded-full border border-menta/25" />
+            <span className="absolute inset-1.5 rounded-full border border-menta/40 bg-menta/10" />
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-menta">
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
           </div>
         </div>
 
         {onReturnToTransfer && (
           <button
-            className="relative mt-3 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-white/14 px-3 text-xs font-bold text-menta transition hover:bg-white/22"
+            className="relative mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/14 px-3 text-[11px] font-bold text-menta transition hover:bg-white/22"
             onClick={onReturnToTransfer}
             type="button"
           >
@@ -284,319 +308,384 @@ export function ProtectionView({
         )}
       </section>
 
-      {/* Segmented Control estilizado */}
+      {/* 2. Pestañas modernas con íconos SVG */}
       <div
         aria-label="Modo de análisis"
-        className="mb-4 grid grid-cols-3 gap-1 rounded-2xl border border-petroleo/10 bg-white p-1 shadow-2xs"
+        className="mb-3.5 grid grid-cols-3 gap-1 rounded-2xl bg-petroleo/5 p-1"
         role="tablist"
       >
         {(
           [
-            { id: 'message', label: 'Mensaje' },
-            { id: 'qr_link', label: 'QR / Enlace' },
-            { id: 'invoice_offer', label: 'Factura' },
+            {
+              id: 'message',
+              label: 'Mensaje',
+              icon: (
+                <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ),
+            },
+            {
+              id: 'qr_link',
+              label: 'QR / Enlace',
+              icon: (
+                <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <rect height="6" rx="1" width="6" x="3" y="3" />
+                  <rect height="6" rx="1" width="6" x="15" y="3" />
+                  <rect height="6" rx="1" width="6" x="3" y="15" />
+                  <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ),
+            },
+            {
+              id: 'invoice_offer',
+              label: 'Factura',
+              icon: (
+                <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M14 2v6h6M8 13h8M8 17h5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ),
+            },
           ] as const
         ).map((tab) => {
           const active = mode === tab.id
           return (
             <button
               aria-selected={active}
-              className={`min-h-[44px] rounded-xl px-2 text-xs font-extrabold transition ${
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition ${
                 active
-                  ? 'bg-petroleo text-white shadow-xs'
-                  : 'bg-transparent text-oceano hover:bg-marfil hover:text-petroleo'
+                  ? 'bg-white text-petroleo shadow-xs'
+                  : 'text-oceano hover:text-petroleo'
               }`}
               key={tab.id}
               onClick={() => switchMode(tab.id)}
               role="tab"
               type="button"
             >
-              {tab.label}
+              {tab.icon}
+              <span className="truncate">{tab.label}</span>
             </button>
           )
         })}
       </div>
 
-      {/* MODO A: Mensaje WhatsApp / SMS */}
+      {/* 3. Carrusel horizontal de ejemplos rápidos + 4. Área protagonista (visible sin scroll) */}
       {mode === 'message' && (
-        <section className="mb-4 rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
-          <h2 className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
-            Mensaje de WhatsApp o SMS
-          </h2>
-          <p className="mt-1 text-[11px] leading-snug text-oceano/80">
-            Carga uno de los 3 casos de ejemplo o pega tu mensaje y presiona «Analizar mensaje».
-          </p>
-
-          <div className="mt-3 grid gap-2">
-            {MESSAGE_EXAMPLES.map((example) => {
-              const isLoaded = loadedExampleId === example.id
-              return (
-                <button
-                  className={`box-border flex min-h-[52px] w-full min-w-0 items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left transition ${
-                    isLoaded
-                      ? 'border-petroleo bg-menta/35 shadow-2xs'
-                      : 'border-petroleo/10 bg-marfil/75 hover:border-oceano/35'
-                  }`}
-                  key={example.id}
-                  onClick={() => handleSelectMessageExample(example.id, example.text)}
-                  type="button"
-                >
-                  <div className="min-w-0 flex-1 text-left">
-                    <span className="block text-xs leading-snug font-extrabold text-petroleo">
-                      {example.label}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[10px] text-oceano/80">
-                      {example.channel}
-                    </span>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold whitespace-nowrap ${
-                      isLoaded ? 'bg-petroleo text-white' : 'bg-white text-oceano ring-1 ring-petroleo/10'
+        <section className="mb-4 space-y-3">
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
+                Ejemplos rápidos
+              </span>
+              <span className="text-[10px] text-oceano/70">Toca para cargar</span>
+            </div>
+            <div className="flex w-full max-w-full justify-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {MESSAGE_EXAMPLES.map((example) => {
+                const isLoaded = loadedExampleId === example.id
+                const meta = MESSAGE_CHIP_META[example.id] ?? {
+                  shortTitle: example.label,
+                  dotClass: 'bg-oceano',
+                }
+                return (
+                  <button
+                    aria-pressed={isLoaded}
+                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl border px-3 py-2 text-xs font-bold transition ${
+                      isLoaded
+                        ? 'border-petroleo bg-petroleo text-white shadow-2xs'
+                        : 'border-petroleo/10 bg-white text-petroleo hover:border-oceano/35'
                     }`}
+                    key={example.id}
+                    onClick={() => handleSelectMessageExample(example.id, example.text)}
+                    type="button"
                   >
-                    {isLoaded ? 'Cargado' : 'Probar'}
-                  </span>
-                </button>
-              )
-            })}
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${isLoaded ? 'bg-menta' : meta.dotClass}`} />
+                    <span className="whitespace-nowrap">{meta.shortTitle}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
-          <label className="mt-3.5 block w-full min-w-0">
-            <span className="mb-1.5 block text-[11px] font-bold text-petroleo">
-              Texto del mensaje recibido
-            </span>
+          {/* Contenedor protagonista estilo mensaje recibido */}
+          <div className="rounded-2xl border border-petroleo/10 bg-white p-3.5 shadow-xs">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-marfil text-oceano">
+                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <span className="text-xs font-extrabold text-petroleo">Mensaje recibido</span>
+              </div>
+
+              {messageText && (
+                <button
+                  className="min-h-[34px] rounded-lg px-2 text-[11px] font-bold text-oceano transition hover:bg-marfil hover:text-coral"
+                  onClick={() => {
+                    cancelPendingAnalysis()
+                    setMessageText('')
+                    setLoadedExampleId(null)
+                    setAnalysis(null)
+                  }}
+                  type="button"
+                >
+                  Limpiar
+                </button>
+              )}
+            </div>
+
             <textarea
-              className="box-border min-h-[108px] w-full min-w-0 resize-none rounded-2xl border border-petroleo/12 bg-marfil/75 p-3.5 text-xs leading-relaxed text-petroleo outline-none transition focus:border-petroleo focus:bg-white"
+              aria-label="Texto del mensaje recibido"
+              className="box-border min-h-[104px] w-full min-w-0 resize-none rounded-2xl rounded-tl-md border border-petroleo/10 bg-marfil/80 p-3 text-xs leading-relaxed text-petroleo outline-none transition focus:border-oceano focus:bg-white"
               onChange={(e) => {
                 setMessageText(e.target.value)
                 setLoadedExampleId(null)
               }}
-              placeholder="Ej. Hola, cambié de número y necesito que me envíes plata urgente..."
+              placeholder="Pega aquí un mensaje de WhatsApp o SMS, o elige un ejemplo arriba..."
               value={messageText}
             />
-          </label>
 
-          <div className="mt-3 flex gap-2">
             <button
-              className="min-h-[48px] flex-1 rounded-2xl bg-coral px-4 text-xs font-extrabold text-white shadow-2xs transition hover:brightness-95 active:scale-[0.99] disabled:opacity-45"
+              className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-petroleo px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-oceano active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
               disabled={!messageText.trim() || isAnalyzing}
               onClick={() => runOnDemandAnalysis('message', messageText)}
               type="button"
             >
-              {isAnalyzing ? 'Analizando...' : 'Analizar mensaje'}
+              <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-menta" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>{isAnalyzing ? 'Analizando...' : 'Analizar mensaje'}</span>
             </button>
-            {messageText && (
+          </div>
+        </section>
+      )}
+
+      {mode === 'qr_link' && (
+        <section className="mb-4 space-y-3">
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
+                Ejemplos de QR y enlaces
+              </span>
+              <span className="text-[10px] text-oceano/70">Toca para cargar</span>
+            </div>
+            <div className="flex w-full max-w-full justify-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {QR_LINK_EXAMPLES.map((item) => {
+                const isLoaded = loadedExampleId === item.id
+                const meta = QR_CHIP_META[item.id] ?? {
+                  shortTitle: item.label,
+                  dotClass: 'bg-oceano',
+                }
+                return (
+                  <button
+                    aria-pressed={isLoaded}
+                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl border px-3 py-2 text-xs font-bold transition ${
+                      isLoaded
+                        ? 'border-petroleo bg-petroleo text-white shadow-2xs'
+                        : 'border-petroleo/10 bg-white text-petroleo hover:border-oceano/35'
+                    }`}
+                    key={item.id}
+                    onClick={() => handleSelectQrExample(item.id, item.payload)}
+                    type="button"
+                  >
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${isLoaded ? 'bg-menta' : meta.dotClass}`} />
+                    <span className="whitespace-nowrap">{meta.shortTitle}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-petroleo/10 bg-white p-3.5 shadow-xs">
+            {/* Visor de escáner real con 4 esquinas de enfoque en SVG */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-petroleo via-oceano to-[#132a33] p-4 text-center text-white">
+              <div className="relative mx-auto flex h-28 w-28 items-center justify-center">
+                {/* 4 esquinas de enfoque SVG */}
+                <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full text-menta" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="3" viewBox="0 0 112 112">
+                  <path d="M6 26V12a6 6 0 016-6h14" />
+                  <path d="M86 6h14a6 6 0 016 6v14" />
+                  <path d="M106 86v14a6 6 0 01-6 6H86" />
+                  <path d="M26 106H12a6 6 0 01-6-6V86" />
+                </svg>
+
+                {/* Línea de escaneo sutil */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-4 top-1/2 h-0.5 rounded-full bg-coral/90 ${
+                    isScanningQr && !reducedMotion ? 'animate-ping' : 'opacity-70'
+                  }`}
+                />
+
+                <svg aria-hidden="true" className="h-12 w-12 text-white/85" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
+                  <rect height="6" rx="1" width="6" x="3" y="3" />
+                  <rect height="6" rx="1" width="6" x="15" y="3" />
+                  <rect height="6" rx="1" width="6" x="3" y="15" />
+                  <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+
               <button
-                className="min-h-[48px] shrink-0 rounded-2xl border border-petroleo/12 bg-white px-3.5 text-xs font-bold text-oceano transition hover:bg-marfil"
-                onClick={() => {
-                  cancelPendingAnalysis()
-                  setMessageText('')
-                  setLoadedExampleId(null)
-                  setAnalysis(null)
-                }}
+                className="mt-3 min-h-[44px] w-full rounded-xl bg-white/14 px-4 text-xs font-extrabold text-menta transition hover:bg-white/22"
+                disabled={isScanningQr}
+                onClick={handleSimulateQrScan}
                 type="button"
               >
-                Limpiar
+                {isScanningQr ? 'Leyendo código QR...' : 'Simular escaneo de QR'}
               </button>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* MODO B: QR o enlace sospechoso */}
-      {mode === 'qr_link' && (
-        <section className="mb-4 rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
-          <h2 className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
-            Escaneo de QR o enlace sospechoso
-          </h2>
-
-          <div className="mt-3 rounded-2xl bg-gradient-to-br from-petroleo via-oceano to-[#132a33] p-4 text-center text-white">
-            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-dashed border-menta/75 bg-white/8">
-              <svg aria-hidden="true" className="h-12 w-12 text-menta" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
-                <rect height="6" rx="1" width="6" x="3" y="3" />
-                <rect height="6" rx="1" width="6" x="15" y="3" />
-                <rect height="6" rx="1" width="6" x="3" y="15" />
-                <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
             </div>
-            <p className="mt-2.5 text-[11px] text-white/85">
-              {isScanningQr
-                ? 'Leyendo código QR simulado...'
-                : 'Simula la cámara para cargar un QR y luego presiona analizar.'}
-            </p>
+
+            <div className="mt-3">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <label className="text-[11px] font-bold text-petroleo" htmlFor="protection-qr-input">
+                  Enlace o contenido del QR
+                </label>
+                {qrInput && (
+                  <button
+                    className="text-[11px] font-bold text-oceano hover:text-coral"
+                    onClick={() => {
+                      cancelPendingAnalysis()
+                      setQrInput('')
+                      setLoadedExampleId(null)
+                      setAnalysis(null)
+                    }}
+                    type="button"
+                  >
+                    Limpiar
+                  </button>
+                )}
+              </div>
+              <input
+                className="box-border min-h-[46px] w-full min-w-0 rounded-2xl border border-petroleo/12 bg-marfil/80 px-3.5 text-xs text-petroleo outline-none transition focus:border-oceano focus:bg-white"
+                id="protection-qr-input"
+                onChange={(e) => {
+                  setQrInput(e.target.value)
+                  setLoadedExampleId(null)
+                }}
+                placeholder="https://... o nexora://pay?..."
+                type="text"
+                value={qrInput}
+              />
+            </div>
+
             <button
-              className="mt-3 min-h-[44px] w-full rounded-xl bg-menta px-4 text-xs font-extrabold text-petroleo transition hover:bg-white"
-              disabled={isScanningQr}
-              onClick={handleSimulateQrScan}
+              className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-petroleo px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-oceano active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
+              disabled={!qrInput.trim() || isAnalyzing}
+              onClick={() => runOnDemandAnalysis('qr_link', qrInput)}
               type="button"
             >
-              {isScanningQr ? 'Escaneando...' : 'Simular escaneo de QR'}
+              <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-menta" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                <path d="M4 7V5a1 1 0 011-1h2M20 7V5a1 1 0 00-1-1h-2M4 17v2a1 1 0 001 1h2M20 17v2a1 1 0 01-1 1h-2M7 12h10" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>{isAnalyzing ? 'Analizando...' : 'Analizar enlace o QR'}</span>
             </button>
           </div>
+        </section>
+      )}
 
-          <div className="mt-3 grid gap-2">
-            {QR_LINK_EXAMPLES.map((item) => {
-              const isLoaded = loadedExampleId === item.id
-              return (
-                <button
-                  className={`box-border flex min-h-[52px] w-full min-w-0 items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left transition ${
-                    isLoaded
-                      ? 'border-petroleo bg-menta/35 shadow-2xs'
-                      : 'border-petroleo/10 bg-marfil/75 hover:border-oceano/35'
-                  }`}
-                  key={item.id}
-                  onClick={() => handleSelectQrExample(item.id, item.payload)}
-                  type="button"
-                >
-                  <div className="min-w-0 flex-1 text-left">
-                    <span className="block text-xs leading-snug font-extrabold text-petroleo">
-                      {item.label}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[10px] text-oceano/80">
-                      {item.visualHint}
+      {mode === 'invoice_offer' && (
+        <section className="mb-4 space-y-3">
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
+                Documentos de prueba
+              </span>
+              <span className="text-[10px] text-oceano/70">Toca para cargar</span>
+            </div>
+            <div className="flex w-full max-w-full justify-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {INVOICE_OFFER_EXAMPLES.map((doc) => {
+                const active = !uploadedPreviewUrl && selectedInvoiceId === doc.id
+                const meta = INVOICE_CHIP_META[doc.id] ?? {
+                  shortTitle: doc.badge,
+                  dotClass: 'bg-oceano',
+                }
+                return (
+                  <button
+                    aria-pressed={active}
+                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl border px-3 py-2 text-xs font-bold transition ${
+                      active
+                        ? 'border-petroleo bg-petroleo text-white shadow-2xs'
+                        : 'border-petroleo/10 bg-white text-petroleo hover:border-oceano/35'
+                    }`}
+                    key={doc.id}
+                    onClick={() => handleSelectInvoiceExample(doc.id)}
+                    type="button"
+                  >
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${active ? 'bg-menta' : meta.dotClass}`} />
+                    <span className="whitespace-nowrap">{meta.shortTitle}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-petroleo/10 bg-white p-3.5 shadow-xs">
+            {/* Zona de carga estilizada con borde punteado suave */}
+            <label className="box-border flex min-h-[52px] w-full min-w-0 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-oceano/35 bg-marfil/70 px-3 py-2.5 text-xs font-bold text-oceano transition hover:border-petroleo hover:bg-menta/25">
+              <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="truncate">
+                {uploadedFileName ? `Cambiar captura (${uploadedFileName})` : 'Subir captura local (opcional)'}
+              </span>
+              <input accept="image/*" className="sr-only" onChange={handleFileChange} type="file" />
+            </label>
+
+            {/* Tarjeta compacta de vista previa */}
+            <div className="mt-3 rounded-2xl border border-petroleo/10 bg-marfil/80 p-3">
+              {uploadedPreviewUrl ? (
+                <div className="space-y-2">
+                  <img
+                    alt="Vista previa de captura subida"
+                    className="max-h-36 w-full rounded-xl border border-petroleo/10 object-cover"
+                    src={uploadedPreviewUrl}
+                  />
+                  <input
+                    className="box-border min-h-[44px] w-full min-w-0 rounded-xl border border-petroleo/12 bg-white px-3 text-xs text-petroleo outline-none focus:border-oceano"
+                    onChange={(e) => setUploadedCaption(e.target.value)}
+                    placeholder="Opcional: escribe qué dice la captura..."
+                    type="text"
+                    value={uploadedCaption}
+                  />
+                </div>
+              ) : (
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-extrabold text-petroleo">
+                        {selectedInvoice.documentTitle}
+                      </p>
+                      <p className="truncate text-[10px] text-oceano/80">{selectedInvoice.issuer}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-petroleo">
+                      {selectedInvoice.amountText}
                     </span>
                   </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold whitespace-nowrap ${
-                      isLoaded ? 'bg-petroleo text-white' : 'bg-white text-oceano ring-1 ring-petroleo/10'
-                    }`}
-                  >
-                    {isLoaded ? 'Cargado' : 'Probar'}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-
-          <label className="mt-3.5 block w-full min-w-0">
-            <span className="mb-1.5 block text-[11px] font-bold text-petroleo">
-              Enlace o contenido del QR
-            </span>
-            <input
-              className="box-border min-h-[46px] w-full min-w-0 rounded-2xl border border-petroleo/12 bg-marfil/75 px-3.5 text-xs text-petroleo outline-none transition focus:border-petroleo focus:bg-white"
-              onChange={(e) => {
-                setQrInput(e.target.value)
-                setLoadedExampleId(null)
-              }}
-              placeholder="https://... o nexora://pay?..."
-              type="text"
-              value={qrInput}
-            />
-          </label>
-
-          <button
-            className="mt-3 min-h-[48px] w-full rounded-2xl bg-coral px-4 text-xs font-extrabold text-white shadow-2xs transition hover:brightness-95 disabled:opacity-45"
-            disabled={!qrInput.trim() || isAnalyzing}
-            onClick={() => runOnDemandAnalysis('qr_link', qrInput)}
-            type="button"
-          >
-            {isAnalyzing ? 'Analizando...' : 'Analizar enlace o QR'}
-          </button>
-        </section>
-      )}
-
-      {/* MODO C: Oferta o factura */}
-      {mode === 'invoice_offer' && (
-        <section className="mb-4 rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
-          <h2 className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
-            Revisar oferta o factura
-          </h2>
-          <p className="mt-1 text-[11px] leading-snug text-oceano/80">
-            Sube una captura local o carga un documento simulado y pulsa «Analizar documento».
-          </p>
-
-          <label className="mt-3 box-border flex min-h-[52px] w-full min-w-0 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-oceano/45 bg-marfil/80 px-3 py-3 text-xs font-bold text-oceano transition hover:bg-menta/30">
-            <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span className="truncate">
-              {uploadedFileName ? `Cambiar captura (${uploadedFileName})` : 'Subir captura (vista previa local)'}
-            </span>
-            <input accept="image/*" className="sr-only" onChange={handleFileChange} type="file" />
-          </label>
-
-          <div className="mt-3 grid gap-2">
-            {INVOICE_OFFER_EXAMPLES.map((doc) => {
-              const active = !uploadedPreviewUrl && selectedInvoiceId === doc.id
-              return (
-                <button
-                  className={`box-border flex min-h-[52px] w-full min-w-0 items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left transition ${
-                    active
-                      ? 'border-petroleo bg-menta/35 shadow-2xs'
-                      : 'border-petroleo/10 bg-marfil/75 text-petroleo hover:border-oceano/35'
-                  }`}
-                  key={doc.id}
-                  onClick={() => handleSelectInvoiceExample(doc.id)}
-                  type="button"
-                >
-                  <span className="min-w-0 flex-1 text-left text-xs leading-snug font-extrabold text-petroleo">
-                    {doc.label}
-                  </span>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold whitespace-nowrap ${
-                      active ? 'bg-petroleo text-white' : 'bg-white text-oceano ring-1 ring-petroleo/10'
-                    }`}
-                  >
-                    {active ? 'Cargado' : 'Probar'}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Vista previa de captura o factura simulada */}
-          <div className="mt-3.5 rounded-2xl border border-petroleo/10 bg-marfil/80 p-3.5">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-[10px] font-extrabold tracking-wider text-oceano uppercase">
-                Vista previa
-              </span>
-              <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-oceano/80">
-                {uploadedPreviewUrl ? 'Imagen local' : selectedInvoice.badge}
-              </span>
+                  <p className="mt-2 line-clamp-3 rounded-xl bg-white p-2.5 text-[11px] leading-snug text-petroleo/85">
+                    “{selectedInvoice.extractedText}”
+                  </p>
+                </div>
+              )}
             </div>
 
-            {uploadedPreviewUrl ? (
-              <div className="space-y-2.5">
-                <img
-                  alt="Vista previa de captura subida"
-                  className="max-h-44 w-full rounded-xl border border-petroleo/10 object-cover"
-                  src={uploadedPreviewUrl}
-                />
-                <input
-                  className="box-border min-h-[44px] w-full min-w-0 rounded-xl border border-petroleo/12 bg-white px-3 text-xs text-petroleo outline-none focus:border-oceano"
-                  onChange={(e) => setUploadedCaption(e.target.value)}
-                  placeholder="Opcional: escribe qué dice la captura (ej. 'multiplica x3 hoy')"
-                  type="text"
-                  value={uploadedCaption}
-                />
-              </div>
-            ) : (
-              <div className="rounded-xl border border-petroleo/10 bg-white p-3.5 shadow-2xs">
-                <p className="text-xs font-extrabold text-petroleo">{selectedInvoice.documentTitle}</p>
-                <p className="text-[11px] text-oceano/80">{selectedInvoice.issuer}</p>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-petroleo/8 pt-2">
-                  <span className="text-xs font-extrabold text-petroleo">{selectedInvoice.amountText}</span>
-                  <span className="text-[10px] font-bold text-coral">{selectedInvoice.dueText}</span>
-                </div>
-                <p className="mt-2 rounded-lg bg-marfil p-2.5 text-[11px] leading-snug text-petroleo/85">
-                  “{selectedInvoice.extractedText}”
-                </p>
-              </div>
-            )}
+            <button
+              className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-petroleo px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-oceano active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
+              disabled={isAnalyzing}
+              onClick={handleAnalyzeInvoice}
+              type="button"
+            >
+              <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-menta" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>{isAnalyzing ? 'Analizando...' : 'Analizar documento'}</span>
+            </button>
           </div>
-
-          <button
-            className="mt-3 min-h-[48px] w-full rounded-2xl bg-coral px-4 text-xs font-extrabold text-white shadow-2xs transition hover:brightness-95 disabled:opacity-45"
-            disabled={isAnalyzing}
-            onClick={handleAnalyzeInvoice}
-            type="button"
-          >
-            {isAnalyzing ? 'Analizando...' : 'Analizar documento'}
-          </button>
         </section>
       )}
 
-      {/* ANCLA DE RESULTADO: SKELETON LOADER O VEREDICTO REAL */}
+      {/* 5. Skeleton Loader y Tarjeta de Veredicto nivel pro */}
       <div ref={resultSectionRef}>
         {isAnalyzing && (
           <section
@@ -610,34 +699,26 @@ export function ProtectionView({
             </div>
 
             <div className="animate-pulse space-y-3">
-              {/* Encabezado de riesgo + barra */}
               <div className="flex items-center justify-between">
                 <div className="h-6 w-28 rounded-full bg-menta/70" />
                 <div className="h-4 w-20 rounded-full bg-marfil" />
               </div>
-              <div className="h-2 w-full rounded-full bg-marfil" />
+              <div className="grid grid-cols-3 gap-1.5">
+                <div className="h-2 rounded-full bg-marfil" />
+                <div className="h-2 rounded-full bg-marfil" />
+                <div className="h-2 rounded-full bg-marfil" />
+              </div>
               <div className="space-y-1.5 pt-1">
                 <div className="h-4 w-3/4 rounded-lg bg-petroleo/12" />
                 <div className="h-3 w-full rounded-lg bg-marfil" />
                 <div className="h-3 w-5/6 rounded-lg bg-marfil" />
               </div>
-
-              {/* 2 bloques simulados de señales */}
-              <div className="space-y-2 pt-1">
-                <div className="h-3 w-36 rounded-lg bg-petroleo/10" />
-                <div className="rounded-2xl bg-marfil p-3">
-                  <div className="h-3.5 w-2/3 rounded-md bg-petroleo/12" />
-                  <div className="mt-2 h-3 w-full rounded-md bg-white" />
-                </div>
-                <div className="rounded-2xl bg-marfil p-3">
-                  <div className="h-3.5 w-1/2 rounded-md bg-petroleo/12" />
-                  <div className="mt-2 h-3 w-11/12 rounded-md bg-white" />
-                </div>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="h-7 w-28 rounded-full bg-marfil" />
+                <div className="h-7 w-32 rounded-full bg-marfil" />
               </div>
-
-              {/* Bloque simulado de recomendaciones */}
-              <div className="rounded-2xl bg-menta/35 p-3.5">
-                <div className="h-3 w-40 rounded-md bg-oceano/20" />
+              <div className="rounded-2xl bg-menta/30 p-3.5">
+                <div className="h-3 w-36 rounded-md bg-oceano/20" />
                 <div className="mt-2.5 space-y-2">
                   <div className="h-3 w-full rounded-md bg-white/80" />
                   <div className="h-3 w-4/5 rounded-md bg-white/80" />
@@ -650,76 +731,99 @@ export function ProtectionView({
         {!isAnalyzing && analysis && (
           <section
             aria-live="polite"
-            className={`mb-4 overflow-hidden rounded-2xl border-2 shadow-xs ${riskStyles.container}`}
+            className={`mb-4 overflow-hidden rounded-2xl border-2 bg-white shadow-xs ${riskStyles.border}`}
           >
-            {/* Cabecera del veredicto */}
+            {/* Cabecera del veredicto con barra visual de 3 niveles */}
             <div className={`px-4 py-3.5 ${riskStyles.headerBg}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${riskStyles.badge}`}>
                   {riskStyles.label}
                 </span>
-                <span className={`text-xs font-extrabold tabular-nums ${riskStyles.scoreColor}`}>
-                  Puntaje {analysis.riskScore}/100
+                <span className={`text-xs font-extrabold tabular-nums ${riskStyles.scoreText}`}>
+                  Nivel {analysis.riskScore}/100
                 </span>
               </div>
 
-              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/80">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${riskStyles.bar}`}
-                  style={{ width: `${Math.max(8, analysis.riskScore)}%` }}
-                />
+              {/* Barra visual de nivel de riesgo (Bajo / Medio / Alto) */}
+              <div className="mt-3">
+                <div className="grid grid-cols-3 gap-1.5">
+                  <div
+                    className={`h-2 rounded-full transition-colors ${
+                      riskStyles.segmentIndex === 0 ? 'bg-emerald-600' : 'bg-petroleo/12'
+                    }`}
+                  />
+                  <div
+                    className={`h-2 rounded-full transition-colors ${
+                      riskStyles.segmentIndex === 1 ? 'bg-amber-500' : 'bg-petroleo/12'
+                    }`}
+                  />
+                  <div
+                    className={`h-2 rounded-full transition-colors ${
+                      riskStyles.segmentIndex === 2 ? 'bg-coral' : 'bg-petroleo/12'
+                    }`}
+                  />
+                </div>
+                <div className="mt-1 flex items-center justify-between text-[9px] font-bold text-oceano/75 uppercase">
+                  <span>Bajo</span>
+                  <span>Medio</span>
+                  <span>Alto</span>
+                </div>
               </div>
 
-              <h3 className="mt-3 text-sm font-extrabold text-petroleo">{analysis.headline}</h3>
+              <h3 className="mt-2.5 text-sm font-extrabold text-petroleo">{analysis.headline}</h3>
               <p className="mt-1 text-xs leading-relaxed text-petroleo/85">{analysis.plainExplanation}</p>
             </div>
 
             <div className="p-4">
-              {/* Tácticas detectadas */}
+              {/* Tácticas detectadas como chips compactos */}
               {analysis.tactics.length > 0 && (
                 <div>
                   <p className="mb-2 text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
-                    Señales y tácticas detectadas
+                    Tácticas detectadas
                   </p>
-                  <div className="space-y-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {analysis.tactics.map((tactic) => (
-                      <div
-                        className={`rounded-2xl border p-3 text-xs ${
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
                           tactic.severity === 'danger'
-                            ? 'border-coral/25 bg-coral/8 text-petroleo'
+                            ? 'border-coral/25 bg-coral/10 text-petroleo'
                             : tactic.severity === 'warning'
-                              ? 'border-salmon/50 bg-salmon/18 text-petroleo'
-                              : 'border-oceano/15 bg-menta/45 text-petroleo'
+                              ? 'border-amber-400/40 bg-amber-50 text-petroleo'
+                              : 'border-oceano/20 bg-menta/55 text-petroleo'
                         }`}
                         key={tactic.id}
                       >
-                        <strong className="block font-extrabold">{tactic.label}</strong>
-                        <span className="mt-0.5 block text-[11px] leading-snug text-petroleo/85">
-                          {tactic.explanation}
-                        </span>
-                      </div>
+                        <span
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                            tactic.severity === 'danger'
+                              ? 'bg-coral'
+                              : tactic.severity === 'warning'
+                                ? 'bg-amber-500'
+                                : 'bg-oceano'
+                          }`}
+                        />
+                        <span>{tactic.label}</span>
+                      </span>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Acciones recomendadas */}
+              {/* Lista numerada limpia de "Qué hacer ahora" */}
               <div className="mt-3.5 rounded-2xl bg-marfil p-3.5">
-                <p className="mb-2 text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
-                  Qué te recomendamos hacer
+                <p className="mb-2.5 text-[10px] font-extrabold tracking-[0.12em] text-oceano uppercase">
+                  Qué hacer ahora
                 </p>
-                <ul className="space-y-2">
-                  {analysis.recommendedActions.map((action) => (
-                    <li className="flex items-start gap-2 text-xs text-petroleo" key={action}>
-                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-oceano text-white">
-                        <svg aria-hidden="true" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
-                          <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
+                <ol className="space-y-2">
+                  {analysis.recommendedActions.map((action, index) => (
+                    <li className="flex items-start gap-2.5 text-xs text-petroleo" key={action}>
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-petroleo text-[10px] font-extrabold text-white">
+                        {index + 1}
                       </span>
                       <span className="min-w-0 flex-1 leading-snug">{action}</span>
                     </li>
                   ))}
-                </ul>
+                </ol>
               </div>
             </div>
           </section>
@@ -727,7 +831,7 @@ export function ProtectionView({
       </div>
 
       <p className="pb-4 text-center text-[11px] leading-relaxed text-oceano/75">
-        Análisis heurístico simulado en tu dispositivo. No envía tus datos a servidores externos y no
+        Análisis heurístico simulado en tu dispositivo. No envía tus datos a servidores externos ni
         reemplaza una verificación oficial.
       </p>
     </main>
