@@ -14,6 +14,12 @@ import type {
   PassportEvent,
 } from '../../../features/auth/models.ts'
 import {
+  JURY_DEMO_ALIAS,
+  JURY_DEMO_EMAIL,
+  juryDemoPassword,
+} from '../../../features/auth/juryDemoAccount.ts'
+import {
+  hashPassword,
   hashVerificationCode,
   randomId,
   randomTagSuffix,
@@ -34,6 +40,7 @@ interface StoredChallenge extends PasswordCredential {
 
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000
 const CHALLENGE_TTL_MS = 10 * 60 * 1000
+const JURY_DEMO_USER_ID = 'nexora-jury-demo-account'
 const DEFAULT_ACCESSIBILITY = {
   experience: 'essential',
   textSize: 'normal',
@@ -63,8 +70,66 @@ export class MockProvider implements MockProviderContract {
   private readonly transfers = new Map<string, WalletTransferRecord[]>()
   private readonly passports = new Map<string, FinancialPassport>()
   private readonly notifications = new Map<string, WelcomeNotification>()
+  private readonly demoAccountReady: Promise<void>
+
+  constructor() {
+    this.demoAccountReady = this.seedJuryDemoAccount()
+  }
+
+  private async seedJuryDemoAccount(): Promise<void> {
+    const now = '2026-01-01T12:00:00.000Z'
+    const credential = await hashPassword(juryDemoPassword())
+    const account: Account = {
+      id: JURY_DEMO_USER_ID,
+      firstName: 'Cuenta',
+      lastName: 'Jurado',
+      displayName: 'Cuenta Jurado',
+      alias: JURY_DEMO_ALIAS,
+      email: JURY_DEMO_EMAIL,
+      nexoraTag: '@jurado-nexora',
+      status: 'active',
+      preferences: {
+        countryCode: 'CO',
+        primaryCurrency: 'COP',
+        locale: 'es-CO',
+        financialInterests: ['learn', 'send_money', 'save'],
+        accessibility: { ...DEFAULT_ACCESSIBILITY },
+      },
+      createdAt: now,
+    }
+
+    this.accounts.set(account.id, account)
+    this.credentialsByUser.set(account.id, { ...credential, userId: account.id })
+    this.wallets.set(account.id, {
+      id: 'nexora-jury-demo-wallet',
+      ownerId: account.id,
+      currency: 'COP',
+      balanceMinorUnits: INITIAL_WALLET_BALANCES_MINOR_UNITS.COP,
+      createdAt: now,
+    })
+    this.transfers.set(account.id, [])
+    this.passports.set(account.id, {
+      id: 'nexora-jury-demo-passport',
+      ownerId: account.id,
+      status: 'initialized',
+      createdAt: now,
+      events: [
+        { id: 'jury-demo-account-active', ownerId: account.id, type: 'account_activated', occurredAt: now, referenceId: `account:${account.id}` },
+        { id: 'jury-demo-wallet-active', ownerId: account.id, type: 'wallet_activated', occurredAt: now, referenceId: `wallet:${account.id}`, metadata: { currency: 'COP' } },
+      ],
+      stamps: [],
+    })
+    this.notifications.set(account.id, {
+      id: 'nexora-jury-demo-welcome',
+      ownerId: account.id,
+      title: 'Bienvenido a Nexora',
+      message: 'Esta cuenta de jurado usa datos de demostración.',
+      createdAt: now,
+    })
+  }
 
   async register(input: RegisterAccountInput, credential: PasswordCredential): Promise<SessionIdentity> {
+    await this.demoAccountReady
     const aliasTaken = [...this.accounts.values()].some((account) => account.alias === input.alias)
     const emailTaken = [...this.accounts.values()].some((account) => account.email === input.email)
     if (aliasTaken || emailTaken) {
@@ -97,6 +162,7 @@ export class MockProvider implements MockProviderContract {
   }
 
   async login(identifier: string, password: string): Promise<SessionIdentity> {
+    await this.demoAccountReady
     const normalized = identifier.trim().toLowerCase()
     const account = [...this.accounts.values()].find(
       (candidate) => candidate.email === normalized || candidate.alias === normalized,

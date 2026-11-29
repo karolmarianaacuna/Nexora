@@ -7,6 +7,7 @@ import { FlowButton, FlowField, TourSpotlight } from '../components/flow/FlowPri
 import { NexoraMark } from '../components/flow/NexoraIllustration'
 import { CountryFlag } from '../components/flow/CountryFlag'
 import { createDemoCredentials, normalizeDocument } from './demoCredentials'
+import { JURY_DEMO_DOCUMENT, JURY_DEMO_PIN } from '../features/auth/juryDemoAccount'
 
 interface WelcomeViewProps {
   readonly onLogin: (account: Account) => void
@@ -54,6 +55,12 @@ export function WelcomeView({ onLogin, onRegister }: WelcomeViewProps) {
 
   function updateDocumentNumber(value: string) {
     setDocumentNumber(normalizeDocument(value))
+    setLoginError(null)
+  }
+
+  function fillJuryDemoCredentials() {
+    setDocumentNumber(JURY_DEMO_DOCUMENT)
+    setPin(JURY_DEMO_PIN)
     setLoginError(null)
   }
 
@@ -176,6 +183,13 @@ export function WelcomeView({ onLogin, onRegister }: WelcomeViewProps) {
         </div>
         <div className={`nx-welcome__account-prompt nx-tour-target${isTourTarget('register') ? ' is-tour-active' : ''}`} data-tour="register"><span>¿Primera vez en Nexora?</span><button className="nx-link" onClick={onRegister} type="button">Crear cuenta</button></div>
         <p className="nx-form-note nx-welcome-note">Demo · Sin dinero real</p>
+        <aside aria-label="Credenciales de la cuenta de demostración" className="nx-jury-demo">
+          <div>
+            <strong>Acceso para el jurado</strong>
+            <span>Cédula: {JURY_DEMO_DOCUMENT} · PIN: {JURY_DEMO_PIN}</span>
+          </div>
+          <button onClick={fillJuryDemoCredentials} type="button">Usar cuenta demo</button>
+        </aside>
         </div>
       </section>
       {tourStep !== null && (
