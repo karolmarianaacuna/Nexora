@@ -33,10 +33,10 @@ export function PantallaMeta({ metaId }: { metaId: string }) {
 
 
   return (
-    <div className="flex flex-1 flex-col bg-gradient-to-b from-[#f6f8fb] via-[#e8eef4] to-[#dfe7ef]">
+    <div className="flex flex-1 flex-col overflow-x-hidden bg-marfil text-petroleo">
       <FrascoHero resumen={resumen} volverA="/bolsillo-familiar" />
 
-      <main className="flex flex-1 flex-col gap-4 px-5 pt-4 pb-2">
+      <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-2">
         <ProgresoGeneral resumen={resumen} />
         <GraficaCrecimiento bolsillo={bolsillo} metaId={metaId} />
         <AportesPorPais resumen={resumen} />
@@ -44,13 +44,13 @@ export function PantallaMeta({ metaId }: { metaId: string }) {
         <UsarPlata bolsillo={bolsillo} resumen={resumen} />
       </main>
 
-      {/* Botón flotante abajo, como en el diseño */}
-      <div className="pointer-events-none sticky bottom-0 z-20 flex justify-center px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      {/* Botón flotante abajo, alineado con el diseño Nexora */}
+      <div className="pointer-events-none sticky bottom-0 z-20 flex justify-center px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <button
           onClick={() => setHojaAbierta(true)}
-          className="pointer-events-auto flex items-center justify-center gap-3 rounded-full bg-gradient-to-r from-nexus-700 to-nexus-500 px-9 py-4 font-semibold text-white shadow-[0_16px_32px_-10px_rgb(25_56_66/0.65)] transition hover:brightness-110 active:scale-[0.98]"
+          className="pointer-events-auto flex min-h-[48px] items-center justify-center gap-2.5 rounded-2xl bg-petroleo px-7 py-3 text-[14px] font-extrabold text-white shadow-md transition hover:bg-oceano active:scale-[0.98]"
         >
-          Hacer un nuevo aporte <Plus size={20} />
+          Hacer un nuevo aporte <Plus size={18} />
         </button>
       </div>
 

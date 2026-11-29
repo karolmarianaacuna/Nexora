@@ -697,7 +697,7 @@ export function HomeView({
         )}
 
         {/* Fila de 3 acciones rápidas */}
-        <section aria-label="Acciones r?pidas" className="mb-4">
+        <section aria-label="Acciones rápidas" className="mb-4">
           <div className="mb-2 flex items-end justify-between px-0.5">
             <div>
               <p className="text-[9px] font-extrabold tracking-[0.14em] text-oceano/75 uppercase">Resuelve en un toque</p>
@@ -721,18 +721,118 @@ export function HomeView({
           )}
         </section>
 
-        <section aria-label="Aprender y planear" className="mb-4">
-          <div className="mb-2 flex items-end justify-between px-0.5">
-            <div>
-              <p className="text-[9px] font-extrabold tracking-[0.14em] text-oceano/75 uppercase">Crece con confianza</p>
-              <h2 className="text-sm font-extrabold tracking-tight text-petroleo">Aprende y planea</h2>
-            </div>
-            <span aria-hidden="true" className="mb-0.5 h-1.5 w-10 rounded-full bg-gradient-to-r from-[#37BBA8] to-[#E65D3D]" />
+        <section aria-label="Crece tu dinero" className="mb-4">
+          <div className="mb-2 flex items-center justify-between px-0.5">
+            <h2 className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
+              Crece tu dinero
+            </h2>
+            <span aria-hidden="true" className="h-1.5 w-10 rounded-full bg-gradient-to-r from-[#37BBA8] to-[#E65D3D]" />
           </div>
-          <div className="grid grid-cols-3 gap-2">
-            <HomeActionCard title="Invertir" description="Explora escenarios" onClick={onOpenInvestments} illustration="invest" tone="invest" reducedMotion={accessibility.reducedMotion} />
-            <HomeActionCard title="Simulador" description="Prueba sin riesgo" onClick={onOpenSimulator} illustration="simulate" tone="simulate" reducedMotion={accessibility.reducedMotion} />
-            <HomeActionCard title="Academia" description="Aprende a tu ritmo" onClick={onOpenAcademy} illustration="learn" tone="learn" reducedMotion={accessibility.reducedMotion} />
+
+          <div className="space-y-2.5">
+            <button
+              className={`relative flex min-h-[72px] w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border p-3.5 text-left shadow-[0_7px_16px_rgba(25,69,67,0.1)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_11px_22px_rgba(25,69,67,0.15)] active:translate-y-0 active:scale-[0.98] ${HOME_ACTION_TONES.invest.card}`}
+              onClick={onOpenInvestments}
+              type="button"
+            >
+              <span aria-hidden="true" className={`pointer-events-none absolute -top-6 -right-4 h-24 w-24 rounded-full blur-xl ${HOME_ACTION_TONES.invest.shine}`} />
+              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#302D59] text-white shadow-xs">
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M3 17l6-6 4 4 8-8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M15 7h6v6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <div className="relative z-10 min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate text-[14px] font-extrabold">
+                    Inversión
+                  </span>
+                  <span className="inline-flex shrink-0 items-center rounded-full bg-coral px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-white uppercase">
+                    IA
+                  </span>
+                </div>
+                <span className={`mt-0.5 block truncate text-[11px] leading-snug ${HOME_ACTION_TONES.invest.detail}`}>
+                  Explora perfiles y escenarios a tu ritmo
+                </span>
+              </div>
+              <svg
+                aria-hidden="true"
+                className="relative z-10 h-4 w-4 shrink-0 opacity-75"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                viewBox="0 0 24 24"
+              >
+                <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                className={`relative flex min-h-[86px] min-w-0 flex-col items-start justify-between overflow-hidden rounded-2xl border p-3.5 text-left shadow-[0_7px_16px_rgba(25,69,67,0.1)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_11px_22px_rgba(25,69,67,0.15)] active:translate-y-0 active:scale-[0.98] ${HOME_ACTION_TONES.simulate.card}`}
+                onClick={onOpenSimulator}
+                type="button"
+              >
+                <span aria-hidden="true" className={`pointer-events-none absolute -top-5 -right-4 h-20 w-20 rounded-full blur-xl ${HOME_ACTION_TONES.simulate.shine}`} />
+                <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/75 text-[#17485A] shadow-2xs">
+                  <svg
+                    aria-hidden="true"
+                    className="h-4.5 w-4.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2 14h4M10 12h4M18 16h4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <div className="relative z-10 mt-2 min-w-0">
+                  <span className="block truncate text-[13px] font-extrabold">
+                    Simulador
+                  </span>
+                  <span className={`mt-0.5 block text-[10px] leading-tight ${HOME_ACTION_TONES.simulate.detail}`}>
+                    Practica con dinero ficticio
+                  </span>
+                </div>
+              </button>
+
+              <button
+                className={`relative flex min-h-[86px] min-w-0 flex-col items-start justify-between overflow-hidden rounded-2xl border p-3.5 text-left shadow-[0_7px_16px_rgba(25,69,67,0.1)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_11px_22px_rgba(25,69,67,0.15)] active:translate-y-0 active:scale-[0.98] ${HOME_ACTION_TONES.learn.card}`}
+                onClick={onOpenAcademy}
+                type="button"
+              >
+                <span aria-hidden="true" className={`pointer-events-none absolute -top-5 -right-4 h-20 w-20 rounded-full blur-xl ${HOME_ACTION_TONES.learn.shine}`} />
+                <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/75 text-[#4F4727] shadow-2xs">
+                  <svg
+                    aria-hidden="true"
+                    className="h-4.5 w-4.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M2 6.5L12 2l10 4.5-10 4.5L2 6.5z" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M6 8.5v5.5c0 1.8 2.7 3 6 3s6-1.2 6-3V8.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <div className="relative z-10 mt-2 min-w-0">
+                  <span className="block truncate text-[13px] font-extrabold">
+                    Educación
+                  </span>
+                  <span className={`mt-0.5 block text-[10px] leading-tight ${HOME_ACTION_TONES.learn.detail}`}>
+                    Aprende paso a paso
+                  </span>
+                </div>
+              </button>
+            </div>
           </div>
         </section>
 

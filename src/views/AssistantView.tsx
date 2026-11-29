@@ -19,6 +19,7 @@ export interface AssistantViewProps {
   readonly onBack?: () => void
   readonly onOpenTransferDraft?: (draft: TransferDraft) => void
   readonly onOpenProtection?: (prefillText?: string) => void
+  readonly onOpenInvestments?: () => void
 }
 
 type LiveStatus = 'idle' | 'listening' | 'thinking' | 'speaking'
@@ -106,6 +107,7 @@ export function AssistantView({
   onBack,
   onOpenTransferDraft,
   onOpenProtection,
+  onOpenInvestments,
 }: AssistantViewProps) {
   const { account } = useAuth()
   const defaultCurrency = resolveUserCurrency(account?.preferences.primaryCurrency)
@@ -672,6 +674,48 @@ export function AssistantView({
                       type="button"
                     >
                       Abrir Escudo Anti-Estafas
+                    </button>
+                  )}
+                </article>
+              )}
+
+              {/* Tarjeta interactiva de acceso al módulo de Inversiones */}
+              {message.investmentCard && (
+                <article className="mt-2.5 w-full max-w-[96%] rounded-3xl border border-petroleo/15 bg-gradient-to-br from-white via-white to-menta/30 p-4 shadow-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-menta px-2.5 py-0.5 text-[10px] font-extrabold text-petroleo uppercase">
+                      {message.investmentCard.badge}
+                    </span>
+                    <span className="text-[10px] font-bold text-oceano">Control humano</span>
+                  </div>
+
+                  <div className="mt-2.5 flex items-start gap-2.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-petroleo text-white">
+                      <svg aria-hidden="true" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                        <path d="M3 17l6-6 4 4 8-8" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M15 7h6v6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-xs font-extrabold text-petroleo">
+                        {message.investmentCard.title}
+                      </h2>
+                      <p className="mt-0.5 text-[11px] leading-snug text-oceano/85">
+                        {message.investmentCard.summary}
+                      </p>
+                    </div>
+                  </div>
+
+                  {onOpenInvestments && (
+                    <button
+                      className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-2xl bg-petroleo px-4 text-xs font-extrabold text-white transition hover:bg-oceano active:scale-[0.98]"
+                      onClick={() => {
+                        stopSpeechOutput()
+                        onOpenInvestments()
+                      }}
+                      type="button"
+                    >
+                      <span>Ir al módulo de Inversiones →</span>
                     </button>
                   )}
                 </article>

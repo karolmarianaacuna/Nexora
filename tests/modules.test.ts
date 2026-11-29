@@ -251,4 +251,15 @@ test('assistant separates personal accountant advice from direct transfer comman
   // 9. Seguridad
   const safetyReply = processAssistantPrompt('¿Es seguro este mensaje que me llegó?', 'COP', 'Sebastián')
   assert.ok(safetyReply.protectionCard)
+
+  // 10. Intención de inversión -> responde con consejo claro + tarjeta hacia Inversiones (sin borrador de transferencia)
+  const investReply = processAssistantPrompt('¿Dónde meto mi plata para tener rendimiento e invertir?', 'COP', 'Sebastián')
+  assert.equal(investReply.transferDraft, undefined)
+  assert.ok(investReply.investmentCard)
+  assert.match(investReply.text, /Sebastián/i)
+
+  const growReply = processAssistantPrompt('Quiero hacer crecer mi dinero con 500.000 pesos', 'COP', 'Sebastián')
+  assert.equal(growReply.transferDraft, undefined)
+  assert.ok(growReply.investmentCard)
+  assert.match(growReply.text, /500\.000/i)
 })

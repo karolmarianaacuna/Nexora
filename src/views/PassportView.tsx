@@ -53,8 +53,18 @@ export function PassportView({ account, onBack }: { readonly account: Account; r
     if (unlocked.length) setCelebrationQueue(queue => [...queue, ...unlocked.filter(id => !queue.includes(id))])
   }
 
+  const isSubView = tab !== 'passport'
+
+  function handleHeaderBack() {
+    if (isSubView) {
+      setTab('passport')
+      return
+    }
+    onBack()
+  }
+
   return <main className={`nx-passport passport-shell passport-text-${account.preferences.accessibility.textSize} ${account.preferences.accessibility.highContrast ? 'passport-contrast' : ''}`}>
-    <PassportHeader account={account} noticeOpen={noticeOpen} onBack={onBack} onToggleNotice={() => setNoticeOpen(value => !value)} />
+    <PassportHeader account={account} isSubView={isSubView} noticeOpen={noticeOpen} onBack={handleHeaderBack} onToggleNotice={() => setNoticeOpen(value => !value)} />
     <section className="passport-content">
       {tab === 'passport' && <>
         <article className="passport-cover">

@@ -794,3 +794,50 @@
   .nx-passport .mission-modal>div { padding:14px 12px; }
   .nx-passport .mission-answer { grid-template-columns:28px minmax(0,1fr) 22px!important;padding:10px!important;font-size:12px!important; }
 }
+
+/* Legibilidad reforzada del encabezado y portada del Pasaporte Financiero */
+.nx-passport .passport-brand {
+  min-width: 0;
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+.nx-passport .passport-brand b {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #193842;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx-passport .passport-brand small {
+  margin-top: 0;
+  color: #24515c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx-passport .passport-cover__copy > small {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #d3ebdd;
+}
+.nx-passport .passport-cover__copy h1 {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.08;
+  color: #ffffff;
+}
+.nx-passport .passport-cover__copy p {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 92%);
+  line-height: 1.4;
+}
