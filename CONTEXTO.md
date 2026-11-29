@@ -12,7 +12,7 @@ La interfaz debe ayudar a las personas a entender qué va a pasar con su dinero 
 
 ### Estado real del código
 
-El prototipo implementado hoy contiene la plantilla React y la vista `WelcomeView`, que muestra solamente «Hola, mundo.». Los módulos de producto descritos más adelante son objetivos y propuestas para el equipo; no se deben tratar como funciones implementadas hasta que exista código integrado que las soporte. Los datos y operaciones del prototipo son simulados.
+El prototipo implementado contiene la plantilla React, una pantalla `SplashScreen` que se muestra en cada carga completa y luego pasa a `WelcomeView`, que muestra «Hola, mundo.». La animación usa `public/nexora-splash.json` y cubre el área interior completa del celular detrás de los indicadores de estado e inicio; su estado no se guarda entre cargas. Los módulos de producto descritos más adelante son objetivos y propuestas para el equipo; no se deben tratar como funciones implementadas hasta que exista código integrado que las soporte. Los datos y operaciones del prototipo son simulados.
 
 ## 2. Regla principal de interfaz: construir dentro del celular
 
@@ -63,7 +63,9 @@ Nexora/
     │   ├── DeviceFrame.tsx       # Marco y área de pantalla
     │   └── SidePanels.tsx        # Paneles externos para escritorio
     ├── views/
-    │   └── WelcomeView.tsx       # Única vista de ejemplo implementada
+    │   ├── SplashScreen.tsx      # Animación de entrada al cargar la página
+    │   ├── SplashScreen.css      # Presentación del splash
+    │   └── WelcomeView.tsx       # Vista después de la animación
     └── styles/
         └── index.css             # Tailwind, tokens y estilos compartidos
 ```
@@ -91,7 +93,8 @@ Los archivos futuros se crean en `src/views/`. La asignación debe anotarse en e
 
 | Vista / persona responsable | Archivos propios | Alcance |
 |---|---|---|
-| Bienvenida | `WelcomeView.tsx` y, si se necesita, `WelcomeView.css` | Presentación inicial; actualmente solo «Hola, mundo.». |
+| Entrada / splash | `SplashScreen.tsx`, `SplashScreen.css` y `public/nexora-splash.json` | Animación de entrada en cada carga completa. |
+| Bienvenida | `WelcomeView.tsx` | Vista después del splash; actualmente muestra «Hola, mundo.». |
 | Inicio / resumen | `HomeView.tsx` y `HomeView.css` | Saldo, actividad y accesos rápidos. |
 | Explorar | `ExploreView.tsx` y `ExploreView.css` | Descubrir herramientas, academia y simuladores. |
 | Transferencias | `TransfersView.tsx` y `TransfersView.css` | Destinatario, ruta, espejo de moneda, costos y revisión previa. |

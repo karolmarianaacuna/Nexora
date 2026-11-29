@@ -1,0 +1,813 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useAuth } from '../context/AuthContext'
+import type { AssistantMessage } from '../features/assistant/models'
+import {
+  ASSISTANT_QUICK_CHIPS,
+  SIMULATED_VOICE_SAMPLES,
+  createInitialAssistantMessages,
+  processAssistantPrompt,
+} from '../features/assistant/service'
+import type { TransferCurrency, TransferDraft } from '../features/transfers/models'
+import {
+  convertToWalletMinorUnits,
+  formatMoney,
+  getCorridorByCurrency,
+} from '../features/transfers/service'
+import { nexoraServices } from '../lib/nexora-services'
+
+export interface AssistantViewProps {
+  readonly onBack?: () => void
+  readonly onOpenTransferDraft?: (draft: TransferDraft) => void
+  readonly onOpenProtection?: (prefillText?: string) => void
+}
+
+type LiveStatus = 'idle' | 'listening' | 'thinking' | 'speaking'
+
+interface SpeechRecognitionAlternativeLike {
+  readonly transcript: string
+}
+
+interface SpeechRecognitionResultLike {
+  readonly isFinal: boolean
+  readonly 0: SpeechRecognitionAlternativeLike
+}
+
+interface SpeechRecognitionEventLike {
+  readonly results: ArrayLike<SpeechRecognitionResultLike>
+}
+
+interface SpeechRecognitionInstance {
+  lang: string
+  interimResults: boolean
+  continuous: boolean
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null
+  onerror: (() => void) | null
+  onend: (() => void) | null
+  start(): void
+  stop(): void
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance
+
+interface SpeechWindow extends Window {
+  SpeechRecognition?: SpeechRecognitionConstructor
+  webkitSpeechRecognition?: SpeechRecognitionConstructor
+}
+
+function resolveUserCurrency(currency?: string): TransferCurrency {
+  if (
+    currency === 'COP' ||
+    currency === 'ARS' ||
+    currency === 'BRL' ||
+    currency === 'CLP' ||
+    currency === 'MXN' ||
+    currency === 'PEN' ||
+    currency === 'USD' ||
+    currency === 'USDC'
+  ) {
+    return currency
+  }
+  return 'COP'
+}
+
+function pickSpanishVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null
+  const voices = window.speechSynthesis.getVoices()
+  if (!voices.length) return null
+  return (
+    voices.find((v) => /^es-CO$/i.test(v.lang)) ??
+    voices.find((v) => /^es-419$/i.test(v.lang)) ??
+    voices.find((v) => /^es-MX$/i.test(v.lang)) ??
+    voices.find((v) => /^es-ES$/i.test(v.lang)) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith('es')) ??
+    null
+  )
+}
+
+export function AssistantView({
+  onBack,
+  onOpenTransferDraft,
+  onOpenProtection,
+}: AssistantViewProps) {
+  const { account } = useAuth()
+  const defaultCurrency = resolveUserCurrency(account?.preferences.primaryCurrency)
+  const accessibility = account?.preferences.accessibility
+  const reducedMotion = Boolean(accessibility?.reducedMotion)
+  const textSizeClass =
+    accessibility?.textSize === 'largest'
+      ? 'text-[17px]'
+      : accessibility?.textSize === 'large'
+        ? 'text-[15.5px]'
+        : 'text-[14px]'
+
+  const [messages, setMessages] = useState<readonly AssistantMessage[]>(() =>
+    createInitialAssistantMessages(account?.firstName),
+  )
+  const [creditedMessageIds, setCreditedMessageIds] = useState<readonly string[]>([])
+  const [inputText, setInputText] = useState<string>('')
+  const [liveStatus, setLiveStatus] = useState<LiveStatus>('idle')
+  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState<boolean>(true)
+  const [voiceSubcaption, setVoiceSubcaption] = useState<string>('Toca el orbe o el micrófono para hablar')
+  const [simulatedVoiceIndex, setSimulatedVoiceIndex] = useState<number>(0)
+
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
+  const fallbackTimerRef = useRef<number | null>(null)
+  const thinkingTimerRef = useRef<number | null>(null)
+  const endOfChatRef = useRef<HTMLDivElement | null>(null)
+
+  const stopSpeechOutput = useCallback(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel()
+    }
+    setLiveStatus((current) => (current === 'speaking' ? 'idle' : current))
+  }, [])
+
+  const speakReply = useCallback(
+    (text: string) => {
+      if (!voiceOutputEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        setLiveStatus('idle')
+        setVoiceSubcaption('Toca el orbe o escribe cuando quieras')
+        return
+      }
+
+      try {
+        window.speechSynthesis.cancel()
+        const utterance = new SpeechSynthesisUtterance(text)
+        const spanishVoice = pickSpanishVoice()
+        if (spanishVoice) {
+          utterance.voice = spanishVoice
+          utterance.lang = spanishVoice.lang
+        } else {
+          utterance.lang = 'es-CO'
+        }
+        utterance.rate = 1.02
+        utterance.pitch = 1
+
+        utterance.onstart = () => {
+          setLiveStatus('speaking')
+          setVoiceSubcaption('Respondiendo por voz · Toca para interrumpir')
+        }
+        utterance.onend = () => {
+          setLiveStatus('idle')
+          setVoiceSubcaption('Te escucho cuando quieras continuar')
+        }
+        utterance.onerror = () => {
+          setLiveStatus('idle')
+          setVoiceSubcaption('Toca el orbe o el micrófono para hablar')
+        }
+
+        setLiveStatus('speaking')
+        setVoiceSubcaption('Respondiendo por voz · Toca para interrumpir')
+        window.speechSynthesis.speak(utterance)
+      } catch {
+        setLiveStatus('idle')
+        setVoiceSubcaption('Toca el orbe o el micrófono para hablar')
+      }
+    },
+    [voiceOutputEnabled],
+  )
+
+  useEffect(() => {
+    endOfChatRef.current?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    })
+  }, [messages, reducedMotion])
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices()
+    }
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop()
+        } catch {
+          // ignore cleanup stop errors
+        }
+      }
+      if (fallbackTimerRef.current !== null) window.clearTimeout(fallbackTimerRef.current)
+      if (thinkingTimerRef.current !== null) window.clearTimeout(thinkingTimerRef.current)
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+    }
+  }, [])
+
+  function sendPrompt(prompt: string) {
+    const clean = prompt.trim()
+    if (!clean) return
+
+    stopSpeechOutput()
+    if (thinkingTimerRef.current !== null) {
+      window.clearTimeout(thinkingTimerRef.current)
+      thinkingTimerRef.current = null
+    }
+
+    const userMessage: AssistantMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      text: clean,
+      timestamp: new Date().toLocaleTimeString('es-CO', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    }
+
+    setMessages((prev) => [...prev, userMessage])
+    setInputText('')
+    setLiveStatus('thinking')
+    setVoiceSubcaption('Pensando la mejor respuesta para ti...')
+
+    const delayMs = reducedMotion ? 120 : 420
+    thinkingTimerRef.current = window.setTimeout(() => {
+      thinkingTimerRef.current = null
+      const assistantReply = processAssistantPrompt(clean, defaultCurrency, account?.firstName)
+      setMessages((prev) => [...prev, assistantReply])
+      speakReply(assistantReply.text)
+    }, delayMs)
+  }
+
+  function handleConfirmTopUp(messageId: string, amount: number, currency: TransferCurrency) {
+    if (!account || creditedMessageIds.includes(messageId)) return
+    const wallet = nexoraServices.wallet.getPrimaryWallet(account.id)
+    const minorUnits = convertToWalletMinorUnits(amount, currency, wallet?.currency ?? 'COP')
+    nexoraServices.wallet.topUpTestBalance(account.id, minorUnits)
+    setCreditedMessageIds((prev) => [...prev, messageId])
+  }
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    sendPrompt(inputText)
+  }
+
+  function toggleVoiceOutput() {
+    if (voiceOutputEnabled) {
+      stopSpeechOutput()
+      setVoiceOutputEnabled(false)
+      setVoiceSubcaption('Voz silenciada · Solo respuestas en texto')
+    } else {
+      setVoiceOutputEnabled(true)
+      setVoiceSubcaption('Voz activada · Te responderé hablando')
+    }
+  }
+
+  function triggerSimulatedVoice() {
+    const sample = SIMULATED_VOICE_SAMPLES[simulatedVoiceIndex % SIMULATED_VOICE_SAMPLES.length]
+    setSimulatedVoiceIndex((prev) => prev + 1)
+    setLiveStatus('listening')
+    setVoiceSubcaption('Escuchando (dictado simulado)...')
+
+    fallbackTimerRef.current = window.setTimeout(() => {
+      fallbackTimerRef.current = null
+      sendPrompt(sample)
+    }, 1150)
+  }
+
+  function handleToggleMicrophone() {
+    stopSpeechOutput()
+
+    if (liveStatus === 'listening') {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop()
+        } catch {
+          // ignore
+        }
+      }
+      if (fallbackTimerRef.current !== null) {
+        window.clearTimeout(fallbackTimerRef.current)
+        fallbackTimerRef.current = null
+      }
+      setLiveStatus('idle')
+      setVoiceSubcaption('Toca el orbe o el micrófono para hablar')
+      return
+    }
+
+    const speechWindow = window as SpeechWindow
+    const SpeechRecognitionApi =
+      speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition
+
+    if (!SpeechRecognitionApi) {
+      triggerSimulatedVoice()
+      return
+    }
+
+    try {
+      const recognition = new SpeechRecognitionApi()
+      recognition.lang = 'es-CO'
+      recognition.interimResults = true
+      recognition.continuous = false
+      recognitionRef.current = recognition
+
+      let latestTranscript = ''
+      let receivedFinal = false
+
+      recognition.onresult = (event) => {
+        const lastIndex = event.results.length - 1
+        if (lastIndex < 0) return
+        const result = event.results[lastIndex]
+        latestTranscript = result[0]?.transcript ?? ''
+        setInputText(latestTranscript)
+        if (result.isFinal && latestTranscript.trim()) {
+          receivedFinal = true
+          sendPrompt(latestTranscript)
+        }
+      }
+
+      recognition.onerror = () => {
+        recognitionRef.current = null
+        setLiveStatus('idle')
+        triggerSimulatedVoice()
+      }
+
+      recognition.onend = () => {
+        recognitionRef.current = null
+        if (!receivedFinal) {
+          if (latestTranscript.trim()) {
+            sendPrompt(latestTranscript)
+          } else {
+            setLiveStatus((current) => (current === 'listening' ? 'idle' : current))
+            setVoiceSubcaption('Toca el orbe o el micrófono para hablar')
+          }
+        }
+      }
+
+      setLiveStatus('listening')
+      setVoiceSubcaption('Escuchando tu voz en español...')
+      recognition.start()
+    } catch {
+      triggerSimulatedVoice()
+    }
+  }
+
+  const statusMeta =
+    liveStatus === 'listening'
+      ? {
+          label: 'Escuchando...',
+          badgeClass: 'bg-coral text-white',
+          orbCore: 'from-coral via-salmon to-coral scale-105',
+          ringClass: 'border-coral/65',
+          glowPrimary: 'bg-coral/45 scale-115',
+          glowSecondary: 'bg-salmon/35',
+        }
+      : liveStatus === 'thinking'
+        ? {
+            label: 'Pensando...',
+            badgeClass: 'bg-menta text-petroleo',
+            orbCore: 'from-oceano via-menta/90 to-petroleo',
+            ringClass: 'border-menta/75',
+            glowPrimary: 'bg-menta/35 scale-105',
+            glowSecondary: 'bg-oceano/45',
+          }
+        : liveStatus === 'speaking'
+          ? {
+              label: 'Hablando...',
+              badgeClass: 'bg-menta text-petroleo',
+              orbCore: 'from-menta via-oceano to-coral scale-105',
+              ringClass: 'border-menta/80',
+              glowPrimary: 'bg-menta/40 scale-115',
+              glowSecondary: 'bg-coral/35',
+            }
+          : {
+              label: 'En espera',
+              badgeClass: 'bg-white/15 text-menta',
+              orbCore: 'from-oceano via-[#1e4854] to-petroleo',
+              ringClass: 'border-menta/35',
+              glowPrimary: 'bg-menta/20',
+              glowSecondary: 'bg-coral/15',
+            }
+
+  return (
+    <main className={`flex min-h-full w-full max-w-full flex-col bg-marfil text-petroleo ${textSizeClass}`}>
+      {/* Barra superior + Escenario Conversation Live */}
+      <header className="sticky top-0 z-10 bg-gradient-to-b from-petroleo via-petroleo to-oceano px-4 pt-3.5 pb-4 text-white shadow-sm">
+        <div className="flex items-center justify-between gap-2">
+          {onBack ? (
+            <button
+              aria-label="Volver al inicio"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
+              onClick={() => {
+                stopSpeechOutput()
+                onBack()
+              }}
+              type="button"
+            >
+              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          ) : (
+            <span className="w-11" />
+          )}
+
+          <div className="min-w-0 text-center">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.12em] text-menta uppercase">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  liveStatus === 'listening' ? 'bg-coral' : 'bg-menta'
+                } ${!reducedMotion && liveStatus !== 'idle' ? 'animate-pulse' : ''}`}
+              />
+              <span>En vivo</span>
+            </div>
+            <h1 className="mt-0.5 truncate text-base font-extrabold tracking-tight text-white">
+              Tu contador Nexora
+            </h1>
+          </div>
+
+          <button
+            aria-label={voiceOutputEnabled ? 'Silenciar voz del asistente' : 'Activar voz del asistente'}
+            aria-pressed={voiceOutputEnabled}
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition ${
+              voiceOutputEnabled
+                ? 'border-menta/40 bg-menta/20 text-menta hover:bg-menta/30'
+                : 'border-white/15 bg-white/10 text-white/65 hover:bg-white/20'
+            }`}
+            onClick={toggleVoiceOutput}
+            type="button"
+          >
+            {voiceOutputEnabled ? (
+              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </button>
+        </div>
+
+        {/* Orbe central moderno Conversation Live */}
+        <div className="relative mt-3 overflow-hidden rounded-3xl border border-white/12 bg-white/8 px-4 py-4 backdrop-blur-xs">
+          <div className="flex flex-col items-center text-center">
+            <button
+              aria-label={
+                liveStatus === 'listening'
+                  ? 'Detener escucha'
+                  : liveStatus === 'speaking'
+                    ? 'Interrumpir y hablar'
+                    : 'Iniciar conversación por voz'
+              }
+              className="relative flex h-24 w-24 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-menta"
+              onClick={handleToggleMicrophone}
+              type="button"
+            >
+              {/* Capas de brillo suave (blur aura) */}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute -inset-2 rounded-full blur-xl transition-all duration-500 ${statusMeta.glowPrimary} ${
+                  !reducedMotion && liveStatus !== 'idle' ? 'animate-pulse' : ''
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-1 rounded-full blur-md transition-all duration-500 ${statusMeta.glowSecondary}`}
+              />
+
+              {/* Anillos concéntricos reactivos */}
+              <span
+                aria-hidden="true"
+                className={`absolute inset-0 rounded-full border-2 transition-all duration-300 ${statusMeta.ringClass} ${
+                  !reducedMotion && (liveStatus === 'listening' || liveStatus === 'speaking')
+                    ? 'animate-ping opacity-55'
+                    : 'opacity-75'
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute inset-2 rounded-full border border-dashed transition-all duration-300 ${statusMeta.ringClass} ${
+                  !reducedMotion && liveStatus === 'thinking' ? 'animate-spin' : 'opacity-80'
+                }`}
+              />
+
+              {/* Esfera luminosa central */}
+              <span
+                className={`relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br shadow-lg ring-2 ring-white/25 transition-transform duration-300 ${statusMeta.orbCore}`}
+              >
+                {liveStatus === 'listening' || liveStatus === 'speaking' ? (
+                  <span aria-hidden="true" className="flex items-end gap-1">
+                    <span
+                      className={`w-1 rounded-full bg-white ${
+                        !reducedMotion ? 'h-4 animate-bounce' : 'h-3'
+                      }`}
+                    />
+                    <span
+                      className={`w-1 rounded-full bg-menta ${
+                        !reducedMotion ? 'h-7 animate-pulse' : 'h-5'
+                      }`}
+                    />
+                    <span
+                      className={`w-1 rounded-full bg-white ${
+                        !reducedMotion ? 'h-5 animate-bounce [animation-delay:120ms]' : 'h-4'
+                      }`}
+                    />
+                    <span
+                      className={`w-1 rounded-full bg-menta ${
+                        !reducedMotion ? 'h-6 animate-pulse [animation-delay:200ms]' : 'h-4'
+                      }`}
+                    />
+                    <span
+                      className={`w-1 rounded-full bg-white ${
+                        !reducedMotion ? 'h-3.5 animate-bounce [animation-delay:80ms]' : 'h-2.5'
+                      }`}
+                    />
+                  </span>
+                ) : (
+                  <svg aria-hidden="true" className="h-7 w-7 text-white" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                    <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M19 10v2a7 7 0 01-14 0v-2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </span>
+            </button>
+
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+              <span className={`rounded-full px-3 py-0.5 text-[10px] font-extrabold ${statusMeta.badgeClass}`}>
+                {statusMeta.label}
+              </span>
+              <span className="text-[10px] font-semibold text-white/75">
+                {voiceOutputEnabled ? 'Voz activa' : 'Silenciado'}
+              </span>
+            </div>
+            <p className="mt-1 text-xs leading-snug font-medium text-white/90">
+              {voiceSubcaption}
+            </p>
+            {liveStatus === 'speaking' && (
+              <button
+                className="mt-2 inline-flex min-h-[36px] items-center rounded-xl bg-white/15 px-3 text-[11px] font-bold text-menta transition hover:bg-white/25"
+                onClick={stopSpeechOutput}
+                type="button"
+              >
+                Detener voz
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Historial conversacional */}
+      <section aria-label="Conversación con el asistente" className="flex-1 space-y-3.5 px-4 py-4">
+        {messages.map((message) => {
+          const isUser = message.role === 'user'
+          const draft = message.transferDraft
+          const draftCorridor = draft ? getCorridorByCurrency(draft.targetCurrency) : null
+          const isCredited = creditedMessageIds.includes(message.id)
+
+          return (
+            <div
+              className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+              key={message.id}
+            >
+              <div
+                className={`max-w-[90%] rounded-3xl px-4 py-3 text-[13px] leading-relaxed shadow-2xs ${
+                  isUser
+                    ? 'rounded-br-md bg-petroleo text-white'
+                    : 'rounded-bl-md border border-petroleo/10 bg-white text-petroleo'
+                }`}
+              >
+                <p>{message.text}</p>
+                <span
+                  className={`mt-1.5 block text-[10px] ${
+                    isUser ? 'text-right text-menta/80' : 'text-oceano/70'
+                  }`}
+                >
+                  {message.timestamp}
+                </span>
+              </div>
+
+              {/* Chips de respuesta rápida contextuales */}
+              {!isUser && message.quickReplies && message.quickReplies.length > 0 && (
+                <div className="mt-2 flex max-w-[96%] flex-wrap gap-1.5">
+                  {message.quickReplies.map((reply) => (
+                    <button
+                      className="min-h-[44px] rounded-2xl border border-oceano/25 bg-white px-3 py-2 text-xs font-bold text-petroleo shadow-2xs transition hover:border-petroleo hover:bg-menta/40 active:scale-[0.98]"
+                      key={reply.id}
+                      onClick={() => sendPrompt(reply.prompt)}
+                      type="button"
+                    >
+                      {reply.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Tarjeta para sumar ingreso simulado al saldo con confirmación humana */}
+              {message.topUpCard && (
+                <article className="mt-2.5 w-full max-w-[96%] rounded-3xl border border-oceano/20 bg-white p-4 shadow-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-menta px-2.5 py-0.5 text-[10px] font-extrabold text-petroleo uppercase">
+                      Ingreso simulado
+                    </span>
+                    <span className="text-[10px] font-bold text-oceano">Control humano</span>
+                  </div>
+                  <h2 className="mt-2 text-sm font-extrabold text-petroleo">
+                    {message.topUpCard.title}
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-oceano/85">{message.topUpCard.summary}</p>
+                  <button
+                    className={`mt-3 min-h-[46px] w-full rounded-2xl px-4 text-xs font-extrabold transition ${
+                      isCredited
+                        ? 'bg-menta text-petroleo'
+                        : 'bg-petroleo text-white hover:bg-oceano active:scale-[0.99]'
+                    }`}
+                    disabled={isCredited}
+                    onClick={() =>
+                      handleConfirmTopUp(
+                        message.id,
+                        message.topUpCard!.amount,
+                        message.topUpCard!.currency,
+                      )
+                    }
+                    type="button"
+                  >
+                    {isCredited ? 'Sumado a tu saldo disponible' : 'Confirmar y sumar a mi saldo'}
+                  </button>
+                </article>
+              )}
+
+              {/* Tarjeta de Borrador de Operación (control humano obligatorio) */}
+              {draft && draftCorridor && (
+                <article className="mt-2.5 w-full max-w-[96%] rounded-3xl border border-petroleo/15 bg-white p-4 shadow-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-menta px-2.5 py-0.5 text-[10px] font-extrabold text-petroleo uppercase">
+                      {draft.isNewRecipient ? 'Borrador · Nuevo destinatario' : 'Borrador de operación'}
+                    </span>
+                    <span className="text-[10px] font-bold text-coral">Sin enviar aún</span>
+                  </div>
+
+                  <div className="mt-3 space-y-1.5 rounded-2xl bg-marfil p-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-oceano/80">Destinatario</span>
+                      <strong className="text-right font-bold text-petroleo">
+                        {draft.recipientName || 'Completar en Transferencias'}
+                      </strong>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-oceano/80">Destino</span>
+                      <strong className="font-bold text-petroleo">
+                        {draftCorridor.countryName} ({draft.targetCurrency})
+                      </strong>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-oceano/80">Envías</span>
+                      <strong className="font-extrabold text-petroleo">
+                        {formatMoney(draft.amount, draft.sourceCurrency)}
+                      </strong>
+                    </div>
+                    {message.transferSummary && (
+                      <div className="flex items-center justify-between gap-2 border-t border-petroleo/10 pt-1.5">
+                        <span className="text-oceano/80">Recibe estimado</span>
+                        <strong className="font-extrabold text-oceano">
+                          {message.transferSummary.estimatedReceiveText}
+                        </strong>
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="mt-2.5 text-[11px] leading-snug text-oceano/85">
+                    Control humano activo: revisa la ruta y el espejo financiero antes de confirmar.
+                  </p>
+
+                  {onOpenTransferDraft && (
+                    <button
+                      className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-coral px-4 text-xs font-extrabold text-white transition hover:brightness-95 active:scale-[0.99]"
+                      onClick={() => {
+                        stopSpeechOutput()
+                        onOpenTransferDraft(draft)
+                      }}
+                      type="button"
+                    >
+                      <span>Revisar en Transferencias</span>
+                      <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
+                        <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  )}
+                </article>
+              )}
+
+              {/* Tarjeta de acceso al Escudo Anti-Estafas */}
+              {message.protectionCard && (
+                <article className="mt-2.5 w-full max-w-[96%] rounded-3xl border border-coral/35 bg-white p-4 shadow-xs">
+                  <div className="flex items-start gap-2.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-coral/12 text-coral">
+                      <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
+                        <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h2 className="text-xs font-extrabold text-petroleo">
+                        {message.protectionCard.title}
+                      </h2>
+                      <p className="mt-0.5 text-[11px] leading-snug text-oceano/85">
+                        {message.protectionCard.summary}
+                      </p>
+                    </div>
+                  </div>
+
+                  {onOpenProtection && (
+                    <button
+                      className="mt-3 min-h-[46px] w-full rounded-2xl bg-petroleo px-4 text-xs font-extrabold text-white transition active:scale-[0.99]"
+                      onClick={() => {
+                        stopSpeechOutput()
+                        onOpenProtection(message.protectionCard?.prefillText)
+                      }}
+                      type="button"
+                    >
+                      Abrir Escudo Anti-Estafas
+                    </button>
+                  )}
+                </article>
+              )}
+            </div>
+          )
+        })}
+
+        {liveStatus === 'thinking' && (
+          <div className="flex items-start">
+            <div className="inline-flex items-center gap-1.5 rounded-3xl rounded-bl-md border border-petroleo/10 bg-white px-4 py-3 text-xs font-semibold text-oceano">
+              <span className="h-2 w-2 animate-bounce rounded-full bg-oceano" />
+              <span className="h-2 w-2 animate-bounce rounded-full bg-coral [animation-delay:120ms]" />
+              <span className="h-2 w-2 animate-bounce rounded-full bg-menta [animation-delay:240ms]" />
+              <span className="ml-1">Pensando...</span>
+            </div>
+          </div>
+        )}
+
+        <div ref={endOfChatRef} />
+      </section>
+
+      {/* Chips rápidos + controles de voz y texto */}
+      <footer className="sticky bottom-0 border-t border-petroleo/10 bg-white px-4 pt-3 pb-4">
+        <div className="mb-2.5">
+          <p className="mb-1.5 text-[10px] font-extrabold tracking-wider text-oceano uppercase">
+            Prueba en vivo con un toque
+          </p>
+          <div className="flex max-w-full gap-1.5 overflow-x-auto pb-1">
+            {ASSISTANT_QUICK_CHIPS.map((chip) => (
+              <button
+                className="min-h-[44px] shrink-0 rounded-2xl border border-petroleo/12 bg-marfil px-3 py-2 text-left text-[11px] font-bold text-petroleo transition hover:border-oceano/45 hover:bg-menta/35"
+                key={chip.id}
+                onClick={() => sendPrompt(chip.prompt)}
+                type="button"
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <button
+            aria-pressed={liveStatus === 'listening'}
+            className={`flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 text-sm font-extrabold transition active:scale-[0.99] ${
+              liveStatus === 'listening'
+                ? 'bg-coral text-white'
+                : 'bg-petroleo text-white hover:bg-oceano'
+            }`}
+            onClick={handleToggleMicrophone}
+            type="button"
+          >
+            <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>
+              {liveStatus === 'listening'
+                ? 'Detener micrófono'
+                : liveStatus === 'speaking'
+                  ? 'Interrumpir y hablar'
+                  : 'Hablar en vivo'}
+            </span>
+          </button>
+
+          <form className="flex items-center gap-2" onSubmit={handleSubmit}>
+            <input
+              aria-label="Escribe tu consulta o instrucción"
+              className="min-h-[46px] min-w-0 flex-1 rounded-2xl border border-petroleo/15 bg-marfil px-3.5 text-xs text-petroleo outline-none focus:border-oceano focus:bg-white"
+              onChange={(e) => setInputText(e.target.value)}
+              placeholder="O escribe aquí tu pregunta..."
+              type="text"
+              value={inputText}
+            />
+            <button
+              aria-label="Enviar mensaje"
+              className="inline-flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-2xl bg-oceano text-white transition hover:bg-petroleo disabled:opacity-45"
+              disabled={!inputText.trim()}
+              type="submit"
+            >
+              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <p className="mt-2 text-center text-[10px] text-oceano/75">
+          Conversación simulada · Prepara borradores, nunca ejecuta transferencias sin ti.
+        </p>
+      </footer>
+    </main>
+  )
+}
