@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   askAcademyGuide,
-  explainInvestmentProfile,
   type RiskProfile,
 } from '../services/aiAdvisor';
+import type { ImportedPlan } from './SimulatorView';
 
 type HorizonKey = '6m' | '1a' | '3a';
 
@@ -29,7 +29,7 @@ const SCENARIOS: ScenarioConfig[] = [
       '3a': '+8% a +12%',
     },
     accentBg: 'bg-menta/45',
-    accentBorder: 'border-[#0F666E]',
+    accentBorder: 'border-petroleo',
   },
   {
     id: 'moderado',
@@ -59,6 +59,15 @@ const SCENARIOS: ScenarioConfig[] = [
   },
 ];
 
+const DEFAULT_MIX_BY_PROFILE: Record<
+  RiskProfile,
+  { dolar: number; oro: number; futuro: number; pesos: number }
+> = {
+  conservador: { dolar: 70, oro: 10, futuro: 5, pesos: 15 },
+  moderado: { dolar: 50, oro: 20, futuro: 15, pesos: 15 },
+  dinamico: { dolar: 45, oro: 20, futuro: 25, pesos: 10 },
+};
+
 const HORIZON_MONTHS: Record<HorizonKey, number> = {
   '6m': 6,
   '1a': 12,
@@ -73,14 +82,26 @@ const HORIZON_LABELS: Record<HorizonKey, string> = {
 
 const USD_TO_COP = 4200;
 
-export function InvestmentsView() {
-  const [amountUsd, setAmountUsd] = useState<number>(100);
-  const [mix, setMix] = useState({
-    dolar: 50,
-    oro: 20,
-    futuro: 15,
-    pesos: 15,
-  });
+export function InvestmentsView({ initialPlan }: { initialPlan?: ImportedPlan | null }) {
+  const [amountText, setAmountText] = useState<string>(
+    String(initialPlan?.amountUsd ?? 100),
+  );
+  const amountUsd = Math.max(0, Number(amountText) || 0);
+  const [mix, setMix] = useState(
+    initialPlan?.mix ?? {
+      dolar: 50,
+      oro: 20,
+      futuro: 15,
+      pesos: 15,
+    },
+  );
+
+  useEffect(() => {
+    if (initialPlan) {
+      setAmountText(String(initialPlan.amountUsd));
+      setMix(initialPlan.mix);
+    }
+  }, [initialPlan]);
 
   const [generated, setGenerated] = useState<boolean>(false);
   const [selectedProfile, setSelectedProfile] = useState<RiskProfile>('moderado');
@@ -94,9 +115,26 @@ export function InvestmentsView() {
   const [aiLoading, setAiLoading] = useState<boolean>(false);
 
   const [confirmedMsg, setConfirmedMsg] = useState<string | null>(null);
+  const [expandedHistoryId, setExpandedHistoryId] = useState<number | null>(null);
   const [history, setHistory] = useState<
-    { id: number; amountUsd: number; profile: string; date: string }[]
-  >([{ id: 1, amountUsd: 80, profile: 'Moderado', date: 'Hace 2 días' }]);
+  {
+    id: number;
+    amountUsd: number;
+    profile: string;
+    horizon: string;
+    mix: { dolar: number; oro: number; futuro: number; pesos: number };
+    date: string;
+  } []
+    > ([
+      {
+        id: 1,
+        amountUsd: 80,
+        profile: 'Moderado',
+        horizon: '1 año',
+        mix: { dolar: 50, oro: 20, futuro: 15, pesos: 15 },
+        date: 'Hace 2 días',
+      },
+    ]);
 
   const activeScenario = useMemo(
     () => SCENARIOS.find((s) => s.id === selectedProfile) ?? SCENARIOS[1],
@@ -120,11 +158,14 @@ export function InvestmentsView() {
   const projection = useMemo(() => {
     const months = HORIZON_MONTHS[horizon];
     const years = months / 12;
-    const finalUsd = amountUsd * Math.pow(1 + activeScenario.annualRate, years);
-    const gainPct = ((finalUsd - amountUsd) / amountUsd) * 100;
+    const mixRate =
+      (mix.dolar * 0.1 + mix.oro * 0.12 + mix.futuro * 0.16 + mix.pesos * 0) / 100;
+    const effectiveRate = (mixRate + activeScenario.annualRate) / 2;
+    const finalUsd = amountUsd * Math.pow(1 + effectiveRate, years);
+    const gainPct = amountUsd > 0 ? ((finalUsd - amountUsd) / amountUsd) * 100 : 0;
 
     const points = [0, 0.33, 0.66, 1].map((t) => {
-      const val = amountUsd * Math.pow(1 + activeScenario.annualRate, years * t);
+      const val = amountUsd * Math.pow(1 + effectiveRate, years * t);
       return currency === 'USD' ? val : val * USD_TO_COP;
     });
 
@@ -137,7 +178,7 @@ export function InvestmentsView() {
       gainPct,
       points,
     };
-  }, [amountUsd, activeScenario.annualRate, currency, horizon]);
+  }, [amountUsd, activeScenario.annualRate, currency, horizon, mix]);
 
   const formatMoney = (value: number) => {
     if (currency === 'USD') {
@@ -200,8 +241,8 @@ export function InvestmentsView() {
     setAiLoading(false);
   };
 
-  const minPoint = Math.min(...projection.points);
-  const maxPoint = Math.max(...projection.points);
+  const minPoint = Math.min(...projection.points) * 0.99;
+  const maxPoint = Math.max(...projection.points, amountUsd * (currency === 'USD' ? 1 : USD_TO_COP)) * 1.01;
   const range = Math.max(1, maxPoint - minPoint);
 
   const svgPoints = projection.points
@@ -211,6 +252,11 @@ export function InvestmentsView() {
       return `${x},${y.toFixed(1)}`;
     })
     .join(' ');
+
+  const baseLineY = (
+    78 -
+    (((currency === 'USD' ? amountUsd : amountUsd * USD_TO_COP) - minPoint) / range) * 54
+  ).toFixed(1);
 
   return (
     <main className="min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
@@ -245,10 +291,10 @@ export function InvestmentsView() {
           <input
             id="inv-amount"
             type="number"
-            min={10}
+            min={0}
             max={50000}
-            value={amountUsd}
-            onChange={(e) => setAmountUsd(Math.max(10, Number(e.target.value) || 10))}
+            value={amountText}
+            onChange={(e) => setAmountText(e.target.value)}
             className="w-full bg-transparent text-base font-extrabold text-petroleo focus:outline-none"
           />
           <span className="text-xs font-bold text-petroleo/60">USD</span>
@@ -262,7 +308,7 @@ export function InvestmentsView() {
               type="button"
               onClick={handleSuggestWithAi}
               disabled={suggestLoading}
-              className="rounded-lg bg-menta/60 px-2 py-1 text-[11px] font-bold text-[#0F666E] transition hover:bg-menta disabled:opacity-60"
+              className="rounded-lg bg-menta/60 px-2 py-1 text-[11px] font-bold text-petroleo transition hover:bg-menta disabled:opacity-60"
             >
               {suggestLoading ? 'Pensando...' : 'Sugerir con IA'}
             </button>
@@ -320,7 +366,7 @@ export function InvestmentsView() {
         <button
           type="button"
           onClick={handleGenerateScenarios}
-          className="mb-4 w-full rounded-2xl bg-[#0F666E] py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-oceano"
+          className="mb-4 w-full rounded-2xl bg-petroleo py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-oceano"
         >
           Generar escenarios de inversión →
         </button>
@@ -341,7 +387,7 @@ export function InvestmentsView() {
                       type="button"
                       onClick={() => setHorizon(h)}
                       className={`rounded-md px-2 py-1 font-semibold transition ${horizon === h
-                        ? 'bg-[#0F666E] text-white'
+                        ? 'bg-petroleo text-white'
                         : 'text-petroleo/70 hover:text-petroleo'
                         }`}
                     >
@@ -369,7 +415,7 @@ export function InvestmentsView() {
                       key={curr}
                       type="button"
                       onClick={() => setCurrency(curr)}
-                      className={`rounded-md px-2.5 py-1 font-semibold transition ${currency === curr ? 'bg-[#0F666E] text-white' : 'text-petroleo/70'
+                      className={`rounded-md px-2.5 py-1 font-semibold transition ${currency === curr ? 'bg-petroleo text-white' : 'text-petroleo/70'
                         }`}
                     >
                       {curr}
@@ -383,7 +429,7 @@ export function InvestmentsView() {
                 max={320}
                 step={10}
                 value={amountUsd}
-                onChange={(e) => setAmountUsd(Number(e.target.value))}
+                onChange={(e) => setAmountText(e.target.value)}
                 className="mt-2 w-full accent-petroleo"
               />
               <div className="flex justify-between text-[10px] text-petroleo/60">
@@ -399,20 +445,29 @@ export function InvestmentsView() {
                 >
                   <defs>
                     <linearGradient id="invAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#0F666E" stopOpacity="0.28" />
-                      <stop offset="100%" stopColor="#0F666E" stopOpacity="0.02" />
+                      <stop offset="0%" stopColor="#193842" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="#193842" stopOpacity="0.02" />
                     </linearGradient>
                   </defs>
                   <line x1="12" y1="24" x2="288" y2="24" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
                   <line x1="12" y1="51" x2="288" y2="51" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
                   <line x1="12" y1="78" x2="288" y2="78" stroke="#e5e7eb" strokeWidth="1" />
+                  <line
+                    x1="12"
+                    y1={baseLineY}
+                    x2="288"
+                    y2={baseLineY}
+                    stroke="#e45b38"
+                    strokeWidth="2"
+                    strokeDasharray="4 4"
+                  />
                   <polygon
                     fill="url(#invAreaGrad)"
                     points={`12,78 ${svgPoints} 288,78`}
                   />
                   <polyline
                     fill="none"
-                    stroke="#0F666E"
+                    stroke="#193842"
                     strokeWidth="3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -438,10 +493,10 @@ export function InvestmentsView() {
                             textAnchor={idx === 0 ? 'start' : 'end'}
                             fontSize="9"
                             fontWeight="700"
-                            fill="#0F666E"
+                            fill="#193842"
                           >
                             {currency === 'USD'
-                              ? `$${Math.round(pt)}`
+                              ? `$${pt < 100 ? pt.toFixed(2) : Math.round(pt)}`
                               : `${Math.round(pt / 1000)}k`}
                           </text>
                         )}
@@ -468,10 +523,13 @@ export function InvestmentsView() {
                     <button
                       key={scenario.id}
                       type="button"
-                      onClick={() => setSelectedProfile(scenario.id)}
+                      onClick={() => {
+                        setSelectedProfile(scenario.id);
+                        setMix(DEFAULT_MIX_BY_PROFILE[scenario.id]);
+                      }}
                       className={`flex flex-col justify-between rounded-xl border p-2.5 text-left transition ${scenario.accentBg
                         } ${isSelected
-                          ? `${scenario.accentBorder} ring-2 ring-[#0F666E]/25`
+                          ? `${scenario.accentBorder} ring-2 ring-petroleo/25`
                           : 'border-petroleo/10'
                         }`}
                     >
@@ -496,7 +554,7 @@ export function InvestmentsView() {
             {/* Chat con IA sobre la inversión */}
             <section className="rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F666E] text-[11px] font-bold text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-petroleo text-[11px] font-bold text-white">
                   IA
                 </span>
                 <h3 className="text-sm font-bold">Pregúntale a la IA</h3>
@@ -512,12 +570,12 @@ export function InvestmentsView() {
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Ej. ¿Qué pasa si retiro antes?"
-                  className="min-w-0 flex-1 rounded-xl border border-petroleo/15 bg-marfil px-3 py-2 text-xs text-petroleo placeholder:text-petroleo/45 focus:border-[#0F666E] focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-petroleo/15 bg-marfil px-3 py-2 text-xs text-petroleo placeholder:text-petroleo/45 focus:border-petroleo focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={aiLoading}
-                  className="shrink-0 rounded-xl bg-[#0F666E] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-oceano disabled:opacity-60"
+                  className="shrink-0 rounded-xl bg-petroleo px-3.5 py-2 text-xs font-bold text-white transition hover:bg-oceano disabled:opacity-60"
                 >
                   Enviar
                 </button>
@@ -539,6 +597,8 @@ export function InvestmentsView() {
                     id: Date.now(),
                     amountUsd,
                     profile: activeScenario.title,
+                    horizon: HORIZON_LABELS[horizon],
+                    mix: { ...mix },
                     date: 'Hoy',
                   },
                   ...prev,
@@ -546,8 +606,12 @@ export function InvestmentsView() {
                 setConfirmedMsg(
                   `¡Inversión confirmada! Asignaste $${amountUsd} USD en perfil ${activeScenario.title}.`,
                 );
+                setAmountText('');
+                setGenerated(false);
+                setSuggestReason(null);
+                setChatInput('');
               }}
-              className="w-full rounded-2xl bg-[#0F666E] py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-oceano"
+              className="w-full rounded-2xl bg-petroleo py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-oceano"
             >
               Confirmar inversión (${amountUsd}.00 USD) →
             </button>
@@ -564,20 +628,48 @@ export function InvestmentsView() {
           </span>
         </div>
         <ul className="space-y-2">
-          {history.map((item) => (
-            <li
-              key={item.id}
-              className="flex items-center justify-between rounded-xl bg-marfil px-3 py-2 text-xs"
-            >
-              <div>
-                <p className="font-bold text-petroleo">Perfil {item.profile}</p>
-                <p className="text-[10px] text-petroleo/65">{item.date}</p>
-              </div>
-              <span className="font-extrabold text-[#0F666E]">
-                +${item.amountUsd}.00 USD
-              </span>
-            </li>
-          ))}
+          {history.map((item) => {
+            const isExpanded = expandedHistoryId === item.id;
+            return (
+              <li key={item.id} className="rounded-xl bg-marfil px-3 py-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpandedHistoryId(isExpanded ? null : item.id)
+                  }
+                  className="flex w-full items-center justify-between text-left"
+                >
+                  <div>
+                    <p className="font-bold text-petroleo">
+                      Perfil {item.profile} · {item.horizon}
+                    </p>
+                    <p className="text-[10px] text-petroleo/65">
+                      {item.date} · Toca para {isExpanded ? 'ocultar' : 'ver detalle'}
+                    </p>
+                  </div>
+                  <span className="font-extrabold text-petroleo">
+                    +${item.amountUsd}.00 USD
+                  </span>
+                </button>
+                {isExpanded && (
+                  <div className="mt-2 flex flex-wrap gap-1.5 border-t border-petroleo/10 pt-2 text-[10px] text-petroleo/80">
+                    <span className="rounded bg-white px-2 py-0.5 font-semibold">
+                      USDT: {item.mix.dolar}%
+                    </span>
+                    <span className="rounded bg-white px-2 py-0.5 font-semibold">
+                      Oro: {item.mix.oro}%
+                    </span>
+                    <span className="rounded bg-white px-2 py-0.5 font-semibold">
+                      BTC: {item.mix.futuro}%
+                    </span>
+                    <span className="rounded bg-white px-2 py-0.5 font-semibold">
+                      Pesos: {item.mix.pesos}%
+                    </span>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
     </main >

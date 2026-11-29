@@ -61,6 +61,21 @@ const LESSONS: Lesson[] = [
     correctIndex: 0,
     bgClass: 'bg-sky-50',
   },
+  {
+    id: 'seguridad',
+    tag: 'Seguridad sin fricción',
+    duration: '30 seg',
+    title: '¿Cómo reconocer una promesa falsa de inversión?',
+    summary:
+      'Desconfía de quien te prometa ganancias gigantes y seguras en pocos días o te pida claves por mensaje. En finanzas reales, siempre hay riesgo y transparencia.',
+    question: 'Si alguien te ofrece duplicar tu plata en 48 horas sin riesgo, ¿qué debes hacer?',
+    options: [
+      'Desconfiar, es una señal clara de posible estafa',
+      'Enviar el dinero rápido antes de que se acabe',
+    ],
+    correctIndex: 0,
+    bgClass: 'bg-menta/40',
+  },
 ];
 
 export function AcademyView() {
@@ -72,6 +87,7 @@ export function AcademyView() {
   const [aiAnswer, setAiAnswer] = useState<string>(
     '¡Hola! Pregúntame cualquier duda sobre dólares digitales, riesgo o cómo empezar sin complicarte.',
   );
+  const [aiSource, setAiSource] = useState<'api' | 'fallback' | null>(null);
   const [aiLoading, setAiLoading] = useState<boolean>(false);
 
   const progressPct = Math.round((completedIds.length / LESSONS.length) * 100);
@@ -90,6 +106,7 @@ export function AcademyView() {
     setAiLoading(true);
     const res = await askAcademyGuide(question);
     setAiAnswer(res.text);
+    setAiSource(res.source);
     setQuestion('');
     setAiLoading(false);
   };
@@ -110,7 +127,7 @@ export function AcademyView() {
       </header>
 
       {/* Progreso */}
-        <section className="mb-4 rounded-2xl bg-gradient-to-br from-[#0F666E] to-oceano p-4 text-white shadow-sm">
+        <section className="mb-4 rounded-2xl bg-gradient-to-br from-petroleo to-oceano p-4 text-white shadow-sm">
           <div className="flex items-center justify-between text-xs text-white/85">
             <span>Tu progreso en la Academia</span>
             <span className="font-bold">Nivel Principiante</span>
