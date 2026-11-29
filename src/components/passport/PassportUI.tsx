@@ -2,8 +2,9 @@ import type { Account, StampId } from '../../features/auth/models'
 import type { MissionDefinition, StampDefinition } from '../../features/passport/service'
 import type { ReactNode } from 'react'
 import { StampArtwork } from './StampArtwork'
+import { MissionArtwork } from './MissionArtwork'
 
-export type PassportTab = 'passport' | 'stamps' | 'world' | 'missions' | 'history'
+export type PassportTab = 'passport' | 'stamps' | 'world' | 'missions' | 'history' | 'levels'
 
 export function PassportHeader({ account, noticeOpen, onBack, onToggleNotice }: { readonly account: Account; readonly noticeOpen: boolean; readonly onBack: () => void; readonly onToggleNotice: () => void }) {
   return <header className="passport-header"><button className="passport-back" onClick={onBack} aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div className="passport-brand"><b>Nexora<span>.</span></b><small>Pasaporte financiero</small></div><button className="passport-bell" onClick={onToggleNotice} aria-label="Notificaciones" aria-expanded={noticeOpen}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M14 21h-4"/></svg></button><span className="passport-avatar" aria-hidden="true">{account.firstName[0]}{account.lastName[0]}</span>{noticeOpen && <div className="passport-notice" role="status"><b>Todo al día</b><p>No tienes notificaciones nuevas.</p></div>}</header>
@@ -15,6 +16,7 @@ const NAV_ITEMS: ReadonlyArray<{ readonly id: PassportTab; readonly path: string
   { id:'world', path:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18', label:'Mundo' },
   { id:'missions', path:'M9 4h6l1 3h3v14H5V7h3l1-3Zm0 8 2 2 4-4m-6 8h6', label:'Misiones' },
   { id:'history', path:'M12 8v5l3 2m6-3a9 9 0 1 1-3-6.7M18 3v4h-4', label:'Historia' },
+  { id:'levels', path:'M4 19h16M6 16V9h4v7m4 0V5h4v11', label:'Niveles' },
 ]
 
 export function PassportNavigation({ active, onSelect }: { readonly active: PassportTab; readonly onSelect: (tab: PassportTab) => void }) {
@@ -31,7 +33,7 @@ export function StampCard({ definition, earned, onSelect }: { readonly definitio
 }
 
 export function MissionCard({ mission, completed, unavailable, onOpen }: { readonly mission: MissionDefinition; readonly completed: boolean; readonly unavailable: boolean; readonly onOpen: (id: string) => void }) {
-  return <article><span aria-hidden="true">{completed ? '✓' : unavailable ? '!' : '○'}</span><div><b>{mission.title}</b><p>{mission.description}</p><small>{completed ? 'Completada · 100%' : unavailable ? 'Integración pendiente' : 'Lista para comenzar'}</small><PassportProgressBar value={completed ? 100 : 0} label={`Progreso de ${mission.title}`} /></div><button disabled={completed || unavailable} onClick={() => onOpen(mission.id)}>{completed ? 'Lista' : unavailable ? 'Próximamente' : 'Abrir'}</button></article>
+  return <article className={`mission-card ${completed ? 'completed' : ''} ${unavailable ? 'unavailable' : ''}`}><MissionArtwork id={mission.id} /><div><b>{mission.title}</b><p>{mission.description}</p><small>{completed ? 'Completada · 100%' : unavailable ? 'Integración pendiente' : 'Lista para comenzar'}</small><PassportProgressBar value={completed ? 100 : 0} label={`Progreso de ${mission.title}`} /></div><button disabled={completed || unavailable} onClick={() => onOpen(mission.id)}>{completed ? 'Lista' : unavailable ? 'Próximamente' : 'Abrir'}</button></article>
 }
 
 export function PassportEmptyState({ icon = '◎', title, description, action }: { readonly icon?: string; readonly title: string; readonly description: string; readonly action?: ReactNode }) {

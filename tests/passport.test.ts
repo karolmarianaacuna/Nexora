@@ -24,7 +24,7 @@ test('starts from verified account events and calculates levels deterministicall
   const afterGoal = passport.recordVerifiedEvent(user.id, 'savings_goal_created', 'goal:one')
   assert.equal(passport.getLevel(afterGoal).level, 1)
   const third = passport.recordVerifiedEvent(user.id, 'budget_organized', 'budget:one')
-  assert.equal(passport.getLevel(third).level, 2)
+  assert.equal(passport.getLevel(third).level, 1)
 })
 
 test('events and stamps are idempotent and missions update from real records', async () => {
@@ -60,9 +60,9 @@ test('deduplicates repeated country connections and ignores incomplete geography
   assert.equal(incomplete.events.filter(event => event.type === 'international_transfer_completed').length, 3)
 })
 
-test('defines exactly fifteen active stamps and unlocks cumulative sender milestones idempotently', async () => {
-  assert.equal(STAMP_DEFINITIONS.length, 15)
-  assert.equal(new Set(STAMP_DEFINITIONS.map(stamp => stamp.id)).size, 15)
+test('defines exactly twenty active stamps and unlocks cumulative sender milestones idempotently', async () => {
+  assert.equal(STAMP_DEFINITIONS.length, 20)
+  assert.equal(new Set(STAMP_DEFINITIONS.map(stamp => stamp.id)).size, 20)
   const provider = new MockProvider(), user = await activeUser(provider, 'milestones'), passport = new PassportService(provider)
   for (let index = 1; index <= 10; index += 1) passport.recordVerifiedEvent(user.id, 'international_transfer_completed', `transfer:milestone:${index}`, { originCountry:'CO', destinationCountry:'CL', currency:'CLP' })
   let state = passport.getInitialPassport(user.id)!
@@ -81,7 +81,7 @@ test('defines exactly fifteen active stamps and unlocks cumulative sender milest
   assert.equal(passport.getLevel(state).level, 2)
 })
 
-test('reaches Leyenda Nexora only with all fifteen verified achievements', async () => {
+test('reaches Leyenda Nexora only with all twenty verified achievements', async () => {
   const provider = new MockProvider(), user = await activeUser(provider, 'legend-level'), passport = new PassportService(provider)
   passport.recordVerifiedEvent(user.id, 'wallet_activated', 'wallet:usd', { currency:'USD' })
   passport.recordVerifiedEvent(user.id, 'wallet_activated', 'wallet:eur', { currency:'EUR' })
@@ -94,9 +94,13 @@ test('reaches Leyenda Nexora only with all fifteen verified achievements', async
   passport.recordVerifiedEvent(user.id, 'education_completed', 'education:legend')
   passport.recordVerifiedEvent(user.id, 'savings_goal_completed', 'goal:legend')
   passport.recordVerifiedEvent(user.id, 'budget_organized', 'budget:legend')
-  const completed = passport.recordVerifiedEvent(user.id, 'international_planning_completed', 'planning:legend')
-  assert.equal(completed.stamps.filter(stamp => STAMP_DEFINITIONS.some(definition => definition.id === stamp.id)).length, 15)
-  assert.deepEqual(passport.getLevel(completed), { level:6, name:'Leyenda Nexora', progress:100, totalProgress:100, nextAt:15 })
+  passport.recordVerifiedEvent(user.id, 'international_planning_completed', 'planning:legend')
+  passport.recordVerifiedEvent(user.id, 'smart_route_used', 'smart-route:legend')
+  passport.recordVerifiedEvent(user.id, 'education_completed', 'investment-education:legend', { topic:'investment' })
+  passport.recordVerifiedEvent(user.id, 'protection_activated', 'protection:legend')
+  const completed = passport.recordVerifiedEvent(user.id, 'savings_goal_completed', 'master-goal:legend')
+  assert.equal(completed.stamps.filter(stamp => STAMP_DEFINITIONS.some(definition => definition.id === stamp.id)).length, 20)
+  assert.deepEqual(passport.getLevel(completed), { level:6, name:'Leyenda Nexora', progress:100, totalProgress:100, nextAt:20 })
 })
 
 test('keeps exchange and incoming-transfer stamps pending until verified events exist', async () => {

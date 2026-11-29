@@ -155,8 +155,636 @@
 @media (max-width:359px) {
   .nx-passport .passport-header { padding-inline:9px; gap:6px; }.nx-passport .passport-avatar { display:none; }.nx-passport .passport-content { padding-inline:12px; }.nx-passport .passport-cover { padding-inline:16px; }.nx-passport .passport-cover-grid { gap:7px; }.nx-passport .stamp-filters { gap:5px; }.nx-passport .stamp-filters button { grid-template-columns:1fr; justify-items:center; padding-inline:3px; }.nx-passport .stamp-grid { gap:8px; }.nx-passport .stamp-card { min-height:160px; padding-inline:6px; }.nx-passport .passport-nav { padding-inline:1px; }.nx-passport .passport-nav button { font-size:8px; }
 }
+
+.nx-passport .history-filters,
+.nx-passport .mission-filters { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 12px; }
+.nx-passport .mission-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.nx-passport .history-filters button,
+.nx-passport .mission-filters button { min-height:44px;border:1px solid rgb(25 56 66 / 12%);border-radius:12px;background:#fff;color:#193842;padding:7px 5px;font-size:9.5px;font-weight:800;line-height:1.15;white-space:normal;overflow-wrap:normal;word-break:normal; }
+.nx-passport .history-filters button.active,
+.nx-passport .mission-filters button.active { border-color:#193842;background:#193842;color:#fff; }
+.nx-passport .financial-globe { position:relative;min-height:270px;touch-action:none; }
+.nx-passport .financial-globe svg { width:100%;height:270px;touch-action:none;cursor:grab;animation:none; }
+.nx-passport .financial-globe__controls { position:absolute;z-index:5;right:10px;top:10px;display:grid;gap:5px; }
+.nx-passport .financial-globe__controls button { width:36px;height:36px;border:1px solid rgb(255 255 255 / 22%);border-radius:10px;background:rgb(255 255 255 / 92%);color:#193842;font-size:18px;font-weight:900;box-shadow:0 5px 12px rgb(10 39 45 / 20%); }
+.nx-passport .financial-globe__continents path { fill:#51cbb4;stroke:#b8ead7;stroke-width:.7;stroke-opacity:.9; }
+.nx-passport .financial-globe__routes path { fill:none;stroke:#ff795c;stroke-width:2.4;stroke-dasharray:6 5;filter:drop-shadow(0 0 5px #ff795c);animation:nxp-route-draw 3.5s linear infinite; }
+.nx-passport .financial-globe__orbit { fill:none;stroke:#ebc36a;stroke-width:1.4;stroke-dasharray:6 7;opacity:.8;filter:drop-shadow(0 0 5px #ebc36a); }
+
+/* Premium Passport 2.0 hero */
+.nx-passport .passport-cover {
+  min-height: 212px;
+  display: grid;
+  grid-template-columns: 58% 42%;
+  align-content: start;
+  padding: 18px 15px 12px;
+  background:
+    radial-gradient(circle at 84% 29%, rgb(211 235 221 / 23%) 0 7%, transparent 22%),
+    linear-gradient(145deg, #17343d 0%, #24515c 58%, #1b4650 100%);
+  border-radius: 20px;
+  box-shadow: 0 18px 30px -19px rgb(25 56 66 / 78%);
+}
+.nx-passport .passport-cover::before {
+  inset: -70px -68px auto auto;
+  width: 210px;
+  height: 210px;
+  border-color: rgb(211 235 221 / 18%);
+  box-shadow: 0 0 0 21px rgb(211 235 221 / 4%), 0 0 0 43px rgb(211 235 221 / 3%);
+}
+.nx-passport .passport-cover::after { display: none; }
+.nx-passport .passport-cover__copy { position: relative; z-index: 3; min-width: 0; }
+.nx-passport .passport-cover__copy>small {
+  display: block;
+  margin-bottom: 5px;
+  color: rgb(211 235 221 / 88%);
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.nx-passport .passport-cover__copy h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.02;
+  letter-spacing: -.5px;
+}
+.nx-passport .passport-cover__copy p {
+  max-width: 18ch;
+  margin: 7px 0 8px;
+  color: rgb(255 255 255 / 78%);
+  font-size: 8.5px;
+  line-height: 1.35;
+}
+.nx-passport .passport-status {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 20px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+}
+.nx-passport .passport-status i { width: 5px; height: 5px; border-radius: 50%; background: #79d6ad; box-shadow: 0 0 7px #79d6ad; }
+.nx-passport .passport-object { position: relative; z-index: 2; height: 112px; perspective: 320px; }
+.nx-passport .passport-object__globe {
+  position: absolute;
+  right: -4px;
+  top: 3px;
+  width: 114px;
+  height: 114px;
+  border: 1px solid rgb(211 235 221 / 30%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgb(211 235 221 / 38%), rgb(36 81 92 / 10%) 58%, rgb(25 56 66 / 42%) 100%);
+  box-shadow: inset -11px -8px 25px rgb(12 39 46 / 55%), 0 0 18px rgb(211 235 221 / 10%);
+  animation: nxp-globe-turn 12s linear infinite;
+}
+.nx-passport .passport-object__globe i {
+  position: absolute;
+  border: 1px solid rgb(211 235 221 / 28%);
+  border-radius: 50%;
+}
+.nx-passport .passport-object__globe i:nth-child(1) { inset: 8px 31px; }
+.nx-passport .passport-object__globe i:nth-child(2) { inset: 31px 5px; }
+.nx-passport .passport-object__globe i:nth-child(3) { width: 8px; height: 8px; left: 30px; top: 24px; background: rgb(211 235 221 / 50%); }
+.nx-passport .passport-object__orbit {
+  position: absolute;
+  z-index: 4;
+  right: -11px;
+  top: 51px;
+  width: 128px;
+  height: 42px;
+  border: 1.5px solid rgb(228 91 56 / 76%);
+  border-radius: 50%;
+  transform: rotate(-19deg);
+  box-shadow: 0 0 8px rgb(228 91 56 / 28%);
+  animation: nxp-orbit-pulse 3.2s ease-in-out infinite;
+}
+.nx-passport .passport-object__orbit--two { width: 112px; right: 1px; top: 47px; border-color: rgb(211 235 221 / 38%); transform: rotate(25deg); animation-delay: -1.4s; }
+.nx-passport .passport-object__book {
+  position: absolute;
+  z-index: 6;
+  right: 18px;
+  top: 18px;
+  width: 76px;
+  height: 98px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 7px 8px;
+  border: 1px solid #cdbb86;
+  border-radius: 5px 10px 10px 5px;
+  background: linear-gradient(135deg, #17333b 0%, #24515c 70%, #102a31 100%);
+  box-shadow: 10px 14px 20px rgb(8 31 36 / 42%), inset 3px 0 7px rgb(255 255 255 / 8%), inset 0 0 0 3px rgb(205 187 134 / 14%);
+  transform: rotateY(-13deg) rotateZ(5deg);
+  transform-origin: left center;
+  animation: nxp-passport-float 4s ease-in-out infinite;
+}
+.nx-passport .passport-object__book::before { content:""; position:absolute; left:-4px; top:5px; bottom:5px; width:5px; border-radius:4px; background:#102a31; border-right:1px solid rgb(205 187 134 / 38%); }
+.nx-passport .passport-object__book small { color: #d8c99d; font-size: 6.5px; font-weight: 900; letter-spacing: .18em; }
+.nx-passport .passport-object__brand-dot { color: #e45b38; }
+.nx-passport .passport-object__book>span { width: 44px; height: 44px; display:grid; place-items:center; border:1px solid rgb(205 187 134 / 78%); border-radius:50%; color:#d8c99d; }
+.nx-passport .passport-object__book>span i { position:absolute; width:30px; height:30px; border:1px solid rgb(205 187 134 / 45%); border-radius:50%; }
+.nx-passport .passport-object__book>span b { font-size: 8px; letter-spacing:.12em; }
+.nx-passport .passport-object__book em { color: #d8c99d; font-size: 5.5px; font-style:normal; font-weight:900; letter-spacing:.15em; }
+.nx-passport .passport-cover-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 5px;
+  margin-top: 2px;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+  padding-top: 7px;
+}
+.nx-passport .passport-cover-grid span {
+  min-height: 40px;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  grid-template-rows: 16px 18px;
+  column-gap: 3px;
+  align-content: center;
+  padding: 4px 5px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 7%);
+}
+.nx-passport .passport-cover-grid span>b { grid-row:1/3; align-self:center; color:#d3ebdd; font-size:12px; }
+.nx-passport .passport-cover-grid span>small { color:rgb(211 235 221 / 62%); font-size:6px; font-weight:800; letter-spacing:.06em; }
+.nx-passport .passport-cover-grid span>strong { color:#fff; font-size:9px; }
+
+.nx-passport .passport-progress--premium { display:grid; grid-template-columns:58px minmax(0,1fr); gap:12px; align-items:center; padding:12px; }
+.nx-passport .passport-progress__ring {
+  --passport-progress: 0deg;
+  width:58px;
+  height:58px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background: conic-gradient(var(--nxp-coral) var(--passport-progress), rgb(36 81 92 / 12%) 0);
+  position:relative;
+  box-shadow:0 7px 16px rgb(25 56 66 / 10%);
+}
+.nx-passport .passport-progress__ring::before { content:""; position:absolute; inset:6px; border-radius:50%; background:#fff; }
+.nx-passport .passport-progress__ring span { position:relative; z-index:1; color:var(--nxp-petroleum); font-size:12px; font-weight:900; }
+.nx-passport .passport-progress__copy { min-width:0; display:grid; }
+.nx-passport .passport-progress__copy>b { font-size:13px; }.nx-passport .passport-progress__copy>small { color:var(--nxp-ocean); font-size:9px; }
+.nx-passport .passport-progress__copy .passport-meter { margin:7px 0 5px; height:6px; }
+
+.nx-passport .passport-latest>div:first-child h2>span { margin-left:4px; color:var(--nxp-ocean); font-size:10px; }
+.nx-passport .passport-latest>div:last-child { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.nx-passport .passport-latest>div:last-child>button { position:relative; min-height:84px; }
+.nx-passport .passport-latest>div:last-child>button i { position:absolute; right:6px; top:6px; width:18px; height:18px; display:grid; place-items:center; border-radius:50%; background:rgb(36 81 92 / 9%); color:var(--nxp-ocean); font-size:9px; font-style:normal; }
+.nx-passport .passport-latest>div:last-child>button.earned i { display:none; }
+.nx-passport .passport-latest>div:last-child span { width:36px; height:36px; }
+.nx-passport .passport-latest>div:last-child .stamp-art { width:32px; height:32px; }
+.nx-passport .passport-shortcuts { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.nx-passport .passport-shortcuts button { min-height:62px; }.nx-passport .passport-shortcuts b { font-size:9px; }
+
+.nx-passport .passport-map-preview {
+  position: relative;
+  width: 100%;
+  min-height: 88px;
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: center;
+  margin-top: 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #193842, #24515c);
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 12px 24px -16px rgb(25 56 66 / 78%);
+  cursor: pointer;
+}
+.nx-passport .passport-map-preview>span { position:relative; z-index:2; display:grid; gap:4px; padding-left:13px; }
+.nx-passport .passport-map-preview>span small { color: rgb(211 235 221 / 72%); font-size:7px; font-weight:900; letter-spacing:.12em; }
+.nx-passport .passport-map-preview>span b { max-width:14ch; font-size:13px; line-height:1.15; }
+.nx-passport .passport-map-preview>svg { position:absolute; right:-2px; width:58%; height:86px; }
+.nx-passport .passport-map-preview>svg path { fill:rgb(211 235 221 / 24%); stroke:rgb(211 235 221 / 34%); stroke-width:.8; }
+.nx-passport .passport-map-preview>svg circle { fill:#e45b38; stroke:#fff; stroke-width:1.2; filter:drop-shadow(0 0 4px #e45b38); animation:nxp-marker-pulse 2s ease-in-out infinite; }
+.nx-passport .passport-map-preview>svg .passport-map-preview__route { fill:none; stroke:#e45b38; stroke-width:1.4; stroke-dasharray:5 4; stroke-dashoffset:18; animation:nxp-route-draw 3s linear infinite; }
+.nx-passport .passport-map-preview>strong { position:absolute; z-index:3; left:13px; bottom:8px; color:#e7f3ed; font-size:8px; }
+
+
+@keyframes nxp-passport-float { 0%,100%{transform:rotateY(-13deg) rotateZ(5deg) translateY(0)}50%{transform:rotateY(-13deg) rotateZ(3deg) translateY(-5px)} }
+@keyframes nxp-globe-turn { to { filter:hue-rotate(12deg); transform:rotate(360deg); } }
+@keyframes nxp-orbit-pulse { 0%,100%{opacity:.55}50%{opacity:1} }
+@keyframes nxp-route-draw { to { stroke-dashoffset:0; } }
+@keyframes nxp-marker-pulse { 0%,100%{transform:scale(1); transform-origin:center}50%{transform:scale(1.35); transform-origin:center} }
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-passport .passport-object__book,
+  .nx-passport .passport-object__globe,
+  .nx-passport .passport-object__orbit,
+  .nx-passport .passport-map-preview>svg circle,
+  .nx-passport .passport-map-preview>svg .passport-map-preview__route { animation: none !important; }
+}
 @media (prefers-reduced-motion:reduce) { .nx-passport *,.nx-passport *::before,.nx-passport *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
 @keyframes nxp-medal-in { from{opacity:0;transform:scale(.72) rotate(-8deg)} to{opacity:1;transform:none} }
 @keyframes nxp-orbit { 0%,100%{transform:rotate(0)} 50%{transform:rotate(6deg)} }
 @keyframes nxp-coin-turn { from{transform:rotateY(70deg)} to{transform:rotateY(0)} }
 @keyframes nxp-legend-in { 0%{opacity:0;transform:scale(.55) rotate(-12deg)} 65%{transform:scale(1.12) rotate(3deg)} 100%{opacity:1;transform:none} }
+
+/* Passport collection */
+.nx-passport .passport-evolution-link { min-height:28px; margin-top:4px; border:0; background:transparent; color:var(--nxp-coral); padding:0; font-size:9px; font-weight:850; text-align:left; cursor:pointer; }
+.nx-passport .stamp-collection-hero { position:relative; min-height:118px; display:grid; grid-template-columns:1fr 104px; align-items:center; overflow:hidden; margin-bottom:12px; border-radius:22px; background:linear-gradient(135deg,#193842,#24515c); color:#fff; box-shadow:0 16px 28px -18px rgb(25 56 66 / 70%); }
+.nx-passport .stamp-collection-hero>div { display:grid; gap:3px; padding-left:16px; }.nx-passport .stamp-collection-hero>div small { color:#d3ebdd; font-size:8px; letter-spacing:.16em; }.nx-passport .stamp-collection-hero>div b { font-size:16px; }.nx-passport .stamp-collection-hero>div span { font-size:20px; color:#ebc36a; }.nx-passport .stamp-collection-hero>div em { font-size:9px; color:#fff; font-style:normal; }
+.nx-passport .stamp-collection-hero>.stamp-art { width:88px;height:88px;padding:8px;border:2px solid #ebc36a;border-radius:50%;background:rgb(211 235 221 / 14%);color:#ebc36a;justify-self:center; }
+.nx-passport .stamp-hero-spark { position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 9px #fff,24px 12px 0 #ebc36a,-18px 36px 0 #ebc36a; }.nx-passport .stamp-hero-spark--one{right:64px;top:18px}.nx-passport .stamp-hero-spark--two{right:24px;bottom:20px}
+.nx-passport .stamp-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }.nx-passport .stamp-card { min-height:116px;padding:10px 4px 8px;border-radius:14px}.nx-passport .stamp-card>span{width:48px;height:48px}.nx-passport .stamp-card .stamp-art{width:42px;height:42px}.nx-passport .stamp-card>b{font-size:8.5px}.nx-passport .stamp-card>small{font-size:8px}.nx-passport .stamp-card>i{top:5px;right:5px;width:19px;height:19px;font-size:8px}
+
+/* Globe and real-world map */
+.nx-passport .financial-world { display:grid; gap:10px; }.nx-passport .financial-world__title h1{font-size:22px}.nx-passport .financial-globe { position:relative; min-height:270px; overflow:hidden; display:grid; place-items:center; border-radius:22px; background:radial-gradient(circle at 48% 42%,#4d8e92 0,#24515c 34%,#193842 70%,#102b33 100%); box-shadow:0 16px 30px -20px rgb(25 56 66 / 80%); }
+.nx-passport .financial-globe__atmosphere { position:absolute;width:238px;height:238px;border:2px solid rgb(112 226 211 / 35%);border-radius:50%;box-shadow:0 0 34px rgb(112 226 211 / 22%),inset 0 0 20px rgb(112 226 211 / 18%); }
+.nx-passport .financial-globe svg { width:100%;height:auto;animation:nxp-globe-slow 16s ease-in-out infinite alternate}.nx-passport .financial-globe__routes path{stroke:#ff795c;stroke-width:2;stroke-dasharray:7 5;filter:drop-shadow(0 0 4px #ff795c);animation:nxp-route-draw 4s linear infinite}.nx-passport .financial-globe__orbit{fill:none;stroke:#ebc36a;stroke-width:1.5;stroke-dasharray:5 8;filter:drop-shadow(0 0 5px #ebc36a);animation:nxp-route-draw 7s linear infinite}.nx-passport .financial-globe__marker{cursor:pointer}.nx-passport .financial-globe__marker circle:first-child{fill:#e45b38;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 5px #ff795c);animation:nxp-marker-pulse 2s ease-in-out infinite}.nx-passport .financial-globe__marker circle:last-child{fill:#fff}.nx-passport .financial-globe__marker.origin circle:first-child{fill:#ebc36a}
+.nx-passport .world-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.nx-passport .world-stat-grid article{min-height:72px;display:grid;place-items:center;align-content:center;text-align:center;border:1px solid var(--nxp-border);border-radius:14px;background:#fff;box-shadow:var(--nxp-shadow)}.nx-passport .world-stat-grid article span{color:var(--nxp-coral)}.nx-passport .world-stat-grid article b{font-size:16px}.nx-passport .world-stat-grid article small{font-size:7.5px;line-height:1.15;color:var(--nxp-ocean)}
+.nx-passport .financial-map{position:relative;min-height:230px;overflow:hidden;border-radius:22px;background:linear-gradient(145deg,#193842,#24515c);touch-action:none}.nx-passport .financial-map svg{width:100%;height:230px;cursor:grab}.nx-passport .financial-map__sphere{fill:#24515c}.nx-passport .financial-map__graticule{fill:none;stroke:#d3ebdd;stroke-width:.7;stroke-opacity:.16}.nx-passport .financial-map__continents path{fill:#58cbb8;stroke:#a7ded0;stroke-width:.8}.nx-passport .financial-map__continents path:nth-child(3n){fill:#79d0a8}.nx-passport .financial-map__routes path{fill:none;stroke:#ff795c;stroke-width:2.2;stroke-dasharray:7 5;filter:drop-shadow(0 0 4px #ff795c);animation:nxp-route-draw 4s linear infinite}.nx-passport .financial-map__routes circle{fill:#fff;filter:drop-shadow(0 0 5px #ff795c)}.nx-passport .financial-marker{cursor:pointer}.nx-passport .financial-marker>circle:first-child{fill:#e45b38;stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 6px #ff795c);animation:nxp-marker-pulse 2s ease-in-out infinite}.nx-passport .financial-marker>circle:nth-child(2){fill:#fff}.nx-passport .financial-marker rect{fill:#fff}.nx-passport .financial-marker text{font-size:10px;fill:#193842;font-weight:800}.nx-passport .financial-map__controls{position:absolute;z-index:5;right:8px;top:8px;display:grid;gap:5px}.nx-passport .financial-map__controls button{width:36px;height:36px;border:1px solid rgb(255 255 255 / 20%);border-radius:10px;background:rgb(255 255 255 / 92%);color:#193842;font-size:18px;font-weight:900;box-shadow:0 5px 12px rgb(10 39 45 / 20%)}
+.nx-passport .world-connections-card,.nx-passport .recent-connections{border:1px solid var(--nxp-border);border-radius:18px;background:#fff;box-shadow:var(--nxp-shadow)}.nx-passport .world-connections-card header,.nx-passport .recent-connections header{display:flex;justify-content:space-between;align-items:center;padding:12px}.nx-passport .world-connections-card header>div{display:grid}.nx-passport .world-connections-card header small{font-size:8px;color:var(--nxp-ocean);letter-spacing:.12em}.nx-passport .world-connections-card header button,.nx-passport .recent-connections header button{border:0;background:transparent;color:var(--nxp-coral);font-size:9px;font-weight:850}.nx-passport .world-connections-list{display:grid;padding:0 8px 8px}.nx-passport .world-connections-list button{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;min-height:58px;border:0;border-top:1px solid var(--nxp-border);background:#fff;text-align:left}.nx-passport .world-connections-list button>span{font-size:23px}.nx-passport .world-connections-list button div{display:grid}.nx-passport .world-connections-list button small{color:var(--nxp-ocean);font-size:9px}.nx-passport .world-connections-list button strong{color:var(--nxp-coral)}
+.nx-passport .world-explore-button{width:100%;min-height:50px;border:0;border-radius:15px;background:var(--nxp-coral);color:#fff;font-size:12px;font-weight:900;box-shadow:0 12px 20px rgb(228 91 56 / 18%);cursor:pointer}.nx-passport .world-explore-button span{float:right;margin-right:12px}.nx-passport .world-empty{margin:8px;padding:14px;border-radius:14px;background:rgb(211 235 221 / 42%)}.nx-passport .world-empty b{display:block}.nx-passport .world-empty p{margin:5px 0 0;font-size:10px;color:var(--nxp-ocean)}
+.nx-passport .country-detail{position:relative;display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center;padding:14px;border:1px solid var(--nxp-border);border-radius:18px;background:#fff;box-shadow:var(--nxp-shadow)}.nx-passport .country-detail>span{font-size:38px}.nx-passport .country-detail>div{display:grid}.nx-passport .country-detail__close{position:absolute;right:5px;top:5px;width:32px;height:32px;border:0;background:transparent}.nx-passport .country-detail p,.nx-passport .country-detail small{margin:2px 0;font-size:9px;color:var(--nxp-ocean)}.nx-passport .country-detail>div button{width:fit-content;min-height:32px;margin-top:5px;border:0;border-radius:9px;background:var(--nxp-petroleum);color:#fff;padding:6px 9px;font-size:9px}
+.nx-passport .recent-connections header h2{margin:0;font-size:14px}.nx-passport .recent-connections>div{display:grid;padding:0 8px 8px}.nx-passport .recent-connection{min-height:62px;display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:7px;border:0;border-top:1px solid var(--nxp-border);background:#fff;text-align:left}.nx-passport .recent-connection>span:first-child{font-size:24px}.nx-passport .recent-connection>span:nth-child(2),.nx-passport .recent-connection>span:last-child{display:grid}.nx-passport .recent-connection b{font-size:11px}.nx-passport .recent-connection small,.nx-passport .recent-connection time{font-size:8px;color:var(--nxp-ocean)}.nx-passport .recent-connection em{font-size:8px;color:#169b72;font-style:normal}.nx-passport .recent-connections__empty{padding:14px!important}.nx-passport .recent-connections__empty b{font-size:11px}.nx-passport .recent-connections__empty p{margin:4px 0 0;font-size:9px;color:var(--nxp-ocean)}
+
+/* Missions, levels and history */
+.nx-passport .mission-hero{min-height:150px;display:grid;grid-template-columns:55% 45%;align-items:center;overflow:hidden;margin-bottom:12px;border-radius:22px;background:linear-gradient(135deg,#193842,#24515c);color:#fff}.nx-passport .mission-hero>div{padding-left:15px}.nx-passport .mission-hero small{color:#d3ebdd;font-size:8px;letter-spacing:.12em}.nx-passport .mission-hero h1{margin:5px 0;font-size:18px}.nx-passport .mission-hero p{margin:0;color:rgb(255 255 255 / 72%);font-size:9px}.nx-passport .mission-hero svg{width:100%;overflow:visible}.nx-passport .mission-hero svg>path:nth-child(1){fill:#50c4b1}.nx-passport .mission-hero svg>path:nth-child(2){fill:#d3ebdd}.nx-passport .mission-hero svg>path:nth-child(3){fill:#e45b38}.nx-passport .mission-hero-path{fill:none;stroke:#ebc36a;stroke-width:2.5;stroke-dasharray:7 5;animation:nxp-route-draw 4s linear infinite}
+.nx-passport .mission-list article{grid-template-columns:46px minmax(0,1fr) auto}.nx-passport .mission-list article>span{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#d3ebdd,#fff);box-shadow:0 6px 12px rgb(25 56 66 / 10%)}
+.nx-passport .passport-timeline li{animation:nxp-medal-in .45s ease-out both}.nx-passport .passport-timeline li:nth-child(2){animation-delay:.08s}.nx-passport .passport-timeline li:nth-child(3){animation-delay:.16s}
+.nx-passport .level-current{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:10px;margin-bottom:12px;padding:14px;border:1px solid rgb(228 91 56 / 12%);border-radius:20px;background:linear-gradient(135deg,#edf7f1,#fff);box-shadow:var(--nxp-shadow)}.nx-passport .level-current>div:last-child{display:grid}.nx-passport .level-current h2{margin:3px 0;font-size:15px}.nx-passport .level-current small{color:var(--nxp-ocean);font-size:8.5px}.nx-passport .level-current b{font-size:10px}
+.nx-passport .level-medal{width:72px;height:72px;display:grid;place-items:center;border-radius:50%;border:3px double #d6c48a;background:linear-gradient(145deg,#d3ebdd,#82cbb7);color:#193842;box-shadow:0 8px 18px rgb(25 56 66 / 16%),inset 0 0 12px rgb(255 255 255 / 65%)}.nx-passport .level-medal span{font-size:32px}.nx-passport .level-medal--turquoise{background:linear-gradient(145deg,#d3ebdd,#20c9bc)}.nx-passport .level-medal--coral{background:linear-gradient(145deg,#ffd4c8,#e45b38);color:#fff}.nx-passport .level-medal--violet{background:linear-gradient(145deg,#dcd2f1,#8064c8);color:#fff}.nx-passport .level-medal--gold{background:linear-gradient(145deg,#fff0bd,#b98635);color:#fff}.nx-passport .level-medal--legend{background:linear-gradient(145deg,#ebc36a,#a87329);color:#193842}
+.nx-passport .level-list{display:grid;gap:7px}.nx-passport .level-card{display:grid;grid-template-columns:52px 1fr 24px;align-items:center;gap:8px;min-height:68px;padding:8px;border:1px solid var(--nxp-border);border-radius:16px;background:#fff}.nx-passport .level-card .level-medal{width:48px;height:48px}.nx-passport .level-card .level-medal span{font-size:22px}.nx-passport .level-card>div:nth-child(2){display:grid}.nx-passport .level-card>div:nth-child(2) small{font-size:7px;color:var(--nxp-ocean)}.nx-passport .level-card>div:nth-child(2) b{font-size:11px}.nx-passport .level-card>div:nth-child(2) span{font-size:8px;color:var(--nxp-ocean)}.nx-passport .level-card>i{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:rgb(36 81 92 / 9%);font-size:9px;font-style:normal}.nx-passport .level-card--current{border-color:#169b72;background:rgb(211 235 221 / 28%)}.nx-passport .level-card--current>i{background:#169b72;color:#fff}.nx-passport .level-card--earned>i{background:#ebc36a;color:#193842}.nx-passport .level-card--pending{opacity:.72}.nx-passport .level-landscape{height:120px;margin-top:8px;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#eef7f3,#fff)}.nx-passport .level-landscape svg{width:100%;height:100%}.nx-passport .level-landscape svg>path:first-child{fill:#73bfae}.nx-passport .level-landscape svg>path:nth-child(2){fill:none}
+
+@keyframes nxp-globe-slow { 0%{transform:rotate(-2deg) scale(.99)}100%{transform:rotate(2deg) scale(1.02)} }
+
+/* Correcciones premium de tipografía, sellos y cuestionarios */
+.nx-passport .passport-cover { min-height: 238px; grid-template-columns:52% 48%; padding:20px 16px 14px; }
+.nx-passport .passport-cover__copy h1 { font-size:23px; line-height:1.06; }
+.nx-passport .passport-cover__copy p { max-width:21ch; font-size:10.5px; }
+.nx-passport .passport-status { min-height:24px; font-size:9px; }
+.nx-passport .passport-object { height:126px; }
+.nx-passport .passport-object__globe { width:132px;height:132px;right:-2px; }
+.nx-passport .passport-object__orbit { width:145px;height:48px;right:-9px;top:56px; }
+.nx-passport .passport-object__book { width:86px;height:112px;right:16px;top:15px; }
+.nx-passport .passport-object__book small { font-size:7.5px; }
+.nx-passport .passport-object__book>span { width:48px;height:48px; }
+.nx-passport .passport-object__book em { font-size:6.5px; }
+.nx-passport .passport-cover-grid span { min-height:48px; grid-template-columns:18px 1fr; grid-template-rows:18px 20px; }
+.nx-passport .passport-cover-grid span>b { font-size:13px; }
+.nx-passport .passport-cover-grid span>small { font-size:7.5px; }
+.nx-passport .passport-cover-grid span>strong { font-size:11px; }
+.nx-passport .passport-progress__ring { width:66px;height:66px; }
+.nx-passport .passport-progress__ring span { font-size:14px; }
+.nx-passport .passport-progress__copy>b { font-size:15px; }
+.nx-passport .passport-progress__copy>small { font-size:10.5px; }
+.nx-passport .passport-evolution-link { min-height:32px;font-size:10px; }
+.nx-passport .stamp-filters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.nx-passport .stamp-filters button { min-height:58px;grid-template-columns:minmax(0,1fr) 24px;font-size:11.5px;white-space:normal;overflow-wrap:normal;word-break:normal; }
+.nx-passport .stamp-filters button>span { line-height:1.15; }
+.nx-passport .stamp-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.nx-passport .stamp-card { min-height:150px; padding:12px 6px 10px; border-radius:16px; }
+.nx-passport .stamp-card>span { width:58px;height:58px; }
+.nx-passport .stamp-card .stamp-art { width:50px;height:50px; }
+.nx-passport .stamp-card>b { min-height:24px; display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1.15;text-align:center;overflow-wrap:normal;word-break:normal; }
+.nx-passport .stamp-card>small { font-size:9.5px; }
+.nx-passport .stamp-card.earned { box-shadow:0 10px 22px rgb(25 56 66 / 12%),inset 0 0 0 1px rgb(228 91 56 / 8%); }
+.nx-passport .stamp-card:not(.earned)>span { filter:saturate(.55); }
+.nx-passport .stamp-card:not(.earned)>i { background:#fff;border:1px solid rgb(25 56 66 / 12%);color:#193842;font-size:8px; }
+.nx-passport .passport-modal.mission-modal { place-items:center; }
+.nx-passport .mission-modal>div { max-height:calc(100% - 28px);padding:18px 16px 16px;border-radius:22px; }
+.nx-passport .mission-modal__header { display:grid;grid-template-columns:38px 1fr;align-items:center;gap:8px;padding-right:38px;margin-bottom:8px; }
+.nx-passport .mission-modal__header>span { width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#d3ebdd;color:#193842;font-size:17px; }
+.nx-passport .mission-modal__header small { display:block;color:#24515c;font-size:9px;font-weight:900;letter-spacing:.12em; }
+.nx-passport .mission-modal__header h2 { margin:2px 0 0;font-size:20px;line-height:1.15;text-align:left; }
+.nx-passport .mission-modal__progress { display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;margin-bottom:10px;color:#24515c;font-size:9.5px;font-weight:800; }
+.nx-passport .mission-modal__progress i { height:6px;border-radius:999px;background:rgb(36 81 92 / 12%);overflow:hidden; }.nx-passport .mission-modal__progress i b { display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e45b38,#24515c); }
+.nx-passport .mission-modal .lesson-card { display:grid;grid-template-columns:36px 1fr;gap:8px;padding:12px;text-align:left; }.nx-passport .mission-modal .lesson-card>span { width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#fff;color:#169b72;font-size:20px; }.nx-passport .mission-modal .lesson-card b{font-size:12px}.nx-passport .mission-modal .lesson-card p{margin:3px 0 0;font-size:11.5px;line-height:1.42}
+.nx-passport .mission-answers { display:grid;gap:8px;margin:0;padding:0;border:0; }.nx-passport .mission-answers legend { margin-bottom:8px;color:#193842;font-size:14px;font-weight:900;text-align:left; }
+.nx-passport .mission-answer { min-height:58px;display:grid!important;grid-template-columns:20px 30px 1fr 24px!important;align-items:center;gap:8px!important;border:1px solid rgb(25 56 66 / 13%)!important;border-radius:13px!important;background:#fff!important;padding:8px 10px!important;font-size:12px!important;font-weight:750!important;text-align:left;cursor:pointer; }
+.nx-passport .mission-answer input { position:absolute;opacity:0;width:1px;height:1px; }.nx-passport .mission-answer i { width:28px;height:28px;display:grid;place-items:center;border:1px solid rgb(25 56 66 / 18%);border-radius:50%;background:#fff;color:#24515c;font-size:10px;font-style:normal; }.nx-passport .mission-answer>span{line-height:1.3}.nx-passport .mission-answer>b{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;font-size:11px}
+.nx-passport .mission-answer.selected { border-color:#193842!important;background:#edf7f1!important; }.nx-passport .mission-answer.selected i{border-color:#193842;background:#193842;color:#fff}.nx-passport .mission-answer.correct{border-color:#169b72!important;background:#e9f6ef!important}.nx-passport .mission-answer.correct>b{background:#169b72;color:#fff}.nx-passport .mission-answer.incorrect{border-color:#e45b38!important;background:#fff1ed!important}.nx-passport .mission-answer.incorrect>b{background:#e45b38;color:#fff}
+.nx-passport .mission-modal .mission-error { margin:0;padding:9px 10px;border-radius:10px;background:#fff1ed;color:#9f3823;font-size:11px;line-height:1.35 }
+.nx-passport .mission-submit { min-height:50px;font-size:13px }.nx-passport .mission-submit:disabled { background:#d3ebdd;color:#193842;opacity:.72;cursor:not-allowed }
+
+/* Passport exploration and verified world map */
+.nx-passport .passport-home-explore { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px; }
+.nx-passport .passport-world-entry,.nx-passport .passport-mission-entry { position:relative;min-width:0;min-height:180px;display:flex;align-items:flex-start;overflow:hidden;padding:13px 11px;border:1px solid rgb(25 56 66 / 10%);border-radius:18px;background:linear-gradient(145deg,#193842,#24515c);color:#fff;text-align:left;box-shadow:0 12px 24px rgb(25 56 66 / 14%); }
+.nx-passport .passport-world-entry,.nx-passport .passport-mission-entry:not(.passport-mission-entry--complete) { cursor:pointer; }
+.nx-passport .passport-world-entry:active,.nx-passport .passport-mission-entry:active { transform:scale(.985); }
+.nx-passport .passport-home-entry__copy { position:relative;z-index:2;display:grid;align-content:start;gap:6px;max-width:100%; }
+.nx-passport .passport-home-entry__copy>small { color:#bfeee2;font-size:8px;font-weight:900;letter-spacing:.12em; }
+.nx-passport .passport-home-entry__copy>b { max-width:19ch;font-size:14px;line-height:1.15; }
+.nx-passport .passport-home-entry__copy>span { max-width:23ch;color:rgb(255 255 255 / 78%);font-size:9px;line-height:1.35; }
+.nx-passport .passport-home-entry__copy>strong { display:flex;align-items:center;gap:5px;width:fit-content;margin-top:2px;color:#ffd2c6;font-size:9px;font-weight:900; }
+.nx-passport .passport-home-entry__copy>strong i { color:#fff;font-size:15px;font-style:normal; }
+.nx-passport .passport-globe-preview-wrap { position:absolute;right:-7px;bottom:0;width:124px;height:108px;overflow:visible;opacity:.9; }
+.nx-passport .passport-globe-preview { width:100%;height:100%;overflow:visible; }
+.nx-passport .passport-globe-preview-status { position:absolute;right:4px;bottom:6px;color:#fff;font-size:7px; }
+.nx-passport .passport-globe-preview-placeholder { position:absolute;right:9px;bottom:9px;width:65px;height:65px;border:1px solid rgb(211 235 221 / 30%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#58a9a0,#24515c 70%); }
+.nx-passport .passport-globe-preview__continents path { fill:#83d9bb;stroke:#d3ebdd;stroke-width:.7;stroke-opacity:.55; }
+.nx-passport .passport-globe-preview__routes path { fill:none;stroke:#ff8061;stroke-width:1.7;stroke-dasharray:4 3;filter:drop-shadow(0 0 3px #ff8061); }
+.nx-passport .passport-globe-preview__marker { fill:#f5d47e;stroke:#fff;stroke-width:1;filter:drop-shadow(0 0 3px #f5d47e); }
+.nx-passport .passport-globe-preview__orbit { fill:none;stroke:#ff785c;stroke-width:1.4;stroke-dasharray:5 6;filter:drop-shadow(0 0 3px #ff785c);animation:nxp-orbit 8s linear infinite;transform-origin:132px 72px; }
+.nx-passport .passport-globe-preview__plane { transform-box:fill-box;transform-origin:center;animation:nxp-plane-fly 7s ease-in-out infinite; }
+.nx-passport .passport-mission-entry { background:linear-gradient(145deg,#24515c,#193842 80%); }
+.nx-passport .passport-mission-entry .mission-artwork { position:absolute;right:-3px;bottom:-3px;width:114px;height:88px;opacity:.9; }
+.nx-passport .passport-mission-entry .passport-home-entry__copy>span { max-width:21ch; }
+.nx-passport .passport-mission-entry--complete { opacity:.9; }
+.nx-passport .world-view-switch,.nx-passport .world-connections-tabs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px;border:1px solid var(--nxp-border);border-radius:14px;background:#fff; }
+.nx-passport .world-view-switch button,.nx-passport .world-connections-tabs button { min-width:0;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--nxp-ocean);font-size:11px;font-weight:800;cursor:pointer; }
+.nx-passport .world-view-switch button.active,.nx-passport .world-connections-tabs button.active { background:var(--nxp-petroleum);color:#fff;box-shadow:0 4px 10px rgb(25 56 66 / 14%); }
+.nx-passport .financial-world { min-width:0;display:grid;gap:11px; }
+.nx-passport .financial-world__title { padding-bottom:2px; }
+.nx-passport .financial-world__title h1 { font-size:clamp(21px,6vw,27px); }
+.nx-passport .financial-globe { position:relative;min-height:260px;overflow:hidden;display:grid;place-items:center;border:1px solid rgb(128 221 209 / 24%);border-radius:22px;background:radial-gradient(circle at 50% 42%,#316873 0,#24515c 38%,#193842 76%,#102b33 100%);box-shadow:0 16px 30px -20px rgb(25 56 66 / 80%);touch-action:none; }
+.nx-passport .financial-globe__atmosphere { position:absolute;width:min(78vw,238px);aspect-ratio:1;border:2px solid rgb(112 226 211 / 35%);border-radius:50%;box-shadow:0 0 34px rgb(112 226 211 / 22%),inset 0 0 20px rgb(112 226 211 / 18%);pointer-events:none; }
+.nx-passport .financial-globe svg { position:relative;z-index:1;width:100%;height:auto;max-height:300px;cursor:grab; }
+.nx-passport .financial-globe svg:active { cursor:grabbing; }
+.nx-passport .financial-globe__controls,.nx-passport .financial-map__controls { position:absolute;z-index:5;right:9px;top:9px;display:grid;gap:5px; }
+.nx-passport .financial-globe__controls button,.nx-passport .financial-map__controls button { width:36px;height:36px;border:1px solid rgb(255 255 255 / 24%);border-radius:10px;background:rgb(255 255 255 / 94%);color:#193842;font-size:18px;font-weight:900;box-shadow:0 5px 12px rgb(10 39 45 / 20%);cursor:pointer; }
+.nx-passport .financial-globe__continents path { fill:#51cbb4;stroke:#b8ead7;stroke-width:.7;stroke-opacity:.9; }
+.nx-passport .financial-globe__routes path,.nx-passport .financial-map__routes path { fill:none;stroke:#ff795c;stroke-width:2.2;stroke-dasharray:7 5;filter:drop-shadow(0 0 4px #ff795c); }
+.nx-passport .financial-globe__routes circle,.nx-passport .financial-map__routes circle { fill:#fff2d0;filter:drop-shadow(0 0 5px #ff795c); }
+.nx-passport .financial-globe__orbit { fill:none;stroke:#ebc36a;stroke-width:1.5;stroke-dasharray:5 8;filter:drop-shadow(0 0 5px #ebc36a);animation:nxp-route-draw 7s linear infinite; }
+.nx-passport .financial-globe__marker,.nx-passport .financial-marker { cursor:pointer;outline:none; }
+.nx-passport .financial-globe__marker circle:first-child { fill:#e45b38;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 5px #ff795c); }
+.nx-passport .financial-globe__marker circle:last-child { fill:#fff; }
+.nx-passport .financial-globe__marker.origin circle:first-child { fill:#ebc36a; }
+.nx-passport .financial-globe__marker.available circle:first-child,.nx-passport .financial-marker.available>circle:first-child { fill:#97a9a8;stroke:#dce7e5; }
+.nx-passport .financial-globe__marker.selected circle:first-child,.nx-passport .financial-marker.selected>circle:first-child { stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 7px #fff); }
+.nx-passport .financial-globe__marker:focus-visible circle:first-child,.nx-passport .financial-marker:focus-visible>circle:first-child { stroke:#fff;stroke-width:4; }
+.nx-passport .financial-globe__hint { position:absolute;z-index:4;left:10px;bottom:9px;color:#fff;font-size:9px; }
+.nx-passport .world-stat-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px; }
+.nx-passport .world-stat-grid article { min-width:0;min-height:76px;display:grid;place-items:center;align-content:center;text-align:center;border:1px solid var(--nxp-border);border-radius:14px;background:#fff;box-shadow:var(--nxp-shadow); }
+.nx-passport .world-stat-grid article span { color:var(--nxp-coral);font-size:17px; }
+.nx-passport .world-stat-grid article b { font-size:16px; }
+.nx-passport .world-stat-grid article small { color:var(--nxp-ocean);font-size:8px;line-height:1.2; }
+.nx-passport .financial-map { position:relative;min-height:250px;overflow:hidden;border:1px solid rgb(128 221 209 / 22%);border-radius:22px;background:linear-gradient(145deg,#193842,#24515c);touch-action:none; }
+.nx-passport .financial-map svg { width:100%;height:auto;min-height:240px;display:block;cursor:grab; }
+.nx-passport .financial-map__sphere { fill:#193842; }
+.nx-passport .financial-map__graticule { fill:none;stroke:#d3ebdd;stroke-width:.7;stroke-opacity:.24; }
+.nx-passport .financial-map__continents path { fill:#58cbb8;stroke:#a7ded0;stroke-width:.8; }
+.nx-passport .financial-map__continents path:nth-child(3n) { fill:#79d0a8; }
+.nx-passport .financial-marker>circle:first-child { fill:#e45b38;stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 0 5px #ff795c); }
+.nx-passport .financial-marker.origin>circle:first-child { fill:#ebc36a; }
+.nx-passport .financial-marker>circle:nth-child(2) { fill:#fff; }
+.nx-passport .financial-marker rect { fill:#fff;stroke:rgb(25 56 66 / 12%); }
+.nx-passport .financial-marker.available rect { fill:#e9efed; }
+.nx-passport .financial-marker text { font-size:10px;fill:#193842;font-weight:800; }
+.nx-passport .financial-map__legend { display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 10px;color:#fff;font-size:9px; }
+.nx-passport .financial-map__legend span { display:flex;align-items:center;gap:5px; }
+.nx-passport .financial-map__legend i { width:9px;height:9px;border-radius:50%;background:#e45b38; }
+.nx-passport .financial-map__legend i.origin { background:#ebc36a; }
+.nx-passport .financial-map__legend i.available { background:#97a9a8; }
+.nx-passport .world-connections-card,.nx-passport .recent-connections { min-width:0;overflow:hidden;border:1px solid var(--nxp-border);border-radius:18px;background:#fff;box-shadow:var(--nxp-shadow); }
+.nx-passport .world-connections-card header,.nx-passport .recent-connections header { display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px; }
+.nx-passport .world-connections-card header>div { display:grid;gap:3px; }
+.nx-passport .world-connections-card header small { color:var(--nxp-ocean);font-size:8px;letter-spacing:.12em; }
+.nx-passport .world-connections-card header button,.nx-passport .recent-connections header button { min-height:36px;border:0;background:transparent;color:var(--nxp-coral);font-size:10px;font-weight:850;cursor:pointer; }
+.nx-passport .world-connections-tabs { margin:0 10px 7px; }
+.nx-passport .world-connections-tabs button { min-height:36px;font-size:10px; }
+.nx-passport .world-connections-list { display:grid;padding:0 8px 8px; }
+.nx-passport .world-connections-list button { min-width:0;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:58px;border:0;border-top:1px solid var(--nxp-border);background:#fff;text-align:left;cursor:pointer; }
+.nx-passport .world-connections-list button>span { font-size:23px; }
+.nx-passport .world-connections-list button div { min-width:0;display:grid;gap:2px; }
+.nx-passport .world-connections-list button small { color:var(--nxp-ocean);font-size:9px; }
+.nx-passport .world-connections-list button strong { color:var(--nxp-coral); }
+.nx-passport .world-empty { margin:8px;padding:14px;border-radius:14px;background:rgb(211 235 221 / 42%); }
+.nx-passport .world-empty b { display:block;font-size:12px; }
+.nx-passport .world-empty p { margin:5px 0 0;color:var(--nxp-ocean);font-size:10px;line-height:1.4; }
+.nx-passport .country-detail { position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:center;padding:14px;border:1px solid var(--nxp-border);border-radius:18px;background:#fff;box-shadow:var(--nxp-shadow); }
+.nx-passport .country-detail>span { font-size:38px; }
+.nx-passport .country-detail>div { min-width:0;display:grid;gap:3px;padding-right:25px; }
+.nx-passport .country-detail__close { position:absolute;right:5px;top:5px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--nxp-petroleum);font-size:22px;cursor:pointer; }
+.nx-passport .country-detail p,.nx-passport .country-detail small { margin:2px 0;color:var(--nxp-ocean);font-size:9px;overflow-wrap:anywhere; }
+.nx-passport .country-detail>div button { width:fit-content;min-height:36px;margin-top:4px;border:0;border-radius:9px;background:var(--nxp-petroleum);color:#fff;padding:6px 9px;font-size:10px;cursor:pointer; }
+.nx-passport .recent-connections header h2 { margin:0;font-size:14px; }
+.nx-passport .recent-connections>div { display:grid;padding:0 8px 8px; }
+.nx-passport .recent-connection { min-width:0;min-height:62px;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:7px;border:0;border-top:1px solid var(--nxp-border);background:#fff;text-align:left;cursor:pointer; }
+.nx-passport .recent-connection>span:first-child { font-size:24px; }
+.nx-passport .recent-connection>span:nth-child(2),.nx-passport .recent-connection>span:last-child { display:grid;gap:3px; }
+.nx-passport .recent-connection b { font-size:11px; }
+.nx-passport .recent-connection small,.nx-passport .recent-connection time { color:var(--nxp-ocean);font-size:8px; }
+.nx-passport .recent-connection em { color:#169b72;font-size:8px;font-style:normal; }
+.nx-passport .recent-connections__empty { padding:14px!important; }
+.nx-passport .recent-connections__empty b { font-size:11px; }
+.nx-passport .recent-connections__empty p { margin:4px 0 0;color:var(--nxp-ocean);font-size:9px; }
+.nx-passport .passport-nav { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.nx-passport .mission-list article.mission-card { grid-template-columns:82px minmax(0,1fr) auto;gap:10px; }
+.nx-passport .mission-card>.mission-artwork { width:82px;height:66px;display:block; }
+.nx-passport .mission-card>div { min-width:0; }
+.nx-passport .mission-card>div>b { font-size:13px; }
+.nx-passport .mission-card>div>p { font-size:11px; }
+.nx-passport .mission-card>div>small { font-size:9px; }
+.nx-passport .mission-card>button { min-width:74px; }
+.nx-passport .mission-filters { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px; }
+.nx-passport .mission-filters button { min-width:0;min-height:48px;padding:6px;border:1px solid var(--nxp-border);border-radius:12px;background:#fff;color:var(--nxp-petroleum);font-size:9px;font-weight:800;overflow-wrap:anywhere; }
+.nx-passport .mission-filters button.active { border-color:var(--nxp-petroleum);background:var(--nxp-petroleum);color:#fff; }
+
+@keyframes nxp-plane-fly { 0%,100%{transform:translate(0,0) rotate(0)} 50%{transform:translate(-5px,3px) rotate(-4deg)} }
+
+@media (max-width:359px) {
+  .nx-passport .passport-cover { grid-template-columns:50% 50%;padding-inline:12px; }
+  .nx-passport .passport-cover__copy h1 { font-size:20px; }
+  .nx-passport .passport-cover__copy p { font-size:9.5px; }
+  .nx-passport .passport-object__globe { width:118px;height:118px; }
+  .nx-passport .passport-object__book { width:78px;height:102px;right:12px; }
+  .nx-passport .stamp-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:6px; }
+  .nx-passport .stamp-card>b { font-size:9px; }
+  .nx-passport .mission-answer { grid-template-columns:18px 27px 1fr 20px!important;padding-inline:7px!important;font-size:11.5px!important; }
+  .nx-passport .passport-home-explore { grid-template-columns:1fr; }
+  .nx-passport .passport-world-entry,.nx-passport .passport-mission-entry { min-height:142px; }
+  .nx-passport .passport-globe-preview-wrap { width:140px;height:122px; }
+  .nx-passport .passport-mission-entry .mission-artwork { width:132px;height:95px; }
+  .nx-passport .financial-globe { min-height:220px; }
+  .nx-passport .financial-globe svg { max-height:250px; }
+  .nx-passport .financial-map { min-height:195px; }
+  .nx-passport .financial-map svg { min-height:185px; }
+  .nx-passport .mission-list article.mission-card { grid-template-columns:62px minmax(0,1fr); }
+  .nx-passport .mission-card>.mission-artwork { width:60px;height:58px; }
+  .nx-passport .mission-card>button { grid-column:2;justify-self:start; }
+}
+
+@media (min-width:520px) {
+  .nx-passport .passport-home-explore { gap:12px; }
+  .nx-passport .passport-world-entry,.nx-passport .passport-mission-entry { min-height:194px;padding:16px; }
+  .nx-passport .passport-home-entry__copy>b { font-size:16px; }
+  .nx-passport .passport-home-entry__copy>span { font-size:10px; }
+  .nx-passport .passport-globe-preview-wrap { width:150px;height:125px; }
+  .nx-passport .passport-mission-entry .mission-artwork { width:135px;height:105px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .nx-passport .passport-globe-preview__orbit,.nx-passport .passport-globe-preview__plane,.nx-passport .financial-globe__orbit { animation:none!important; }
+  .nx-passport .passport-world-entry:active,.nx-passport .passport-mission-entry:active { transform:none; }
+}
+
+/* Definitive layout: isolated progress, feature-card and mission zones. */
+.nx-passport .passport-progress--premium {
+  grid-template-columns:76px minmax(0,1fr);
+  gap:16px;
+  align-items:center;
+  padding:14px;
+}
+.nx-passport .passport-progress__ring {
+  position:relative;
+  display:grid;
+  place-items:center;
+  inline-size:76px;
+  block-size:auto;
+  aspect-ratio:1;
+  flex-shrink:0;
+  margin:0;
+  transform:none;
+}
+.nx-passport .passport-progress__ring::before,
+.nx-passport .passport-progress__value { grid-area:1 / 1; }
+.nx-passport .passport-progress__ring::before { position:relative;inset:auto;inline-size:calc(100% - 12px);aspect-ratio:1; }
+.nx-passport .passport-progress__ring .passport-progress__value {
+  position:relative;
+  inset:auto;
+  z-index:1;
+  margin:0;
+  padding:0;
+  transform:none;
+  color:var(--nxp-petroleum);
+  font-size:17px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+  text-align:center;
+}
+.nx-passport .passport-progress__copy { gap:3px; }
+.nx-passport .passport-evolution-link { justify-self:start;min-height:40px;padding:6px 0; }
+
+.nx-passport .passport-home-explore { gap:12px;align-items:stretch; }
+.nx-passport .passport-world-entry,
+.nx-passport .passport-mission-entry {
+  min-height:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:10px;
+  padding:12px;
+  box-sizing:border-box;
+  overflow:hidden;
+}
+.nx-passport .passport-home-entry__heading { min-width:0;display:grid;gap:5px; }
+.nx-passport .passport-home-entry__heading>small { color:#bfeee2;font-size:8px;font-weight:900;letter-spacing:.12em; }
+.nx-passport .passport-home-entry__heading>b { font-size:15px;line-height:1.25;overflow-wrap:anywhere; }
+.nx-passport .passport-feature-artwork {
+  position:relative;
+  width:100%;
+  aspect-ratio:5 / 4;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:rgb(255 255 255 / 5%);
+}
+.nx-passport .passport-feature-artwork .passport-globe-preview-wrap,
+.nx-passport .passport-feature-artwork .mission-artwork {
+  position:relative;
+  inset:auto;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  opacity:1;
+}
+.nx-passport .passport-feature-artwork .passport-globe-preview { overflow:hidden; }
+.nx-passport .passport-feature-artwork .passport-globe-preview-placeholder { position:relative;inset:auto; }
+.nx-passport .passport-feature-description { min-width:0;color:rgb(255 255 255 / 82%);font-size:11px;line-height:1.45;overflow-wrap:anywhere; }
+.nx-passport .passport-feature-action {
+  position:relative;
+  width:100%;
+  min-height:44px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  margin-top:auto;
+  padding:8px 10px;
+  box-sizing:border-box;
+  border-radius:12px;
+  background:var(--nxp-mint);
+  color:var(--nxp-petroleum);
+  font-size:11px;
+  font-weight:900;
+  line-height:1.25;
+  text-align:center;
+  white-space:normal;
+}
+.nx-passport .passport-feature-action--coral { background:var(--nxp-coral);color:#fff; }
+.nx-passport .passport-feature-action i { font-size:15px;font-style:normal; }
+
+.nx-passport button:disabled { cursor:not-allowed; }
+.nx-passport button:not(:disabled):active { filter:brightness(.94); }
+
+@media (max-width:359px) {
+  .nx-passport .passport-progress--premium { grid-template-columns:68px minmax(0,1fr);gap:12px; }
+  .nx-passport .passport-progress__ring { inline-size:68px; }
+  .nx-passport .passport-home-explore { grid-template-columns:1fr; }
+  .nx-passport .passport-world-entry,.nx-passport .passport-mission-entry { min-height:0;padding:12px; }
+  .nx-passport .passport-feature-artwork { aspect-ratio:16 / 8; }
+}
+
+@media (min-width:520px) {
+  .nx-passport .passport-world-entry,.nx-passport .passport-mission-entry { min-height:0;padding:14px; }
+}
+
+.nx-passport .passport-modal.mission-modal { padding:14px;place-items:center; }
+.nx-passport .mission-modal>div {
+  width:100%;
+  max-height:calc(100% - 8px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:16px;
+  border-radius:22px;
+}
+.nx-passport .mission-modal__header { flex:0 0 auto;min-width:0;margin:0 0 10px; }
+.nx-passport .mission-modal__header>div { min-width:0; }
+.nx-passport .mission-modal__header h2 { overflow-wrap:anywhere; }
+.nx-passport .mission-modal__progress { flex:0 0 auto;margin-bottom:12px; }
+.nx-passport .mission-modal form {
+  min-height:0;
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  gap:14px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:1px 3px 3px 1px;
+}
+.nx-passport .mission-modal .lesson-card { flex:0 0 auto;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px; }
+.nx-passport .mission-modal .lesson-card b { font-size:14px; }
+.nx-passport .mission-modal .lesson-card p { margin-top:6px;font-size:13px;line-height:1.55; }
+.nx-passport .mission-answers { flex:0 0 auto;gap:12px; }
+.nx-passport .mission-answers legend { margin-bottom:12px;font-size:16px;line-height:1.35; }
+.nx-passport .mission-answer {
+  min-height:58px;
+  grid-template-columns:30px minmax(0,1fr) 24px!important;
+  gap:12px!important;
+  padding:12px!important;
+  font-size:13px!important;
+}
+.nx-passport .mission-answer>span { min-width:0;line-height:1.5;overflow-wrap:break-word; }
+.nx-passport .mission-answer>b { grid-column:3; }
+.nx-passport .mission-modal .mission-error { flex:0 0 auto;margin:0;padding:12px;font-size:12px;line-height:1.45; }
+.nx-passport .mission-submit {
+  position:sticky;
+  z-index:2;
+  bottom:0;
+  flex:0 0 auto;
+  width:100%;
+  min-height:52px;
+  margin-top:2px;
+  box-shadow:0 -8px 16px rgb(255 255 255 / 88%);
+}
+
+@media (max-width:359px) {
+  .nx-passport .mission-modal>div { padding:14px 12px; }
+  .nx-passport .mission-answer { grid-template-columns:28px minmax(0,1fr) 22px!important;padding:10px!important;font-size:12px!important; }
+}
