@@ -88,3 +88,13 @@ export function formatearMonedaCompacta(valor: number, moneda: Moneda): string {
   const simbolo = SIMBOLO[moneda];
   return simbolo === "$" ? `$${millones} M` : `${simbolo} ${millones} M`;
 }
+
+/** Moneda local de cada país disponible en el bolsillo */
+export const MONEDA_DE_PAIS: Record<CodigoPais, Moneda> = {
+  CO: "COP",
+  AR: "ARS",
+  ES: "EUR",
+  CL: "CLP",
+  MX: "MXN",
+  US: "USD",
+};
