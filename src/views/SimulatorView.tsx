@@ -65,9 +65,10 @@ export interface ImportedPlan {
 
 interface SimulatorViewProps {
   onApplyPlan?: (plan: ImportedPlan) => void;
+  onBack?: () => void;
 }
 
-export function SimulatorView({ onApplyPlan }: SimulatorViewProps) {
+export function SimulatorView({ onApplyPlan, onBack }: SimulatorViewProps) {
   const [amountText, setAmountText] = useState<string>('100');
   const [addMonthly, setAddMonthly] = useState<boolean>(false);
   const [monthlyText, setMonthlyText] = useState<string>('20');
@@ -235,6 +236,11 @@ export function SimulatorView({ onApplyPlan }: SimulatorViewProps) {
     <main className="min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
       {/* Encabezado */}
       <header className="mb-4">
+        {onBack && (
+          <button type="button" onClick={onBack} className="mb-3 min-h-9 rounded-full border border-petroleo/10 bg-white px-3 text-xs font-bold text-petroleo">
+            ← Inicio
+          </button>
+        )}
         <h1 className="text-2xl font-extrabold tracking-tight">
           Simulador <span className="text-coral">financiero</span>
         </h1>

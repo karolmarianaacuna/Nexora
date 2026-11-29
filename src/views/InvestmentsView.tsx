@@ -82,7 +82,19 @@ const HORIZON_LABELS: Record<HorizonKey, string> = {
 
 const USD_TO_COP = 4200;
 
-export function InvestmentsView({ initialPlan }: { initialPlan?: ImportedPlan | null }) {
+interface InvestmentsViewProps {
+  initialPlan?: ImportedPlan | null
+  onBack?: () => void
+  onOpenSimulator?: () => void
+  onOpenAcademy?: () => void
+}
+
+export function InvestmentsView({
+  initialPlan,
+  onBack,
+  onOpenSimulator,
+  onOpenAcademy,
+}: InvestmentsViewProps) {
   const [amountText, setAmountText] = useState<string>(
     String(initialPlan?.amountUsd ?? 100),
   );
@@ -261,7 +273,19 @@ export function InvestmentsView({ initialPlan }: { initialPlan?: ImportedPlan | 
   return (
     <main className="min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
       {/* Encabezado */}
-      <header className="mb-4 flex items-start justify-between gap-2">
+      <header className="mb-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          {onBack && (
+            <button type="button" onClick={onBack} className="min-h-9 rounded-full border border-petroleo/10 bg-white px-3 text-xs font-bold text-petroleo">
+              ← Inicio
+            </button>
+          )}
+          <div className="ml-auto flex gap-2">
+            {onOpenSimulator && <button type="button" onClick={onOpenSimulator} className="min-h-9 rounded-full bg-menta/70 px-3 text-[11px] font-bold text-petroleo">Simulador</button>}
+            {onOpenAcademy && <button type="button" onClick={onOpenAcademy} className="min-h-9 rounded-full bg-salmon/20 px-3 text-[11px] font-bold text-petroleo">Academia</button>}
+          </div>
+        </div>
+        <div className="flex items-start justify-between gap-2">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">
             Inversión <span className="text-coral">inteligente</span>
@@ -271,8 +295,9 @@ export function InvestmentsView({ initialPlan }: { initialPlan?: ImportedPlan | 
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-menta/70 px-2.5 py-1 text-[11px] font-semibold text-petroleo">
-          Cuenta real
+          Demo · sin dinero real
         </span>
+        </div>
       </header>
 
       {/* 1. Monto a invertir y distribución */}

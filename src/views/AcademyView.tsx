@@ -78,7 +78,12 @@ const LESSONS: Lesson[] = [
   },
 ];
 
-export function AcademyView() {
+interface AcademyViewProps {
+  onBack?: () => void
+  onOpenSimulator?: () => void
+}
+
+export function AcademyView({ onBack, onOpenSimulator }: AcademyViewProps) {
   const [expandedId, setExpandedId] = useState<string>('inflacion');
   const [completedIds, setCompletedIds] = useState<string[]>(['inflacion']);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
@@ -113,6 +118,18 @@ export function AcademyView() {
     <main className="min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
       {/* Encabezado */}
       <header className="mb-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          {onBack && (
+            <button type="button" onClick={onBack} className="min-h-9 rounded-full border border-petroleo/10 bg-white px-3 text-xs font-bold text-petroleo">
+              ← Inicio
+            </button>
+          )}
+          {onOpenSimulator && (
+            <button type="button" onClick={onOpenSimulator} className="ml-auto min-h-9 rounded-full bg-menta/70 px-3 text-[11px] font-bold text-petroleo">
+              Probar simulador →
+            </button>
+          )}
+        </div>
         <p className="text-[11px] font-bold text-oceano">
           Academia financiera contextual con IA
         </p>

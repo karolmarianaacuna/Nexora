@@ -14,6 +14,9 @@ interface HomeViewProps {
   readonly onOpenTransfers?: () => void
   readonly onOpenProtection?: () => void
   readonly onOpenAssistant?: () => void
+  readonly onOpenInvestments?: () => void
+  readonly onOpenSimulator?: () => void
+  readonly onOpenAcademy?: () => void
   /** Bolsillo familiar multipaís: crear uno nuevo o abrir el existente */
   readonly onCreatePocket?: () => void
   readonly onOpenPocket?: () => void
@@ -79,6 +82,9 @@ export function HomeView({
   onOpenTransfers,
   onOpenProtection,
   onOpenAssistant,
+  onOpenInvestments,
+  onOpenSimulator,
+  onOpenAcademy,
   onCreatePocket,
   onOpenPocket,
 }: HomeViewProps) {
@@ -690,6 +696,33 @@ export function HomeView({
               <span>{topUpFeedback}</span>
             </p>
           )}
+        </section>
+
+        <section aria-label="Aprender y planear" className="mb-4 grid grid-cols-3 gap-2.5">
+          <button
+            className="flex min-h-[76px] flex-col items-start justify-center rounded-2xl border border-petroleo/10 bg-white px-3 py-2.5 text-left shadow-2xs transition hover:bg-menta/30 active:scale-[0.98]"
+            onClick={onOpenInvestments}
+            type="button"
+          >
+            <span className="text-[11px] font-extrabold text-petroleo">Invertir</span>
+            <span className="mt-1 text-[9px] leading-tight text-oceano/80">Explora perfiles y escenarios</span>
+          </button>
+          <button
+            className="flex min-h-[76px] flex-col items-start justify-center rounded-2xl border border-petroleo/10 bg-white px-3 py-2.5 text-left shadow-2xs transition hover:bg-menta/30 active:scale-[0.98]"
+            onClick={onOpenSimulator}
+            type="button"
+          >
+            <span className="text-[11px] font-extrabold text-petroleo">Simulador</span>
+            <span className="mt-1 text-[9px] leading-tight text-oceano/80">Practica con dinero ficticio</span>
+          </button>
+          <button
+            className="flex min-h-[76px] flex-col items-start justify-center rounded-2xl border border-petroleo/10 bg-white px-3 py-2.5 text-left shadow-2xs transition hover:bg-menta/30 active:scale-[0.98]"
+            onClick={onOpenAcademy}
+            type="button"
+          >
+            <span className="text-[11px] font-extrabold text-petroleo">Academia</span>
+            <span className="mt-1 text-[9px] leading-tight text-oceano/80">Aprende paso a paso</span>
+          </button>
         </section>
 
         {/* Lista inferior minimalista: Passport + Movimientos + Seguridad y Anti-Estafas */}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { Account } from '../features/auth/models'
 import type { TransferDraft } from '../features/transfers/models'
 import { useAuth } from '../context/AuthContext'
@@ -13,6 +13,15 @@ import { RegisterView } from './AccessViews'
 import { OnboardingView } from './OnboardingView'
 import { ProtectionView } from './ProtectionView'
 import { TransfersView } from './TransfersView'
+import type { ImportedPlan } from './SimulatorView'
+
+const InvestmentsView = lazy(() => import('./InvestmentsView').then((module) => ({ default: module.InvestmentsView })))
+const SimulatorView = lazy(() => import('./SimulatorView').then((module) => ({ default: module.SimulatorView })))
+const AcademyView = lazy(() => import('./AcademyView').then((module) => ({ default: module.AcademyView })))
+
+function FeatureLoading() {
+  return <div className="flex min-h-screen items-center justify-center bg-marfil text-sm font-semibold text-petroleo">Cargando sección…</div>
+}
 import { WelcomeView } from './WelcomeView'
 
 type Route =
@@ -28,6 +37,9 @@ type Route =
   | 'assistant'
   | 'pocketCreate'
   | 'pocket'
+  | 'investments'
+  | 'simulator'
+  | 'academy'
 
 export function NexoraFlow() {
   const { account, pendingAccount } = useAuth()
@@ -35,6 +47,7 @@ export function NexoraFlow() {
   const [transferDraft, setTransferDraft] = useState<TransferDraft | null>(null)
   const [protectionPrefill, setProtectionPrefill] = useState<string | undefined>(undefined)
   const [protectionReturnRoute, setProtectionReturnRoute] = useState<'home' | 'transfers' | 'assistant'>('home')
+  const [importedPlan, setImportedPlan] = useState<ImportedPlan | null>(null)
 
   function onLogin(nextAccount: Account) {
     if (nextAccount.status === 'active') setRoute('login-success')
@@ -119,6 +132,34 @@ export function NexoraFlow() {
       />
     )
   }
+  if (route === 'investments' && account) {
+    return (
+      <Suspense fallback={<FeatureLoading />}>
+      <InvestmentsView
+        initialPlan={importedPlan}
+        onBack={() => setRoute('home')}
+        onOpenSimulator={() => setRoute('simulator')}
+        onOpenAcademy={() => setRoute('academy')}
+      />
+      </Suspense>
+    )
+  }
+  if (route === 'simulator' && account) {
+    return (
+      <Suspense fallback={<FeatureLoading />}>
+      <SimulatorView
+        onBack={() => setRoute('home')}
+        onApplyPlan={(plan) => {
+          setImportedPlan(plan)
+          setRoute('investments')
+        }}
+      />
+      </Suspense>
+    )
+  }
+  if (route === 'academy' && account) {
+    return <Suspense fallback={<FeatureLoading />}><AcademyView onBack={() => setRoute('home')} onOpenSimulator={() => setRoute('simulator')} /></Suspense>
+  }
   if (route === 'pocketCreate' && account) {
     return (
       <CrearBolsilloView
@@ -150,6 +191,12 @@ export function NexoraFlow() {
           setRoute('welcome')
         }}
         onOpenAssistant={() => setRoute('assistant')}
+        onOpenInvestments={() => {
+          setImportedPlan(null)
+          setRoute('investments')
+        }}
+        onOpenSimulator={() => setRoute('simulator')}
+        onOpenAcademy={() => setRoute('academy')}
         onOpenProtection={() => openProtection(undefined, 'home')}
         onOpenTransfers={() => openTransfers(null)}
         onCreatePocket={() => setRoute('pocketCreate')}
