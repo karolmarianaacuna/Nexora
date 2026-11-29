@@ -5,6 +5,7 @@ import { formatMoney } from '../features/transfers/service'
 import { useAuth } from '../context/AuthContext'
 import { nexoraServices } from '../lib/nexora-services'
 import { getErrorMessage } from '../utils/errors'
+import { PassportView } from './PassportView'
 
 interface HomeViewProps {
   readonly account: Account
@@ -42,6 +43,7 @@ export function HomeView({
   const [topUpFeedback, setTopUpFeedback] = useState<string | null>(null)
   const [openDrawer, setOpenDrawer] = useState<'none' | 'notifications' | 'profile'>('none')
   const [error, setError] = useState<string | null>(null)
+  const [showPassport, setShowPassport] = useState(false)
 
   const carouselRef = useRef<HTMLDivElement | null>(null)
   const feedbackTimerRef = useRef<number | null>(null)
@@ -158,6 +160,8 @@ export function HomeView({
       setError(getErrorMessage(reason, 'No se pudo cerrar la sesión.'))
     }
   }
+
+  if (showPassport) return <PassportView account={account} onBack={() => setShowPassport(false)} />
 
   return (
     <main className={`relative flex min-h-full w-full max-w-full flex-col bg-marfil text-petroleo ${textSizeClass}`}>
@@ -602,8 +606,35 @@ export function HomeView({
           )}
         </section>
 
-        {/* Lista inferior limpia: Movimientos + Seguridad y Anti-Estafas */}
+        {/* Lista inferior limpia: Passport + Movimientos + Seguridad y Anti-Estafas */}
         <section aria-label="Resumen y seguridad" className="space-y-2.5">
+          <button
+            className="flex min-h-[68px] w-full items-center gap-3 rounded-3xl border border-petroleo/10 bg-white p-3.5 text-left shadow-2xs transition hover:border-coral/30 active:scale-[0.99]"
+            onClick={() => setShowPassport(true)}
+            type="button"
+          >
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-petroleo text-menta">
+              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path d="M5 3h12a2 2 0 012 2v16H7a2 2 0 01-2-2V3z" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M8 3v18M11 8h5M11 12h5" strokeLinecap="round" />
+              </svg>
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-xs font-extrabold text-petroleo">Pasaporte financiero</strong>
+                <span className="shrink-0 rounded-full bg-menta px-2 py-0.5 text-[9px] font-extrabold text-petroleo">
+                  {passport ? 'Activo' : 'Pendiente'}
+                </span>
+              </div>
+              <p className="mt-0.5 truncate text-[11px] text-oceano/80">
+                Sellos, misiones y conexiones internacionales
+              </p>
+            </div>
+            <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-coral" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+
           <button
             className="flex min-h-[68px] w-full items-center gap-3 rounded-3xl border border-petroleo/10 bg-white p-3.5 text-left shadow-2xs transition hover:border-petroleo/25 active:scale-[0.99]"
             onClick={onOpenTransfers}

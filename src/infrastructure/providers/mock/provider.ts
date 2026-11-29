@@ -7,10 +7,13 @@ import type {
   OnboardingInput,
   OnboardingProgress,
   RegisterAccountInput,
+  RecoveryAuthorization,
+  RecoveryChallenge,
   VerificationChallenge,
   Wallet,
   WalletTransferRecord,
   WelcomeNotification,
+  PassportEvent,
 } from '../../../features/auth/models.ts'
 import {
   hashVerificationCode,
@@ -208,6 +211,11 @@ export class MockProvider implements MockProviderContract {
       ownerId: userId,
       status: 'initialized',
       createdAt: now,
+      events: [
+        { id: randomId(), ownerId: userId, type: 'account_activated', occurredAt: now, referenceId: `account:${userId}` },
+        { id: randomId(), ownerId: userId, type: 'wallet_activated', occurredAt: now, referenceId: `wallet:${userId}`, metadata: { currency: input.primaryCurrency } },
+      ],
+      stamps: [],
     })
     this.notifications.set(userId, {
       id: randomId(),
@@ -258,8 +266,26 @@ export class MockProvider implements MockProviderContract {
   }
 
   recordTransfer(userId: string, record: WalletTransferRecord): WalletTransferRecord {
+    const account = this.requireAccount(userId, 'active')
     const existing = this.transfers.get(userId) ?? []
+    const duplicate = existing.find(item => item.referenceCode === record.referenceCode)
+    if (duplicate) return duplicate
     this.transfers.set(userId, [record, ...existing])
+    if (record.targetCountryCode) {
+      this.recordPassportEvent(userId, {
+        id: `passport-transfer:${record.id}`,
+        ownerId: userId,
+        type: 'international_transfer_completed',
+        occurredAt: new Date().toISOString(),
+        referenceId: `transfer:${record.referenceCode}`,
+        metadata: {
+          originCountry: account.preferences.countryCode,
+          destinationCountry: record.targetCountryCode,
+          currency: record.targetCurrency,
+          route: record.routeName,
+        },
+      })
+    }
     return record
   }
 
@@ -269,6 +295,17 @@ export class MockProvider implements MockProviderContract {
 
   getPassport(userId: string): FinancialPassport | null {
     return this.passports.get(userId) ?? null
+  }
+
+  recordPassportEvent(userId: string, event: PassportEvent): FinancialPassport {
+    this.requireAccount(userId, 'active')
+    const passport = this.passports.get(userId)
+    if (!passport) throw new AppError('INVALID_STATE_TRANSITION', 'El pasaporte todavía no está disponible.')
+    if (event.ownerId !== userId) throw new AppError('INVALID_STATE_TRANSITION', 'El evento no pertenece a esta cuenta.')
+    if (passport.events.some((item) => item.referenceId === event.referenceId)) return passport
+    const updated = { ...passport, events: [...passport.events, event] }
+    this.passports.set(userId, updated)
+    return updated
   }
 
   getWelcomeNotification(userId: string): WelcomeNotification | null {

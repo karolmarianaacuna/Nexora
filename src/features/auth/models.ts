@@ -86,6 +86,7 @@ export interface WalletTransferRecord {
   readonly recipientName: string
   readonly recipientTag: string
   readonly targetCountryName: string
+  readonly targetCountryCode?: CountryCode
   readonly sourceCurrency: string
   readonly targetCurrency: string
   readonly sendAmount: number
@@ -103,6 +104,33 @@ export interface FinancialPassport {
   readonly ownerId: string
   readonly status: 'initialized'
   readonly createdAt: string
+  readonly events: readonly PassportEvent[]
+  readonly stamps: readonly PassportStamp[]
+}
+
+export type PassportEventType =
+  | 'account_activated' | 'wallet_activated' | 'security_configured'
+  | 'budget_organized' | 'savings_goal_created' | 'savings_goal_completed'
+  | 'education_completed' | 'exchange_lesson_completed'
+  | 'international_planning_completed' | 'international_transfer_completed'
+  | 'protection_activated' | 'family_home_started' | 'smart_route_used'
+  | 'currency_exchange_completed' | 'transfer_received'
+
+export interface PassportEvent {
+  readonly id: string
+  readonly ownerId: string
+  readonly type: PassportEventType
+  readonly occurredAt: string
+  readonly referenceId: string
+  readonly metadata?: Readonly<Record<string, string>>
+}
+
+export type StampId = 'first-step' | 'borderless' | 'first-exchange' | 'money-received' | 'frequent-sender' | 'global-legend' | 'multicurrency' | 'saver' | 'protected' | 'future-home' | 'united-family' | 'learner' | 'smart-route' | 'goal-achieved' | 'organized' | 'global-explorer'
+
+export interface PassportStamp {
+  readonly id: StampId
+  readonly earnedAt: string
+  readonly sourceEventId: string
 }
 
 export interface WelcomeNotification {

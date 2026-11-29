@@ -9,6 +9,7 @@ import type {
   Wallet,
   WalletTransferRecord,
   WelcomeNotification,
+  PassportEvent,
 } from '../../../features/auth/models.ts'
 
 export interface PasswordCredential {
@@ -37,5 +38,6 @@ export interface MockProviderContract {
   recordTransfer(userId: string, record: WalletTransferRecord): WalletTransferRecord
   getTransfers(userId: string): readonly WalletTransferRecord[]
   getPassport(userId: string): FinancialPassport | null
+  recordPassportEvent(userId: string, event: PassportEvent): FinancialPassport
   getWelcomeNotification(userId: string): WelcomeNotification | null
 }

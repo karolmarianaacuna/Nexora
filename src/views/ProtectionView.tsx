@@ -7,6 +7,7 @@ import {
   QR_LINK_EXAMPLES,
   analyzeProtectionInput,
 } from '../features/protection/service'
+import { nexoraServices } from '../lib/nexora-services'
 
 export interface ProtectionViewProps {
   readonly initialMessage?: string
@@ -118,6 +119,14 @@ export function ProtectionView({
       const result = analyzeProtectionInput(targetMode, payload)
       setIsAnalyzing(false)
       setAnalysis(result)
+      if (account) {
+        nexoraServices.passport.recordVerifiedEvent(
+          account.id,
+          'protection_activated',
+          'protection:first-analysis',
+          { mode: targetMode, riskLevel: result.riskLevel },
+        )
+      }
       scrollToResultArea()
     }, ANALYSIS_DELAY_MS)
   }
