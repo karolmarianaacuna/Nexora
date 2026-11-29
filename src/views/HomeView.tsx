@@ -5,6 +5,7 @@ import { convertToWalletMinorUnits, formatMoney } from '../features/transfers/se
 import { useAuth } from '../context/AuthContext'
 import { nexoraServices } from '../lib/nexora-services'
 import { getErrorMessage } from '../utils/errors'
+import { TarjetaBolsilloMultipais } from './bolsillo/crear/TarjetaBolsilloMultipais'
 import { PassportView } from './PassportView'
 
 interface HomeViewProps {
@@ -13,6 +14,9 @@ interface HomeViewProps {
   readonly onOpenTransfers?: () => void
   readonly onOpenProtection?: () => void
   readonly onOpenAssistant?: () => void
+  /** Bolsillo familiar multipaís: crear uno nuevo o abrir el existente */
+  readonly onCreatePocket?: () => void
+  readonly onOpenPocket?: () => void
 }
 
 interface SmartRemittancePlan {
@@ -75,6 +79,8 @@ export function HomeView({
   onOpenTransfers,
   onOpenProtection,
   onOpenAssistant,
+  onCreatePocket,
+  onOpenPocket,
 }: HomeViewProps) {
   const { logout } = useAuth()
   const [wallet, setWallet] = useState<Wallet | null>(() =>
@@ -628,6 +634,11 @@ export function HomeView({
             </span>
           </div>
         </button>
+
+        {/* Bolsillo familiar multipaís: crear o abrir */}
+        {onCreatePocket && onOpenPocket && (
+          <TarjetaBolsilloMultipais onCrear={onCreatePocket} onVer={onOpenPocket} />
+        )}
 
         {/* Fila de 3 acciones rápidas */}
         <section aria-label="Acciones rápidas" className="mb-4">

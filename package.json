@@ -11,9 +11,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "framer-motion": "^14.14.0",
     "lottie-react": "^3.1.2",
+    "lucide-react": "^1.83.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",

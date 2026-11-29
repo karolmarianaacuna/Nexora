@@ -4,6 +4,8 @@ import type { TransferDraft } from '../features/transfers/models'
 import { useAuth } from '../context/AuthContext'
 import { AccountActivatedView } from './AccountActivatedView'
 import { AssistantView } from './AssistantView'
+import { CrearBolsilloView } from './bolsillo/crear/CrearBolsilloView'
+import { GoalsView } from './GoalsView'
 import { HomeView } from './HomeView'
 import { LoginSuccessView } from './LoginSuccessView'
 import { VerificationView } from './IdentityViews'
@@ -24,6 +26,8 @@ type Route =
   | 'transfers'
   | 'protection'
   | 'assistant'
+  | 'pocketCreate'
+  | 'pocket'
 
 export function NexoraFlow() {
   const { account, pendingAccount } = useAuth()
@@ -115,6 +119,27 @@ export function NexoraFlow() {
       />
     )
   }
+  if (route === 'pocketCreate' && account) {
+    return (
+      <CrearBolsilloView
+        nombreUsuario={account.firstName}
+        onBack={() => setRoute('home')}
+        onCreated={() => setRoute('pocket')}
+      />
+    )
+  }
+  if (route === 'pocket' && account) {
+    return (
+      <GoalsView
+        onNavigate={(destino) => {
+          if (destino === 'inicio') setRoute('home')
+          else if (destino === 'transferir') openTransfers(null)
+          else if (destino === 'asistente') setRoute('assistant')
+          else openProtection(undefined, 'home')
+        }}
+      />
+    )
+  }
   if (route === 'home' && account) {
     return (
       <HomeView
@@ -127,6 +152,8 @@ export function NexoraFlow() {
         onOpenAssistant={() => setRoute('assistant')}
         onOpenProtection={() => openProtection(undefined, 'home')}
         onOpenTransfers={() => openTransfers(null)}
+        onCreatePocket={() => setRoute('pocketCreate')}
+        onOpenPocket={() => setRoute('pocket')}
       />
     )
   }
