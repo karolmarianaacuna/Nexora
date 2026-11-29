@@ -8,9 +8,9 @@ import type { BolsilloFamiliar, EstadoMes, EstadoMiembroMes } from "../types";
 import { AvatarMiembro } from "./AvatarMiembro";
 
 const ETIQUETA: Record<EstadoMes, { icono: string; texto: string; clases: string }> = {
-  "al-dia": { icono: "✅", texto: "Aportó", clases: "bg-nexus-100 text-nexus-600" },
-  pendiente: { icono: "⏳", texto: "Pendiente", clases: "bg-amber-100 text-amber-700" },
-  atrasado: { icono: "⚠️", texto: "Atrasado", clases: "bg-coral-suave text-coral" },
+  "al-dia": { icono: "✓", texto: "Aportó", clases: "bg-[#dff3e8] text-[#1f6b4a]" },
+  pendiente: { icono: "◷", texto: "Pendiente", clases: "bg-amber-100 text-amber-700" },
+  atrasado: { icono: "!", texto: "Atrasado", clases: "bg-coral-suave text-coral" },
 };
 
 function detalle(e: EstadoMiembroMes): string {
@@ -40,16 +40,16 @@ export function TarjetaAlDia({ bolsillo, metaId }: { bolsillo: BolsilloFamiliar;
   }
 
   return (
-    <section className="rounded-3xl border border-borde bg-white p-4 shadow-tarjeta">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-base font-bold text-tinta">¿Quién está al día este mes?</h2>
-        <span className="text-xs font-semibold text-nexus-600">
+    <section className="rounded-[28px] border border-white bg-white p-5 shadow-[0_16px_40px_-18px_rgb(25_56_66/0.3)]">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-xl leading-tight font-extrabold tracking-tight text-tinta">¿Quién está al día este mes?</h2>
+        <span className="text-sm font-semibold text-tinta">
           {alDia}/{estados.length}
         </span>
       </div>
-      <p className="text-[11px] text-tinta-suave capitalize">{mes}</p>
+      <p className="mt-0.5 text-sm text-tinta-suave capitalize">{mes}</p>
 
-      <ul className="mt-3 flex flex-col gap-2">
+      <ul className="mt-4 flex flex-col gap-3.5">
         {estados.map((e, i) => {
           const et = ETIQUETA[e.estado];
           const recordado = recordados.has(e.miembro.id);
@@ -61,18 +61,18 @@ export function TarjetaAlDia({ bolsillo, metaId }: { bolsillo: BolsilloFamiliar;
               transition={{ delay: 0.06 * i }}
               className="flex items-center gap-3"
             >
-              <AvatarMiembro miembro={e.miembro} size={38} conBandera={false} />
+              <AvatarMiembro miembro={e.miembro} size={46} conBandera={false} />
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-semibold text-tinta">{e.miembro.parentesco === "Tú" ? "Tú" : e.miembro.nombre}</div>
-                <div className="truncate text-[11px] text-tinta-suave">{detalle(e)}</div>
+                <div className="truncate text-base font-bold text-tinta">{e.miembro.parentesco === "Tú" ? "Tú" : e.miembro.nombre}</div>
+                <div className="truncate text-xs text-tinta-suave">{detalle(e)}</div>
               </div>
               {e.estado === "al-dia" || e.miembro.esUsuarioActual ? (
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${et.clases}`}>
+                <span className={`rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap ${et.clases}`}>
                   {et.icono} {et.texto}
                 </span>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${et.clases}`}>
+                  <span className={`rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap ${et.clases}`}>
                     {et.icono} {et.texto}
                   </span>
                   <button

@@ -80,3 +80,11 @@ export function formatearMoneda(valor: number, moneda: Moneda): string {
 export function formatearTasa(tasa: number, moneda: Moneda): string {
   return `1 USD = ${formatearNumero(tasa, tasa < 10 ? 2 : 0)} ${moneda}`;
 }
+
+/** Desde 1 millón muestra "$6,1 M"; por debajo, el valor completo */
+export function formatearMonedaCompacta(valor: number, moneda: Moneda): string {
+  if (valor < 1_000_000) return formatearMoneda(valor, moneda);
+  const millones = formatearNumero(valor / 1_000_000, valor % 1_000_000 === 0 ? 0 : 1);
+  const simbolo = SIMBOLO[moneda];
+  return simbolo === "$" ? `$${millones} M` : `${simbolo} ${millones} M`;
+}

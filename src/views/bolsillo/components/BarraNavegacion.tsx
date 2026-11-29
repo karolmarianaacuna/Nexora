@@ -1,37 +1,40 @@
 import { Link } from "react-router-dom";
-import { BarChart3, Grid2x2, Home, Mic, Send } from "lucide-react";
+import { ArrowLeftRight, Home, LineChart, Target, MoreHorizontal } from "lucide-react";
+
+type Activa = "inicio" | "invertir" | "metas" | "mas";
 
 /**
  * Barra inferior de la app. Probablemente el equipo ya tenga una compartida:
  * si es así, reemplaza este componente por la del layout general.
  */
-export function BarraNavegacion({ activa = "ahorro" }: { activa?: "inicio" | "mover" | "ahorro" | "mas" }) {
-  const item = (id: typeof activa, href: string, etiqueta: string, Icono: typeof Home) => (
+export function BarraNavegacion({ activa = "metas" }: { activa?: Activa }) {
+  const item = (id: Activa, href: string, etiqueta: string, Icono: typeof Home) => (
     <Link
       to={href}
-      className={`flex flex-col items-center gap-0.5 text-[10px] ${activa === id ? "font-semibold text-nexus-600" : "text-tinta-suave"}`}
+      className={`flex flex-col items-center gap-0.5 text-[11px] ${activa === id ? "font-bold text-nexus-600" : "text-tinta-suave"}`}
     >
-      <Icono size={20} />
+      <Icono size={22} strokeWidth={activa === id ? 2.4 : 1.9} />
       {etiqueta}
     </Link>
   );
 
   return (
-    <nav className="sticky bottom-0 z-20 border-t border-borde bg-white/95 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+    <nav className="sticky bottom-0 z-20 border-t border-white/70 bg-[#f1f7f5]/90 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
       <div className="grid grid-cols-5 items-end">
         {item("inicio", "/", "Inicio", Home)}
-        {item("mover", "/", "Mover dinero", Send)}
-        <div className="flex justify-center">
+        {item("invertir", "/", "Invertir", LineChart)}
+        <div className="flex flex-col items-center gap-0.5 text-[11px] text-tinta-suave">
           <Link
             to="/"
-            aria-label="Asistente por voz"
-            className="-mt-7 flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-nexus-100 text-nexus-600 shadow-tarjeta"
+            aria-label="Transferir"
+            className="-mt-8 flex h-16 w-16 items-center justify-center rounded-full border-[5px] border-white bg-gradient-to-br from-nexus-500 to-nexus-700 text-white shadow-[0_12px_24px_-8px_rgb(25_56_66/0.6)]"
           >
-            <Mic size={22} />
+            <ArrowLeftRight size={24} />
           </Link>
+          Transferir
         </div>
-        {item("ahorro", "/bolsillo-familiar", "Ahorro", BarChart3)}
-        {item("mas", "/", "Más", Grid2x2)}
+        {item("metas", "/bolsillo-familiar", "Metas", Target)}
+        {item("mas", "/", "Más", MoreHorizontal)}
       </div>
     </nav>
   );

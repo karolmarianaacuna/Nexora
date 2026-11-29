@@ -1,17 +1,15 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { useBolsillo } from "../BolsilloProvider";
 import { resumirMeta } from "../lib/calculos";
 import { AportesPorPais, ProgresoGeneral } from "../components/Tarjetas";
 import { Cargando } from "../components/Cargando";
-import { EncabezadoDetalle } from "../components/Encabezado";
+import { FrascoHero } from "../components/FrascoAhorro";
 import { GraficaCrecimiento } from "../components/GraficaCrecimiento";
 import { HistorialAportes } from "../components/HistorialAportes";
 import { HojaAportar } from "../components/HojaAportar";
-import { ICONO_META, IlustracionMeta } from "../components/IlustracionMeta";
 import { UsarPlata } from "../components/UsarPlata";
 
 /** Pantalla 2: detalle de una meta de ahorro (progreso + aportes por país) */
@@ -33,23 +31,12 @@ export function PantallaMeta({ metaId }: { metaId: string }) {
     );
   }
 
-  const Icono = ICONO_META[resumen.meta.icono];
 
   return (
-    <>
-      <EncabezadoDetalle volverA="/bolsillo-familiar" />
+    <div className="flex flex-1 flex-col bg-gradient-to-b from-[#f6f8fb] via-[#e8eef4] to-[#dfe7ef]">
+      <FrascoHero resumen={resumen} volverA="/bolsillo-familiar" />
 
       <main className="flex flex-1 flex-col gap-4 px-5 pt-4 pb-2">
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <span className="text-xs text-tinta-suave">Meta de ahorro</span>
-          <h1 className="mt-0.5 flex items-center gap-2 text-[26px] leading-tight font-extrabold tracking-tight text-tinta">
-            <Icono size={28} strokeWidth={2} /> {resumen.meta.nombre}
-          </h1>
-          <p className="mt-0.5 text-sm text-tinta-suave">{resumen.meta.descripcion}</p>
-        </motion.div>
-
-        <IlustracionMeta icono={resumen.meta.icono} className="h-32 w-full rounded-3xl" />
-
         <ProgresoGeneral resumen={resumen} />
         <GraficaCrecimiento bolsillo={bolsillo} metaId={metaId} />
         <AportesPorPais resumen={resumen} />
@@ -57,13 +44,13 @@ export function PantallaMeta({ metaId }: { metaId: string }) {
         <UsarPlata bolsillo={bolsillo} resumen={resumen} />
       </main>
 
-      {/* Botón fijo abajo, como en el diseño */}
-      <div className="sticky bottom-0 z-20 bg-gradient-to-t from-white via-white to-white/0 px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      {/* Botón flotante abajo, como en el diseño */}
+      <div className="pointer-events-none sticky bottom-0 z-20 flex justify-center px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <button
           onClick={() => setHojaAbierta(true)}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-nexus-600 py-4 font-semibold text-white shadow-tarjeta transition hover:bg-nexus-700 active:scale-[0.98]"
+          className="pointer-events-auto flex items-center justify-center gap-3 rounded-full bg-gradient-to-r from-nexus-700 to-nexus-500 px-9 py-4 font-semibold text-white shadow-[0_16px_32px_-10px_rgb(25_56_66/0.65)] transition hover:brightness-110 active:scale-[0.98]"
         >
-          Hacer un nuevo aporte <Plus size={18} />
+          Hacer un nuevo aporte <Plus size={20} />
         </button>
       </div>
 
@@ -73,6 +60,6 @@ export function PantallaMeta({ metaId }: { metaId: string }) {
         resumen={resumen}
         miembros={bolsillo.miembros}
       />
-    </>
+    </div>
   );
 }

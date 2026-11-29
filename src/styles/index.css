@@ -303,3 +303,11 @@ body {
 @media (max-width: 960px) {
   .nx-panel__body, .nx-panel__logo-img, .nx-panel__logo-chip { display: none; }
 }
+
+/* ===== Bolsillo familiar: cabecera oscura que llega hasta la barra de estado ===== */
+.nx-screen:has(.nx-hero-oscuro) {
+  background: #2d6d6b;
+}
+.nx-screen:has(.nx-hero-oscuro) .nx-statusbar {
+  color: #fff;
+}

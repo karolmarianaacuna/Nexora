@@ -25,8 +25,8 @@ export function HistorialAportes({ bolsillo, metaId }: { bolsillo: BolsilloFamil
 
   return (
     <section>
-      <h2 className="mb-2 text-base font-bold text-tinta">Historial de aportes</h2>
-      <ul className="flex flex-col gap-2">
+      <h2 className="mb-3 text-xl font-extrabold tracking-tight text-tinta">Historial de aportes</h2>
+      <ul className="flex flex-col gap-3">
         {mostrados.map((a, i) => {
           const miembro = bolsillo.miembros.find((m) => m.id === a.miembroId);
           if (!miembro) return null;
@@ -36,15 +36,15 @@ export function HistorialAportes({ bolsillo, metaId }: { bolsillo: BolsilloFamil
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i, 8) * 0.03 }}
-              className="flex items-start gap-3 rounded-2xl border border-borde bg-white px-3 py-2.5"
+              className="flex items-start gap-3.5 rounded-[20px] border border-white bg-white px-4 py-3 shadow-[0_10px_24px_-16px_rgb(25_56_66/0.35)]"
             >
-              <AvatarMiembro miembro={miembro} size={34} conBandera={false} />
+              <AvatarMiembro miembro={miembro} size={40} conBandera={false} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-sm font-semibold text-tinta">{miembro.parentesco === "Tú" ? "Tú" : miembro.nombre}</span>
-                  <span className="text-sm font-bold whitespace-nowrap text-tinta">{formatearMoneda(a.montoLocal, a.moneda)}</span>
+                  <span className="truncate text-base font-extrabold text-tinta">{miembro.parentesco === "Tú" ? "Tú" : miembro.nombre}</span>
+                  <span className="text-base font-extrabold whitespace-nowrap text-tinta">{formatearMoneda(a.montoLocal, a.moneda)}</span>
                 </div>
-                <div className="flex items-baseline justify-between gap-2 text-[11px] text-tinta-suave">
+                <div className="flex items-baseline justify-between gap-2 text-xs text-tinta">
                   <span>{fechaCorta(a.fecha)}</span>
                   <span className="text-right">
                     ≈ {formatearMoneda(a.montoUsd, "USD")} · {formatearTasa(a.tasa, a.moneda)}

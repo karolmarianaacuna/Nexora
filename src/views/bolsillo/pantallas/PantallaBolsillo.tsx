@@ -1,19 +1,20 @@
-
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { Users } from "lucide-react";
 import { useBolsillo } from "../BolsilloProvider";
 import { resumirMeta } from "../lib/calculos";
 import type { ResumenMeta } from "../types";
 import { BarraNavegacion } from "../components/BarraNavegacion";
 import { Cargando } from "../components/Cargando";
-import { EncabezadoPrincipal } from "../components/Encabezado";
-import { GloboFamiliar } from "../components/GloboFamiliar";
 import { HojaAportar } from "../components/HojaAportar";
-import { SaldosPorMoneda, TarjetaMeta } from "../components/Tarjetas";
-import { TarjetaAlDia } from "../components/TarjetaAlDia";
+import {
+  ActividadReciente,
+  CabeceraHero,
+  FamiliaDelMes,
+  SaldoBolsillo,
+  TarjetaMetaHero,
+} from "../components/PanelPrincipal";
 
-/** Pantalla 1: Bolsillo familiar (globo + meta principal + aportes por moneda) */
+/** Pantalla 1: Bolsillo familiar multipaís (meta + familia + saldo por moneda + actividad) */
 export function PantallaBolsillo() {
   const { bolsillo, cargando } = useBolsillo();
   const [hojaAbierta, setHojaAbierta] = useState(false);
@@ -33,39 +34,29 @@ export function PantallaBolsillo() {
 
   return (
     <>
-      <EncabezadoPrincipal usuario={usuario} />
-
-      <main className="flex flex-1 flex-col gap-4 px-5 pt-5 pb-6">
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-tinta">Bolsillo familiar</h1>
-          <p className="mt-1 text-sm text-tinta-suave">
-            Ahorremos y crezcamos juntos,
-            <br />
-            sin importar el país.
-          </p>
-        </motion.div>
-
-        <GloboFamiliar miembros={bolsillo.miembros} />
-
-        {resumenes.map((r) => (
-          <TarjetaMeta key={r.meta.id} resumen={r} />
-        ))}
-
-        {principal && <SaldosPorMoneda resumen={principal} />}
-
-        {principal && <TarjetaAlDia bolsillo={bolsillo} metaId={principal.meta.id} />}
+      <div className="flex flex-1 flex-col bg-gradient-to-b from-[#eaf3f1] to-[#e2eded]">
+        <CabeceraHero usuario={usuario} />
 
         {principal && (
-          <button
-            onClick={() => setHojaAbierta(true)}
-            className="mt-1 flex items-center justify-center gap-2 rounded-full bg-nexus-600 py-4 font-semibold text-white shadow-tarjeta transition hover:bg-nexus-700 active:scale-[0.98]"
-          >
-            Aportar a la meta <ArrowRight size={18} />
-          </button>
-        )}
-      </main>
+          <div className="flex flex-1 flex-col gap-5 pb-5">
+            <TarjetaMetaHero resumen={principal} />
+            <FamiliaDelMes bolsillo={bolsillo} metaId={principal.meta.id} />
+            <SaldoBolsillo resumen={principal} />
+            <ActividadReciente bolsillo={bolsillo} metaId={principal.meta.id} />
 
-      <BarraNavegacion activa="ahorro" />
+            <div className="px-5">
+              <button
+                onClick={() => setHojaAbierta(true)}
+                className="flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#f2694a] to-[#fb9a5a] py-4 text-lg font-bold text-white shadow-[0_14px_28px_-10px_rgb(242_105_74/0.7)] transition hover:brightness-105 active:scale-[0.98]"
+              >
+                <Users size={22} /> Aportar a la meta
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <BarraNavegacion activa="metas" />
 
       {principal && (
         <HojaAportar

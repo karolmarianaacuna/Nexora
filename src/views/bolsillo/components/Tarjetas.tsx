@@ -12,7 +12,7 @@ import { ICONO_META, IlustracionMeta } from "./IlustracionMeta";
 export function BarraProgreso({ porcentaje, grosor = 10 }: { porcentaje: number; grosor?: number }) {
   return (
     <div
-      className="w-full overflow-hidden rounded-full bg-nexus-100"
+      className="w-full overflow-hidden rounded-full bg-white/80 shadow-[inset_0_1px_2px_rgb(25_56_66/0.08)]"
       style={{ height: grosor }}
       role="progressbar"
       aria-valuemin={0}
@@ -20,7 +20,7 @@ export function BarraProgreso({ porcentaje, grosor = 10 }: { porcentaje: number;
       aria-valuenow={porcentajeVisible(porcentaje)}
     >
       <motion.div
-        className="h-full rounded-full bg-gradient-to-r from-nexus-600 to-nexus-500"
+        className="h-full rounded-full bg-gradient-to-r from-[#2fdca0] to-[#08cfd0] shadow-[0_0_10px_rgb(47_220_160/0.55)]"
         initial={{ width: 0 }}
         animate={{ width: `${porcentaje}%` }}
         transition={{ duration: 0.9, ease: "easeOut" }}
@@ -36,19 +36,19 @@ export function TarjetaMeta({ resumen }: { resumen: ResumenMeta }) {
   return (
     <Link
       to={`/bolsillo-familiar/${meta.id}`}
-      className="flex gap-3 rounded-3xl border border-borde bg-white p-3 shadow-tarjeta transition hover:-translate-y-0.5"
+      className="flex gap-4 rounded-[28px] border border-white/80 bg-white/55 p-3.5 shadow-[0_14px_36px_-16px_rgb(25_56_66/0.3),inset_0_0_0_1px_rgb(160_230_220/0.35)] backdrop-blur-xl transition hover:-translate-y-0.5"
     >
-      <IlustracionMeta icono={meta.icono} className="h-[92px] w-[92px] shrink-0 rounded-2xl" />
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-        <span className="text-[11px] text-tinta-suave">Meta de ahorro</span>
-        <span className="flex items-center gap-1.5 text-base font-bold text-tinta">
-          <Icono size={18} strokeWidth={2.2} /> {meta.nombre}
+      <IlustracionMeta icono={meta.icono} className="h-[104px] w-[104px] shrink-0 rounded-[20px] shadow-[0_8px_18px_-10px_rgb(25_56_66/0.5)]" />
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+        <span className="text-xs text-tinta-suave">Meta de ahorro</span>
+        <span className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-tinta">
+          <Icono size={20} strokeWidth={2.2} /> {meta.nombre}
         </span>
-        <div className="flex items-center gap-2">
-          <BarraProgreso porcentaje={resumen.porcentaje} grosor={8} />
-          <span className="text-xs font-semibold text-tinta">{porcentajeVisible(resumen.porcentaje)}%</span>
+        <div className="flex items-center gap-2.5">
+          <BarraProgreso porcentaje={resumen.porcentaje} grosor={10} />
+          <span className="text-sm font-semibold text-tinta">{porcentajeVisible(resumen.porcentaje)}%</span>
         </div>
-        <span className="text-[11px] text-tinta-suave">
+        <span className="text-xs text-tinta-suave">
           {formatearMoneda(resumen.ahorradoUsd, "USD")} / {formatearMoneda(meta.objetivoUsd, "USD")}
         </span>
       </div>
@@ -56,16 +56,27 @@ export function TarjetaMeta({ resumen }: { resumen: ResumenMeta }) {
   );
 }
 
+/** Degradado pastel por país: cada moneda se reconoce de un vistazo */
+const TONO_MONEDA: Record<string, string> = {
+  CO: "from-[#fdf0e6] to-[#fbe0d0]",
+  AR: "from-[#eef5ff] to-[#dbe8fb]",
+  ES: "from-[#eeefff] to-[#d9dcf7]",
+};
+const TONO_POR_DEFECTO = "from-[#f1f8f4] to-[#dcefe5]";
+
 /** Lo que ha aportado cada miembro, en SU moneda */
 export function SaldosPorMoneda({ resumen }: { resumen: ResumenMeta }) {
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-3 gap-3">
       {resumen.aportesPorMiembro.map(({ miembro, totalLocal }) => (
-        <div key={miembro.id} className="rounded-2xl border border-borde bg-nexus-50/60 px-3 py-2.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-tinta-suave">
-            <Bandera pais={miembro.pais} size={14} /> {miembro.moneda}
+        <div
+          key={miembro.id}
+          className={`rounded-3xl border border-white/80 bg-gradient-to-br px-3.5 py-3.5 shadow-[0_10px_24px_-14px_rgb(25_56_66/0.35)] ${TONO_MONEDA[miembro.pais] ?? TONO_POR_DEFECTO}`}
+        >
+          <div className="flex items-center gap-2 text-xs font-medium text-tinta-suave">
+            <Bandera pais={miembro.pais} size={18} /> {miembro.moneda}
           </div>
-          <div className="mt-1 truncate text-sm font-bold text-tinta" title={formatearMoneda(totalLocal, miembro.moneda)}>
+          <div className="mt-1.5 truncate text-[17px] font-extrabold tracking-tight text-tinta" title={formatearMoneda(totalLocal, miembro.moneda)}>
             {formatearMonedaCorta(totalLocal, miembro.moneda)}
           </div>
         </div>
@@ -82,31 +93,31 @@ export function ProgresoGeneral({ resumen }: { resumen: ResumenMeta }) {
     { icono: Users, etiqueta: "Participantes", valor: `${resumen.aportesPorMiembro.length} miembros` },
   ];
   return (
-    <section className="rounded-3xl border border-borde bg-white p-4 shadow-tarjeta">
-      <span className="text-xs text-tinta-suave">Progreso general</span>
+    <section className="rounded-[28px] border border-white/80 bg-white/55 p-5 shadow-[0_14px_36px_-16px_rgb(25_56_66/0.3),inset_0_0_0_1px_rgb(160_230_220/0.3)] backdrop-blur-xl">
+      <span className="text-sm text-tinta-suave">Progreso general</span>
       <div className="mt-1 flex items-end justify-between">
         <motion.span
           key={porcentajeVisible(resumen.porcentaje)}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-4xl font-extrabold tracking-tight text-tinta"
+          className="text-[52px] leading-none font-extrabold tracking-tight text-tinta"
         >
           {porcentajeVisible(resumen.porcentaje)}%
         </motion.span>
         <div className="text-right leading-tight">
-          <div className="text-sm font-bold text-tinta">{formatearMoneda(resumen.ahorradoUsd, "USD")}</div>
-          <div className="text-[11px] text-tinta-suave">de {formatearMoneda(resumen.meta.objetivoUsd, "USD")}</div>
+          <div className="text-lg font-extrabold text-tinta">{formatearMoneda(resumen.ahorradoUsd, "USD")}</div>
+          <div className="text-sm text-tinta-suave">/ {formatearMoneda(resumen.meta.objetivoUsd, "USD")}</div>
         </div>
       </div>
       <div className="mt-3">
         <BarraProgreso porcentaje={resumen.porcentaje} grosor={10} />
       </div>
-      <div className="mt-4 grid grid-cols-3 divide-x divide-borde">
+      <div className="mt-4 grid grid-cols-3 divide-x divide-nexus-200/70">
         {datos.map(({ icono: Icono, etiqueta, valor }) => (
           <div key={etiqueta} className="flex flex-col items-center gap-1 px-1 text-center">
-            <Icono size={18} className="text-nexus-600" />
-            <span className="text-[10px] text-tinta-suave">{etiqueta}</span>
-            <span className="text-xs font-bold text-tinta">{valor}</span>
+            <Icono size={20} className="text-tinta" />
+            <span className="text-[11px] text-tinta-suave">{etiqueta}</span>
+            <span className="text-[13px] font-extrabold text-tinta">{valor}</span>
           </div>
         ))}
       </div>
@@ -118,31 +129,31 @@ export function ProgresoGeneral({ resumen }: { resumen: ResumenMeta }) {
 export function AportesPorPais({ resumen }: { resumen: ResumenMeta }) {
   return (
     <section>
-      <h2 className="mb-2 text-base font-bold text-tinta">Aportes por país</h2>
-      <ul className="flex flex-col gap-2">
+      <h2 className="mb-3 text-xl font-extrabold tracking-tight text-tinta">Aportes por país</h2>
+      <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {resumen.aportesPorMiembro.map(({ miembro, totalLocal, totalUsd, porcentaje }, i) => (
           <motion.li
             key={miembro.id}
-            initial={{ opacity: 0, x: -8 }}
+            initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.08 * i }}
-            className="flex items-center gap-3 rounded-2xl border border-borde bg-white px-3 py-2.5"
+            className={`relative flex w-[184px] shrink-0 snap-start flex-col gap-2 rounded-3xl border border-white/80 bg-gradient-to-br p-3.5 shadow-[0_10px_24px_-14px_rgb(25_56_66/0.35)] ${TONO_MONEDA[miembro.pais] ?? TONO_POR_DEFECTO}`}
           >
-            <AvatarMiembro miembro={miembro} size={42} conBandera={false} />
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-tinta">
-                {miembro.parentesco} <span className="font-normal text-tinta-suave">· {NOMBRE_PAIS[miembro.pais]}</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-tinta-suave">
-                <Bandera pais={miembro.pais} size={13} />
-                {miembro.moneda} <span className="font-semibold text-tinta">{formatearMoneda(totalLocal, miembro.moneda)}</span>
+            <span className="absolute top-3 right-3 rounded-full bg-[#dff3e8] px-2.5 py-0.5 text-xs font-bold text-[#1f6b4a]">
+              {Math.round(porcentaje)}%
+            </span>
+            <div className="flex items-center gap-2.5">
+              <AvatarMiembro miembro={miembro} size={44} conBandera={false} />
+              <div className="min-w-0 pt-4 text-[13px] leading-tight font-bold text-tinta">
+                {miembro.parentesco} <span className="font-normal">· {NOMBRE_PAIS[miembro.pais]}</span>
               </div>
             </div>
-            <div className="flex flex-col items-end gap-1">
-              <span className="rounded-full bg-nexus-100 px-2.5 py-1 text-xs font-bold text-nexus-600">
-                {Math.round(porcentaje)}%
-              </span>
-              <span className="text-[10px] whitespace-nowrap text-tinta-suave">≈ {formatearMoneda(totalUsd, "USD")}</span>
+            <div className="flex items-center gap-2">
+              <Bandera pais={miembro.pais} size={26} />
+              <div className="min-w-0 text-xs leading-tight text-tinta-suave">
+                {miembro.moneda} <span className="font-extrabold text-tinta">{formatearMoneda(totalLocal, miembro.moneda)}</span>
+                <div>(~ {formatearMoneda(totalUsd, "USD")})</div>
+              </div>
             </div>
           </motion.li>
         ))}
