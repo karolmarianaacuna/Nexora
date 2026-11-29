@@ -116,7 +116,7 @@ export function AcademyView({ onBack, onOpenSimulator }: AcademyViewProps) {
   };
 
   return (
-    <main className="min-h-full w-full max-w-full overflow-x-clip bg-marfil px-4 pb-8 pt-4 text-petroleo">
+    <main className="nx-academy-view min-h-full w-full max-w-full overflow-x-clip bg-marfil px-4 pb-8 pt-4 text-petroleo">
       <ContextualGuide module="academy" />
       {/* Encabezado */}
       <header className="mb-4">

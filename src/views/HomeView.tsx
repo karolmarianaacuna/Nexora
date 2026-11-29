@@ -11,7 +11,53 @@ import { PassportView } from './PassportView'
 import { PassportEntryCard } from '../components/passport/PassportEntryCard'
 import { PreferencesPanel } from '../components/preferences/PreferencesPanel'
 import { ContextualGuide, GuideHelpButton } from '../components/preferences/ContextualGuide'
+interface HomeActionCardProps {
+  title: string
+  description: string
+  onClick?: () => void
+  illustration: 'transfer' | 'protect' | 'receive' | 'invest' | 'simulate' | 'learn'
+  tone: 'transfer' | 'protect' | 'receive' | 'invest' | 'simulate' | 'learn'
+  reducedMotion: boolean
+}
 
+const HOME_ACTION_TONES = {
+  transfer: { card: 'border-[#24505C] bg-gradient-to-br from-[#24505C] via-[#1D6266] to-[#123C48] text-white', detail: 'text-white/75', shine: 'bg-[#72F1D8]/25' },
+  protect: { card: 'border-[#A9DFD0] bg-gradient-to-br from-[#D9F6EA] via-[#BCEBDA] to-[#94D8C7] text-[#174B50]', detail: 'text-[#315F60]', shine: 'bg-white/55' },
+  receive: { card: 'border-[#F39173] bg-gradient-to-br from-[#FFB28F] via-[#F98968] to-[#E65D3D] text-[#552B28]', detail: 'text-[#633D35]', shine: 'bg-[#FFE7B3]/65' },
+  invest: { card: 'border-[#B8A8F1] bg-gradient-to-br from-[#E5DEFF] via-[#CFC3FB] to-[#ADA0EA] text-[#302D59]', detail: 'text-[#4E4A75]', shine: 'bg-white/60' },
+  simulate: { card: 'border-[#8FC5E8] bg-gradient-to-br from-[#D7F0FF] via-[#B8E1F7] to-[#8AC9E9] text-[#17485A]', detail: 'text-[#315B69]', shine: 'bg-white/60' },
+  learn: { card: 'border-[#E6BF61] bg-gradient-to-br from-[#FFF1A8] via-[#F8E47D] to-[#EEC957] text-[#4F4727]', detail: 'text-[#62582E]', shine: 'bg-white/60' },
+} as const
+
+function ActionIllustration({ kind }: { kind: HomeActionCardProps['illustration'] }) {
+  const shared = { 'aria-hidden': true as const, fill: 'none', viewBox: '0 0 72 72' }
+  if (kind === 'transfer') return <svg {...shared}><ellipse cx="42" cy="57" fill="#092F3B" opacity=".18" rx="24" ry="6"/><circle cx="48" cy="22" r="15" fill="url(#coin-transfer)" stroke="#FFF0B2" strokeWidth="2"/><defs><linearGradient id="coin-transfer" x1="36" x2="60" y1="8" y2="37"><stop stopColor="#FFF1A7"/><stop offset=".5" stopColor="#F6C95F"/><stop offset="1" stopColor="#D98A2D"/></linearGradient></defs><text x="48" y="27" fill="#9B611D" fontSize="15" fontWeight="900" textAnchor="middle">$</text><path d="m9 39 50-20-19 43-8-17-23-6Z" fill="#E9FFF8" stroke="#6FDAC9" strokeLinejoin="round" strokeWidth="2.5"/><path d="m32 45 27-26" stroke="#70CDBF" strokeLinecap="round" strokeWidth="2"/><path d="m5 22 13 4M14 12l8 6" stroke="#FFF" strokeLinecap="round" strokeWidth="2" opacity=".8"/></svg>
+  if (kind === 'protect') return <svg {...shared}><ellipse cx="37" cy="60" fill="#386F69" opacity=".15" rx="23" ry="5"/><path d="M36 8 59 17v16c0 15-9 25-23 31C22 58 13 48 13 33V17L36 8Z" fill="url(#shield-protect)" stroke="#F7FFFA" strokeWidth="3"/><defs><linearGradient id="shield-protect" x1="19" x2="54" y1="12" y2="58"><stop stopColor="#FFFFFF"/><stop offset="1" stopColor="#63CBB1"/></linearGradient></defs><path d="m25 34 8 8 16-18" stroke="#168277" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5"/><circle cx="57" cy="13" r="6" fill="#E65D3D" stroke="#FFF" strokeWidth="2"/><path d="m57 10 1 2 2 .5-2 1-1 2-.7-2-2-.8 2-.7.7-2Z" fill="#FFF7E9"/></svg>
+  if (kind === 'receive') return <svg {...shared}><ellipse cx="36" cy="59" fill="#873C32" opacity=".18" rx="24" ry="5"/><rect x="12" y="22" width="42" height="29" rx="7" fill="#FFF8E8" stroke="#BD543A" strokeWidth="2.5" transform="rotate(-9 12 22)"/><path d="M18 31h30m-28 7h18" stroke="#D97A58" strokeLinecap="round" strokeWidth="2"/><circle cx="48" cy="45" r="16" fill="url(#coin-receive)" stroke="#FFF1B4" strokeWidth="2"/><defs><linearGradient id="coin-receive" x1="37" x2="60" y1="31" y2="59"><stop stopColor="#FFF3B2"/><stop offset=".55" stopColor="#F4C75A"/><stop offset="1" stopColor="#D38326"/></linearGradient></defs><path d="M48 36v18m4-14c-1-3-9-3-9 1 0 5 10 2 10 7 0 4-8 5-11 1" stroke="#92591D" strokeLinecap="round" strokeWidth="2.3"/><path d="M12 12h18m-9-8v17" stroke="#FFF" strokeLinecap="round" strokeWidth="2.5" opacity=".9"/></svg>
+  if (kind === 'invest') return <svg {...shared}><ellipse cx="38" cy="60" fill="#49416F" opacity=".15" rx="24" ry="5"/><rect x="13" y="39" width="10" height="17" rx="4" fill="#4EAFA1"/><rect x="29" y="29" width="10" height="27" rx="4" fill="#258F8D"/><rect x="45" y="17" width="10" height="39" rx="4" fill="#176A75"/><path d="m14 32 15-10 10 4 18-16" stroke="#E65D3D" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.5"/><path d="M49 10h9v9" stroke="#E65D3D" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.5"/><circle cx="18" cy="15" r="8" fill="#FFF2AA" stroke="#FFF" strokeWidth="2"/><path d="m18 9 1.8 4 4.2.5-3.2 2.8.9 4.1-3.7-2.1-3.7 2.1.9-4.1-3.2-2.8 4.2-.5L18 9Z" fill="#D49231"/></svg>
+  if (kind === 'simulate') return <svg {...shared}><ellipse cx="38" cy="60" fill="#245B73" opacity=".16" rx="23" ry="5"/><rect x="13" y="9" width="43" height="54" rx="9" fill="#F8FEFF" stroke="#377E9C" strokeWidth="2.5"/><rect x="19" y="15" width="31" height="12" rx="4" fill="#C8F2E9"/><path d="M23 21h15" stroke="#167A80" strokeLinecap="round" strokeWidth="2.5"/><circle cx="25" cy="37" r="3" fill="#E65D3D"/><circle cx="35" cy="37" r="3" fill="#6AB6D4"/><circle cx="45" cy="37" r="3" fill="#6AB6D4"/><circle cx="25" cy="48" r="3" fill="#6AB6D4"/><circle cx="35" cy="48" r="3" fill="#6AB6D4"/><rect x="41" y="44" width="9" height="16" rx="4" fill="#E65D3D"/><path d="M60 14v18m-6-6 6 6 6-6" stroke="#FFF" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3"/></svg>
+  return <svg {...shared}><ellipse cx="38" cy="59" fill="#746529" opacity=".15" rx="24" ry="5"/><path d="M36 17 12 25v31l24-8V17Z" fill="#FFFEF3" stroke="#A37E2E" strokeWidth="2.5"/><path d="m36 17 24 8v31l-24-8V17Z" fill="#FFF9D8" stroke="#A37E2E" strokeWidth="2.5"/><path d="m18 31 13-4m-13 11 13-4m11 1 12 4m-12 4 12 4" stroke="#D2B558" strokeLinecap="round" strokeWidth="2"/><path d="m36 29 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L36 29Z" fill="#E65D3D" stroke="#FFF" strokeLinejoin="round" strokeWidth="1.5"/><circle cx="57" cy="14" r="7" fill="#FFF" opacity=".9"/><path d="m57 9 1.5 3.5L62 14l-3.5 1.5L57 19l-1.5-3.5L52 14l3.5-1.5L57 9Z" fill="#D69D2B"/></svg>
+}
+
+function HomeActionCard({ title, description, onClick, illustration, tone, reducedMotion }: HomeActionCardProps) {
+  const colors = HOME_ACTION_TONES[tone]
+  return (
+    <button
+      aria-label={`${title}. ${description}`}
+      className={`nx-home-action group relative flex min-h-[108px] min-w-0 flex-col items-start justify-start overflow-hidden rounded-[21px] border p-2.5 text-left shadow-[0_7px_16px_rgba(25,69,67,0.1)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_11px_22px_rgba(25,69,67,0.16)] active:translate-y-0 active:scale-[0.98] ${colors.card}`}
+      onClick={onClick}
+      type="button"
+    >
+      <span aria-hidden="true" className={`pointer-events-none absolute -right-4 -top-5 h-20 w-20 rounded-full blur-xl ${colors.shine}`} />
+      <span className="nx-home-action__title relative z-10 block max-w-full whitespace-nowrap text-[11px] font-extrabold leading-tight tracking-tight">{title}</span>
+      <span className={`nx-home-action__description relative z-10 mt-2 block max-w-[60px] text-[10px] leading-[1.2] ${colors.detail}`}>{description}</span>
+      <span aria-hidden="true" className={`nx-home-action__art pointer-events-none absolute right-0 bottom-0 grid h-[40px] w-[40px] place-items-center ${reducedMotion ? 'is-static' : ''}`}>
+        <ActionIllustration kind={illustration} />
+      </span>
+      <span aria-hidden="true" className="pointer-events-none absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-white/80 shadow-[0_0_9px_rgba(255,255,255,0.9)]" />
+    </button>
+  )
+}
 interface HomeViewProps {
   readonly account: Account
   readonly onLogout: () => void
@@ -299,7 +345,7 @@ export function HomeView({
   if (showPassport) return <PassportView account={account} onBack={() => setShowPassport(false)} />
 
   return (
-    <main className={`relative flex min-h-full w-full max-w-full flex-col bg-marfil text-petroleo ${textSizeClass}`}>
+    <main className={`nx-home-screen relative flex min-h-full w-full max-w-full flex-col bg-marfil text-petroleo ${textSizeClass}`}>
       {/* Contenido principal con espacio inferior reservado para la barra fija */}
       <div className="flex-1 px-4 pt-4 pb-24">
         {/* Header superior */}
@@ -590,13 +636,15 @@ export function HomeView({
 
               return (
                 <div
-                  className="min-w-[138px] shrink-0 overflow-hidden rounded-2xl border border-petroleo/10 bg-white shadow-xs"
+                  className="nx-currency-card group relative min-w-[158px] shrink-0 overflow-hidden rounded-[22px] border border-petroleo/10 bg-white shadow-[0_8px_18px_rgba(24,67,69,0.1)]"
+                  data-currency={item.code}
                   key={item.code}
                 >
-                  <div aria-hidden="true" className={`h-[3px] w-full ${topStripe}`} />
-                  <div className="px-3.5 py-3">
+                  <div aria-hidden="true" className={`nx-currency-card__stripe h-1 w-full ${topStripe}`} />
+                  <span aria-hidden="true" className="nx-currency-card__watermark">{item.code === 'EUR' ? '€' : '$'}</span>
+                  <div className="relative z-[1] px-3.5 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex h-4 w-6 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-black/10">
+                      <span className="nx-currency-card__flag inline-flex h-5 w-8 shrink-0 overflow-hidden rounded-[5px] ring-1 ring-black/10 shadow-sm">
                         {item.code === 'COP' && (
                           <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 24 16">
                             <rect fill="#F4C430" height="8" width="24" x="0" y="0" />
@@ -637,15 +685,15 @@ export function HomeView({
                           </svg>
                         )}
                       </span>
-                      <span className="text-xs font-extrabold tracking-wide text-petroleo">
+                      <span className="text-[13px] font-black tracking-[0.04em] text-petroleo">
                         {item.code}
                       </span>
                     </div>
 
-                    <strong className="mt-2.5 block text-[14px] leading-tight font-extrabold text-petroleo tabular-nums">
+                    <strong className="mt-3 block text-[17px] leading-tight font-black tracking-tight text-petroleo tabular-nums">
                       {hideBalance ? '••••••' : item.formatted}
                     </strong>
-                    <span className="mt-0.5 block text-[10px] font-medium text-oceano/65">
+                    <span className="mt-1 block text-[11px] font-semibold text-oceano/75">
                       {item.label}
                     </span>
                   </div>
@@ -720,49 +768,22 @@ export function HomeView({
         )}
 
         {/* Fila de 3 acciones rápidas */}
-        <section aria-label="Acciones rápidas" className="mb-4">
-          <div className="grid grid-cols-3 gap-2.5">
-            <button
-              className="flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-petroleo px-2 py-3 text-white shadow-xs transition-transform hover:bg-oceano active:scale-[0.98]"
-              onClick={onOpenTransfers}
-              type="button"
-            >
-              <svg aria-hidden="true" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="text-[11px] font-extrabold">Transferir</span>
-            </button>
-
-            <button
-              className="flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-petroleo/10 bg-white px-2 py-3 text-petroleo shadow-2xs transition-transform hover:bg-menta/30 active:scale-[0.98]"
-              onClick={onOpenProtection}
-              type="button"
-            >
-              <svg aria-hidden="true" className="h-5 w-5 text-oceano" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
-                <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="text-[11px] font-extrabold">Protección</span>
-            </button>
-
-            <button
-              className="flex min-h-[78px] flex-col items-center justify-center gap-1 rounded-2xl border border-petroleo/10 bg-white px-2 py-3 text-petroleo shadow-2xs transition-transform hover:bg-menta/30 active:scale-[0.98]"
-              onClick={() => setShowRemittanceModal(true)}
-              type="button"
-            >
-              <svg aria-hidden="true" className="h-5 w-5 text-coral" fill="none" stroke="currentColor" strokeWidth="2.3" viewBox="0 0 24 24">
-                <path d="M17 7L7 17M16 17H7V8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="text-[11px] leading-tight font-extrabold">Recibir</span>
-              <span className="text-[9px] font-semibold text-oceano/75">Remesa</span>
-            </button>
+        <section aria-label="Acciones r?pidas" className="mb-4">
+          <div className="mb-2 flex items-end justify-between px-0.5">
+            <div>
+              <p className="text-[9px] font-extrabold tracking-[0.14em] text-oceano/75 uppercase">Resuelve en un toque</p>
+              <h2 className="text-sm font-extrabold tracking-tight text-petroleo">Tu dinero</h2>
+            </div>
+            <span className="mb-0.5 rounded-full bg-white px-2.5 py-1 text-[9px] font-bold text-oceano shadow-2xs">Acciones</span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <HomeActionCard title="Transferir" description={'Env\u00eda a otro pa\u00eds'} onClick={onOpenTransfers} illustration="transfer" tone="transfer" reducedMotion={accessibility.reducedMotion} />
+            <HomeActionCard title={'Protecci\u00f3n'} description="Revisa mensajes y QR" onClick={onOpenProtection} illustration="protect" tone="protect" reducedMotion={accessibility.reducedMotion} />
+            <HomeActionCard title="Recibir" description="Gestiona remesas" onClick={() => setShowRemittanceModal(true)} illustration="receive" tone="receive" reducedMotion={accessibility.reducedMotion} />
           </div>
 
           {topUpFeedback && (
-            <p
-              className="mt-2.5 flex items-center gap-2 rounded-2xl bg-menta/75 px-3 py-2 text-[11px] font-bold text-petroleo"
-              role="status"
-            >
+            <p className="mt-2.5 flex items-center gap-2 rounded-2xl bg-menta/75 px-3 py-2 text-[11px] font-bold text-petroleo" role="status">
               <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-oceano" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                 <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -771,38 +792,26 @@ export function HomeView({
           )}
         </section>
 
-        <section aria-label="Aprender y planear" className="mb-4 grid grid-cols-3 gap-2.5">
-          <button
-            className="flex min-h-[76px] flex-col items-start justify-center rounded-2xl border border-petroleo/10 bg-white px-3 py-2.5 text-left shadow-2xs transition hover:bg-menta/30 active:scale-[0.98]"
-            onClick={onOpenInvestments}
-            type="button"
-          >
-            <span className="text-[11px] font-extrabold text-petroleo">Invertir</span>
-            <span className="mt-1 text-[9px] leading-tight text-oceano/80">Explora perfiles y escenarios</span>
-          </button>
-          <button
-            className="flex min-h-[76px] flex-col items-start justify-center rounded-2xl border border-petroleo/10 bg-white px-3 py-2.5 text-left shadow-2xs transition hover:bg-menta/30 active:scale-[0.98]"
-            onClick={onOpenSimulator}
-            type="button"
-          >
-            <span className="text-[11px] font-extrabold text-petroleo">Simulador</span>
-            <span className="mt-1 text-[9px] leading-tight text-oceano/80">Practica con dinero ficticio</span>
-          </button>
-          <button
-            className="flex min-h-[76px] flex-col items-start justify-center rounded-2xl border border-petroleo/10 bg-white px-3 py-2.5 text-left shadow-2xs transition hover:bg-menta/30 active:scale-[0.98]"
-            onClick={onOpenAcademy}
-            type="button"
-          >
-            <span className="text-[11px] font-extrabold text-petroleo">Academia</span>
-            <span className="mt-1 text-[9px] leading-tight text-oceano/80">Aprende paso a paso</span>
-          </button>
+        <section aria-label="Aprender y planear" className="mb-4">
+          <div className="mb-2 flex items-end justify-between px-0.5">
+            <div>
+              <p className="text-[9px] font-extrabold tracking-[0.14em] text-oceano/75 uppercase">Crece con confianza</p>
+              <h2 className="text-sm font-extrabold tracking-tight text-petroleo">Aprende y planea</h2>
+            </div>
+            <span aria-hidden="true" className="mb-0.5 h-1.5 w-10 rounded-full bg-gradient-to-r from-[#37BBA8] to-[#E65D3D]" />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <HomeActionCard title="Invertir" description="Explora escenarios" onClick={onOpenInvestments} illustration="invest" tone="invest" reducedMotion={accessibility.reducedMotion} />
+            <HomeActionCard title="Simulador" description="Prueba sin riesgo" onClick={onOpenSimulator} illustration="simulate" tone="simulate" reducedMotion={accessibility.reducedMotion} />
+            <HomeActionCard title="Academia" description="Aprende a tu ritmo" onClick={onOpenAcademy} illustration="learn" tone="learn" reducedMotion={accessibility.reducedMotion} />
+          </div>
         </section>
 
         {/* Lista inferior minimalista: Passport + Movimientos + Seguridad y Anti-Estafas */}
         <section aria-label="Resumen y seguridad" className="space-y-3">
           <PassportEntryCard onClick={() => setShowPassport(true)} />
 
-          <div className="overflow-hidden rounded-2xl border border-petroleo/8 bg-white">
+          <div className="overflow-hidden rounded-[22px] border border-[#DFEAE6] bg-white shadow-[0_5px_14px_rgba(25,69,67,0.05)]">
             <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
               <span className="text-[11px] font-extrabold tracking-[0.12em] text-oceano uppercase">
                 Movimientos
@@ -895,11 +904,11 @@ export function HomeView({
           </div>
 
           <button
-            className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border border-petroleo/8 bg-white p-3.5 text-left transition-transform hover:border-oceano/25 active:scale-[0.98]"
+            className="flex min-h-[64px] w-full items-center gap-3 rounded-[22px] border border-[#DFEAE6] bg-white p-4 text-left shadow-[0_5px_14px_rgba(25,69,67,0.05)] transition-transform hover:border-oceano/25 active:scale-[0.98]"
             onClick={onOpenProtection}
             type="button"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-menta/75 text-petroleo">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br from-[#DDF7EF] to-[#BDE7D9] text-[#167A70] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_3px_8px_rgba(22,67,63,0.1)]">
               <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" viewBox="0 0 24 24">
                 <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M9.5 12.2l1.8 1.8 3.5-3.8" strokeLinecap="round" strokeLinejoin="round" />

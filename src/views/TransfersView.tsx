@@ -527,7 +527,7 @@ export function TransfersView({
 
   if (receipt) {
     return (
-      <main className={`box-border min-h-full w-full max-w-full overflow-x-hidden bg-marfil px-4 py-4 text-petroleo ${textSizeClass}`}>
+      <main className={`nx-transfers-view box-border min-h-full w-full max-w-full overflow-x-hidden bg-marfil px-4 py-4 text-petroleo ${textSizeClass}`}>
         <ContextualGuide module="transfers" suggestedStep={4} contextNote="La operación fue registrada por el servicio simulado. Revisa el comprobante y consulta tu historial para verificarla." />
         <header className="mb-4 flex items-center justify-between gap-2">
           {onBack ? (
@@ -663,7 +663,7 @@ export function TransfersView({
   }
 
   return (
-    <main className={`relative flex min-h-full w-full max-w-full flex-col overflow-x-clip bg-marfil text-petroleo ${textSizeClass}`}>
+    <main className={`nx-transfers-view relative flex min-h-full w-full max-w-full flex-col overflow-x-clip bg-marfil text-petroleo ${textSizeClass}`}>
       <div className="box-border flex-1 overflow-x-hidden px-4 pt-4 pb-28">
         <ContextualGuide module="transfers" suggestedStep={mirror.requiresHumanPause ? 3 : amountInput ? 1 : 0} contextNote={mirror.requiresHumanPause ? 'La pausa humana está activa: completa las verificaciones antes de autorizar.' : 'Verifica destinatario y monto; después compara costo, tasa y monto recibido en el GPS financiero.'} />
       {/* Header limpio y bien alineado */}

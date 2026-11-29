@@ -77,6 +77,12 @@
   scrollbar-width: none;
 }
 .nx-passport .passport-content::-webkit-scrollbar { display: none; }
+.nx-passport small { font-size: max(10px, .8em) !important; line-height: 1.35; }
+.nx-passport .passport-brand small { letter-spacing: .12em; }
+.nx-passport .passport-cover-grid span { font-size: 10px; }
+.nx-passport .passport-cover-grid strong { font-size: 15px; }
+.nx-passport .passport-latest>div:last-child b,
+.nx-passport .passport-shortcuts b { font-size: 11px; }
 .nx-passport .passport-title { padding: 2px 0 14px; }
 .nx-passport .passport-title small { color: var(--nxp-ocean); font-size: 10px; font-weight: 850; letter-spacing: .14em; }
 .nx-passport .passport-title h1 { margin: 5px 0 4px; color: var(--nxp-petroleum); font-size: clamp(23px, 6.4vw, 27px); line-height: 1.08; letter-spacing: -.7px; }
