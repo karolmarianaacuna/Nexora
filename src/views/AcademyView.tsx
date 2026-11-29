@@ -87,7 +87,6 @@ export function AcademyView() {
   const [aiAnswer, setAiAnswer] = useState<string>(
     '¡Hola! Pregúntame cualquier duda sobre dólares digitales, riesgo o cómo empezar sin complicarte.',
   );
-  const [aiSource, setAiSource] = useState<'api' | 'fallback' | null>(null);
   const [aiLoading, setAiLoading] = useState<boolean>(false);
 
   const progressPct = Math.round((completedIds.length / LESSONS.length) * 100);
@@ -106,7 +105,6 @@ export function AcademyView() {
     setAiLoading(true);
     const res = await askAcademyGuide(question);
     setAiAnswer(res.text);
-    setAiSource(res.source);
     setQuestion('');
     setAiLoading(false);
   };
@@ -127,133 +125,133 @@ export function AcademyView() {
       </header>
 
       {/* Progreso */}
-        <section className="mb-4 rounded-2xl bg-gradient-to-br from-petroleo to-oceano p-4 text-white shadow-sm">
-          <div className="flex items-center justify-between text-xs text-white/85">
-            <span>Tu progreso en la Academia</span>
-            <span className="font-bold">Nivel Principiante</span>
-          </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold">{progressPct}%</span>
-            <span className="text-xs text-white/80">
-              {completedIds.length} de {LESSONS.length} cápsulas completadas
-            </span>
-          </div>
-          <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/20">
-            <div
-              className="h-full rounded-full bg-menta transition-all"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </section>
+      <section className="mb-4 rounded-2xl bg-gradient-to-br from-petroleo to-oceano p-4 text-white shadow-sm">
+        <div className="flex items-center justify-between text-xs text-white/85">
+          <span>Tu progreso en la Academia</span>
+          <span className="font-bold">Nivel Principiante</span>
+        </div>
+        <div className="mt-1 flex items-baseline gap-2">
+          <span className="text-2xl font-extrabold">{progressPct}%</span>
+          <span className="text-xs text-white/80">
+            {completedIds.length} de {LESSONS.length} cápsulas completadas
+          </span>
+        </div>
+        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/20">
+          <div
+            className="h-full rounded-full bg-menta transition-all"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      </section>
 
-        {/* Lecciones */}
-        <section className="mb-4 space-y-2.5">
-          <h2 className="text-sm font-bold">Explora las lecciones</h2>
+      {/* Lecciones */}
+      <section className="mb-4 space-y-2.5">
+        <h2 className="text-sm font-bold">Explora las lecciones</h2>
 
-          {LESSONS.map((lesson) => {
-            const isExpanded = expandedId === lesson.id;
-            const isDone = completedIds.includes(lesson.id);
-            const chosen = selectedAnswers[lesson.id];
+        {LESSONS.map((lesson) => {
+          const isExpanded = expandedId === lesson.id;
+          const isDone = completedIds.includes(lesson.id);
+          const chosen = selectedAnswers[lesson.id];
 
-            return (
-              <article
-                key={lesson.id}
-                className={`rounded-2xl border border-petroleo/10 p-4 shadow-xs transition ${lesson.bgClass}`}
+          return (
+            <article
+              key={lesson.id}
+              className={`rounded-2xl border border-petroleo/10 p-4 shadow-xs transition ${lesson.bgClass}`}
+            >
+              <button
+                type="button"
+                onClick={() => setExpandedId(isExpanded ? '' : lesson.id)}
+                className="flex w-full items-start justify-between gap-2 text-left"
               >
-                <button
-                  type="button"
-                  onClick={() => setExpandedId(isExpanded ? '' : lesson.id)}
-                  className="flex w-full items-start justify-between gap-2 text-left"
-                >
-                  <div>
-                    <p className="text-[11px] font-bold text-oceano">
-                      {lesson.tag} · {lesson.duration}
+                <div>
+                  <p className="text-[11px] font-bold text-oceano">
+                    {lesson.tag} · {lesson.duration}
+                  </p>
+                  <h3 className="mt-0.5 text-sm font-extrabold text-petroleo">
+                    {lesson.title}
+                  </h3>
+                </div>
+                <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-xs font-bold text-petroleo">
+                  {isDone ? '✓' : isExpanded ? 'Cerrar' : 'Leer'}
+                </span>
+              </button>
+
+              {isExpanded && (
+                <div className="mt-3 border-t border-petroleo/10 pt-3">
+                  <p className="text-xs leading-relaxed text-petroleo/85">
+                    {lesson.summary}
+                  </p>
+
+                  <div className="mt-3 rounded-xl bg-marfil p-3">
+                    <p className="text-xs font-bold text-petroleo">
+                      Ejercicio rápido: {lesson.question}
                     </p>
-                    <h3 className="mt-0.5 text-sm font-extrabold text-petroleo">
-                      {lesson.title}
-                    </h3>
-                  </div>
-                  <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-xs font-bold text-petroleo">
-                    {isDone ? '✓' : isExpanded ? 'Cerrar' : 'Leer'}
-                  </span>
-                </button>
+                    <div className="mt-2 space-y-1.5">
+                      {lesson.options.map((opt, idx) => {
+                        const isPicked = chosen === idx;
+                        const isRight = idx === lesson.correctIndex;
+                        let style = 'bg-white border-petroleo/15 text-petroleo';
+                        if (isPicked) {
+                          style = isRight
+                            ? 'bg-menta border-petroleo text-petroleo font-bold'
+                            : 'bg-salmon/30 border-coral text-petroleo';
+                        }
 
-                {isExpanded && (
-                  <div className="mt-3 border-t border-petroleo/10 pt-3">
-                    <p className="text-xs leading-relaxed text-petroleo/85">
-                      {lesson.summary}
-                    </p>
-
-                    <div className="mt-3 rounded-xl bg-marfil p-3">
-                      <p className="text-xs font-bold text-petroleo">
-                        Ejercicio rápido: {lesson.question}
-                      </p>
-                      <div className="mt-2 space-y-1.5">
-                        {lesson.options.map((opt, idx) => {
-                          const isPicked = chosen === idx;
-                          const isRight = idx === lesson.correctIndex;
-                          let style = 'bg-white border-petroleo/15 text-petroleo';
-                          if (isPicked) {
-                            style = isRight
-                              ? 'bg-menta border-petroleo text-petroleo font-bold'
-                              : 'bg-salmon/30 border-coral text-petroleo';
-                          }
-
-                          return (
-                            <button
-                              key={opt}
-                              type="button"
-                              onClick={() => handleAnswer(lesson, idx)}
-                              className={`w-full rounded-xl border px-3 py-2 text-left text-xs transition ${style}`}
-                            >
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => handleAnswer(lesson, idx)}
+                            className={`w-full rounded-xl border px-3 py-2 text-left text-xs transition ${style}`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-                )}
-              </article>
-            );
-          })}
-        </section>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </section>
 
-        {/* Guía IA */}
-        <section className="rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-petroleo text-xs font-bold text-white">
-              IA
-            </div>
-            <div>
-              <h3 className="text-sm font-extrabold">Pregúntale a tu Guía IA</h3>
-              <p className="text-[11px] text-petroleo/70">
-                Resuelve dudas reales al instante.
-              </p>
-            </div>
+      {/* Guía IA */}
+      <section className="rounded-2xl border border-petroleo/10 bg-white p-4 shadow-xs">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-petroleo text-xs font-bold text-white">
+            IA
           </div>
+          <div>
+            <h3 className="text-sm font-extrabold">Pregúntale a tu Guía IA</h3>
+            <p className="text-[11px] text-petroleo/70">
+              Resuelve dudas reales al instante.
+            </p>
+          </div>
+        </div>
 
-          <p className="mt-3 rounded-xl bg-marfil p-3 text-xs leading-relaxed text-petroleo/90">
-            {aiLoading ? 'Escribiendo respuesta...' : aiAnswer}
-          </p>
+        <p className="mt-3 rounded-xl bg-marfil p-3 text-xs leading-relaxed text-petroleo/90">
+          {aiLoading ? 'Escribiendo respuesta...' : aiAnswer}
+        </p>
 
-          <form onSubmit={handleAskAi} className="mt-3 flex gap-2">
-            <input
-              type="text"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ej. ¿Cómo elijo mi perfil de riesgo?"
-              className="min-w-0 flex-1 rounded-xl border border-petroleo/15 bg-marfil px-3 py-2 text-xs text-petroleo placeholder:text-petroleo/45 focus:border-oceano focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={aiLoading}
-              className="shrink-0 rounded-xl bg-petroleo px-3.5 py-2 text-xs font-bold text-white transition hover:bg-oceano disabled:opacity-60"
-            >
-              Enviar
-            </button>
-          </form>
-        </section>
+        <form onSubmit={handleAskAi} className="mt-3 flex gap-2">
+          <input
+            type="text"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ej. ¿Cómo elijo mi perfil de riesgo?"
+            className="min-w-0 flex-1 rounded-xl border border-petroleo/15 bg-marfil px-3 py-2 text-xs text-petroleo placeholder:text-petroleo/45 focus:border-oceano focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={aiLoading}
+            className="shrink-0 rounded-xl bg-petroleo px-3.5 py-2 text-xs font-bold text-white transition hover:bg-oceano disabled:opacity-60"
+          >
+            Enviar
+          </button>
+        </form>
+      </section>
     </main>
   );
 }
