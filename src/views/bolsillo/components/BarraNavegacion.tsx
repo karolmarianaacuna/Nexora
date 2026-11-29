@@ -1,56 +1,55 @@
-import { Link } from "react-router-dom";
-import { ArrowLeftRight, Home, LineChart, Target, MoreHorizontal } from "lucide-react";
-import { useSalidaBolsillo } from "../salida";
-
-type Activa = "inicio" | "invertir" | "metas" | "mas";
+import type { LucideIcon } from "lucide-react";
+import { Globe2, Home, Mic, Send, ShieldCheck } from "lucide-react";
+import { useNavegacionApp, type DestinoApp } from "../salida";
 
 /**
- * Barra inferior de la app. Probablemente el equipo ya tenga una compartida:
- * si es así, reemplaza este componente por la del layout general.
+ * Barra inferior del bolsillo: mismas opciones y destinos que la del Inicio de la app,
+ * con "Mis bolsillos" como pestaña activa.
  */
-export function BarraNavegacion({ activa = "metas" }: { activa?: Activa }) {
-  const salir = useSalidaBolsillo();
-  const clases = `flex flex-col items-center gap-0.5 text-[11px]`;
-  const item = (id: Activa, href: string, etiqueta: string, Icono: typeof Home) => {
-    const estilo = `${clases} ${activa === id ? "font-bold text-nexus-600" : "text-tinta-suave"}`;
-    const contenido = (
-      <>
-        <Icono size={22} strokeWidth={activa === id ? 2.4 : 1.9} />
-        {etiqueta}
-      </>
-    );
-    // "Inicio" vuelve a la app principal cuando el módulo se monta dentro de ella
-    if (id === "inicio" && salir) {
-      return (
-        <button type="button" onClick={salir} className={estilo}>
-          {contenido}
-        </button>
-      );
-    }
-    return (
-      <Link to={href} className={estilo}>
-        {contenido}
-      </Link>
-    );
-  };
+export function BarraNavegacion() {
+  const irA = useNavegacionApp();
+
+  const item = (destino: DestinoApp, etiqueta: string, Icono: LucideIcon) => (
+    <button
+      type="button"
+      onClick={() => irA?.(destino)}
+      className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-oceano/75 transition hover:text-petroleo"
+    >
+      <Icono size={20} strokeWidth={2} />
+      <span className="text-[10px] font-bold">{etiqueta}</span>
+    </button>
+  );
 
   return (
-    <nav className="sticky bottom-0 z-20 border-t border-white/70 bg-[#f1f7f5]/90 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
-      <div className="grid grid-cols-5 items-end">
-        {item("inicio", "/", "Inicio", Home)}
-        {item("invertir", "/", "Invertir", LineChart)}
-        <div className="flex flex-col items-center gap-0.5 text-[11px] text-tinta-suave">
-          <Link
-            to="/"
-            aria-label="Transferir"
-            className="-mt-8 flex h-16 w-16 items-center justify-center rounded-full border-[5px] border-white bg-gradient-to-br from-nexus-500 to-nexus-700 text-white shadow-[0_12px_24px_-8px_rgb(25_56_66/0.6)]"
+    <nav
+      aria-label="Navegación principal"
+      className="sticky bottom-0 z-20 border-t border-petroleo/10 bg-white/95 px-2 pt-1.5 pb-2 backdrop-blur-sm"
+    >
+      <div className="grid grid-cols-5 items-center">
+        {item("inicio", "Inicio", Home)}
+        {item("transferir", "Transferir", Send)}
+
+        <div className="flex justify-center">
+          <button
+            type="button"
+            aria-label="Abrir asistente de voz en vivo"
+            onClick={() => irA?.("asistente")}
+            className="relative -mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-coral to-salmon text-white shadow-lg ring-4 ring-white transition hover:brightness-95 active:scale-95"
           >
-            <ArrowLeftRight size={24} />
-          </Link>
-          Transferir
+            <Mic size={24} strokeWidth={2.3} />
+          </button>
         </div>
-        {item("metas", "/bolsillo-familiar", "Metas", Target)}
-        {item("mas", "/", "Más", MoreHorizontal)}
+
+        <button
+          type="button"
+          aria-current="page"
+          className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-petroleo"
+        >
+          <Globe2 size={20} strokeWidth={2.4} />
+          <span className="text-[10px] font-extrabold">Mis bolsillos</span>
+        </button>
+
+        {item("proteccion", "Protección", ShieldCheck)}
       </div>
     </nav>
   );

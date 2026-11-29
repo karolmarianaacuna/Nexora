@@ -1,6 +1,6 @@
 ﻿import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, Bell, Check, ChevronRight, Info, Pencil, Plus, Wallet } from "lucide-react";
+import { ArrowDownLeft, Bell, Check, ChevronRight, Globe2, Info, Pencil, Plus, Wallet } from "lucide-react";
 import { useBolsillo } from "../BolsilloProvider";
 import { estadoDelMes, MESES, porcentajeVisible } from "../lib/calculos";
 import { formatearMoneda, formatearMonedaCompacta, NOMBRE_PAIS } from "../lib/monedas";
@@ -47,6 +47,9 @@ export function CabeceraHero({ usuario }: { usuario?: Miembro }) {
       </header>
 
       <div className="relative px-5 pt-6">
+        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[12px] font-bold backdrop-blur-md">
+          <Globe2 size={14} /> Mis bolsillos multipaís
+        </span>
         <h1 className="text-[34px] leading-[1.08] font-extrabold tracking-tight">
           Bolsillo familiar
           <br />

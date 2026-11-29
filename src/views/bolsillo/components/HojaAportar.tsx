@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Check, Info, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, Info, ShieldCheck, Wallet } from "lucide-react";
 import type { Miembro, ResumenMeta } from "../types";
 import { useFormularioAporte } from "../hooks/useFormularioAporte";
 import { porcentajeVisible } from "../lib/calculos";
@@ -70,12 +70,40 @@ function PasoMonto({ form, resumen, miembros }: PasoProps) {
         {mensaje.length > 100 && <span className="mt-0.5 block text-right text-[10px] text-tinta-suave">{mensaje.length}/140</span>}
       </label>
 
+      {form.usaMiCuenta && (
+        <div
+          role={form.sinSaldo || form.saldoInsuficiente ? "alert" : undefined}
+          className={`flex items-start gap-2 rounded-2xl px-3.5 py-2.5 text-xs ${
+            form.sinSaldo || form.saldoInsuficiente ? "bg-coral-suave text-tinta" : "bg-nexus-50 text-tinta-suave"
+          }`}
+        >
+          <Wallet size={16} className={`mt-0.5 shrink-0 ${form.sinSaldo || form.saldoInsuficiente ? "text-coral" : "text-nexus-600"}`} />
+          <span>
+            {form.sinSaldo ? (
+              <>
+                <b>No tienes saldo en tu cuenta Nexora.</b> Recarga desde el Inicio para poder aportar.
+              </>
+            ) : form.saldoInsuficiente ? (
+              <>
+                <b>Saldo insuficiente.</b> Tienes {formatearMoneda(form.saldoEnSuMoneda, quien.moneda)} disponibles en tu cuenta;
+                baja el monto para continuar.
+              </>
+            ) : (
+              <>
+                Saldo en tu cuenta: <b className="text-tinta">{formatearMoneda(form.saldoEnSuMoneda, quien.moneda)}</b>
+              </>
+            )}
+          </span>
+        </div>
+      )}
+
       <div className="flex gap-2">
         {rapidos.map((v) => (
           <button
             key={v}
             onClick={() => form.setTexto(String(v))}
-            className="flex-1 rounded-full bg-nexus-50 py-2 text-xs font-semibold text-nexus-600 hover:bg-nexus-100"
+            disabled={form.usaMiCuenta && v > form.saldoEnSuMoneda}
+            className="flex-1 rounded-full bg-nexus-50 py-2 text-xs font-semibold text-nexus-600 hover:bg-nexus-100 disabled:opacity-35"
           >
             {formatearMoneda(v, quien.moneda)}
           </button>
@@ -106,7 +134,7 @@ function PasoMonto({ form, resumen, miembros }: PasoProps) {
       </div>
 
       <button
-        disabled={monto <= 0}
+        disabled={monto <= 0 || form.sinSaldo || form.saldoInsuficiente}
         onClick={() => form.irA("confirmar")}
         className="flex items-center justify-center gap-2 rounded-full bg-nexus-600 py-3.5 font-semibold text-white transition hover:bg-nexus-700 disabled:opacity-40"
       >
@@ -141,7 +169,7 @@ function PasoConfirmar({ form, resumen }: PasoProps) {
         <ShieldCheck size={18} className="shrink-0 text-coral" />
         <span>
           <b>Confirmación humana requerida.</b> Nada se mueve hasta que tú lo apruebes. Cada miembro aporta desde su propia cuenta;
-          nadie maneja la plata de otro.
+          nadie maneja la plata de otro.{form.usaMiCuenta && " Este monto se descuenta de tu cuenta Nexora."}
         </span>
       </div>
       {form.error && <p className="text-sm text-red-600">{form.error}</p>}
@@ -151,7 +179,7 @@ function PasoConfirmar({ form, resumen }: PasoProps) {
         </button>
         <button
           onClick={form.confirmar}
-          disabled={form.enviando}
+          disabled={form.enviando || form.sinSaldo || form.saldoInsuficiente}
           className="flex-[2] rounded-full bg-nexus-600 py-3.5 font-semibold text-white hover:bg-nexus-700 disabled:opacity-60"
         >
           {form.enviando ? "Registrando…" : "Confirmar aporte"}

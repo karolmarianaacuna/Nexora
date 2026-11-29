@@ -56,7 +56,7 @@ export function PantallaBolsillo() {
         )}
       </div>
 
-      <BarraNavegacion activa="metas" />
+      <BarraNavegacion />
 
       {principal && (
         <HojaAportar

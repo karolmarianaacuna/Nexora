@@ -124,7 +124,16 @@ export function NexoraFlow() {
     )
   }
   if (route === 'pocket' && account) {
-    return <GoalsView onExit={() => setRoute('home')} />
+    return (
+      <GoalsView
+        onNavigate={(destino) => {
+          if (destino === 'inicio') setRoute('home')
+          else if (destino === 'transferir') openTransfers(null)
+          else if (destino === 'asistente') setRoute('assistant')
+          else openProtection(undefined, 'home')
+        }}
+      />
+    )
   }
   if (route === 'home' && account) {
     return (
