@@ -7,8 +7,6 @@ import type {
   OnboardingInput,
   OnboardingProgress,
   RegisterAccountInput,
-  RecoveryAuthorization,
-  RecoveryChallenge,
   VerificationChallenge,
   Wallet,
   WalletTransferRecord,
