@@ -487,6 +487,7 @@ export function TransfersView({
           recipientName: simulated.recipientName,
           recipientTag: simulated.recipientTag,
           targetCountryName: simulated.targetCountryName,
+          targetCountryCode: draft.targetCountryCode,
           sourceCurrency: simulated.sourceCurrency,
           targetCurrency: simulated.targetCurrency,
           sendAmount: simulated.sendAmount,
