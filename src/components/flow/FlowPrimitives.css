@@ -584,6 +584,7 @@
 @keyframes nx-copy-in { from { transform: translateY(7px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .nx-flow--text-large { font-size: 17px; }
 .nx-flow--text-largest { font-size: 19px; }
+.nx-flow--text-small { font-size: 13px; }
 .nx-flow--high-contrast { --nx-ink: #071d23; --nx-muted: #344a50; --nx-line: #9eacad; }
 .nx-flow__topbar { display: flex; min-height: 34px; align-items: center; gap: 10px; }
 .nx-wordmark { color: #193842; font-size: 19px; font-weight: 850; letter-spacing: -1.1px; }
@@ -671,6 +672,27 @@
 .nx-dashboard-tag span { display: block; margin-bottom: 5px; color: var(--nx-muted); font-size: 9px; }
 .nx-dashboard-tag strong { font-size: 14px; }
 .nx-flow__footer { display: grid; gap: 4px; margin-top: auto; padding-top: 15px; color: #90a0a0; font-size: 9px; text-align: center; }
+
+/* Reusable smart-preferences panel */
+.nx-preferences { display:grid;gap:12px;min-width:0; }
+.nx-preferences fieldset { min-width:0;margin:0;padding:0;border:0; }
+.nx-preferences legend { margin-bottom:7px;color:#193842;font-size:12px;font-weight:850; }
+.nx-preferences__modes { display:grid;gap:8px; }
+.nx-preference-mode { position:relative;min-width:0;min-height:66px;display:grid;grid-template-columns:42px minmax(0,1fr) 22px;align-items:center;gap:10px;padding:10px;border:1px solid #dfe9e5;border-radius:15px;background:#fff;cursor:pointer; }
+.nx-preference-mode input,.nx-preferences__contrast input,.nx-preferences__text-size input { position:absolute;width:1px;height:1px;opacity:0; }
+.nx-preference-mode.is-selected { border-color:#24515c;background:#f0f8f4;box-shadow:0 0 0 2px rgb(36 81 92 / 8%); }
+.nx-preference-mode--advanced.is-selected { background:#e9f2f2; }.nx-preference-mode--assisted.is-selected{background:#fff3ee}
+.nx-preference-mode__icon { width:42px;aspect-ratio:1;display:grid;place-items:center;border-radius:13px;background:#d3ebdd;color:#193842;font-size:21px; }
+.nx-preference-mode--advanced .nx-preference-mode__icon{background:#24515c;color:#fff}.nx-preference-mode--assisted .nx-preference-mode__icon{background:#ffe2d9;color:#c94728}
+.nx-preference-mode>span:nth-child(3){min-width:0;display:grid;gap:3px}.nx-preference-mode strong{font-size:12px}.nx-preference-mode small{color:#526d72;font-size:10px;line-height:1.35}.nx-preference-mode>i{width:21px;height:21px;display:grid;place-items:center;border:1px solid #b9ccc8;border-radius:50%;color:#fff;font-size:11px;font-style:normal}.nx-preference-mode.is-selected>i{border-color:#24515c;background:#24515c}
+.nx-preferences__controls { display:grid;gap:12px;padding:12px;border:1px solid #dfe9e5;border-radius:16px;background:#f8fbf9; }
+.nx-preferences__contrast>div,.nx-preferences__text-size>div{display:grid;gap:6px}.nx-preferences__contrast>div{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-preferences__text-size>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nx-preferences__contrast label,.nx-preferences__text-size label{position:relative;min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px;border:1px solid #d7e2df;border-radius:11px;background:#fff;color:#24515c;font-size:10px;font-weight:800;text-align:center;cursor:pointer}.nx-preferences__contrast label.is-selected,.nx-preferences__text-size label.is-selected{border-color:#193842;background:#193842;color:#fff}.nx-preferences__contrast label>span:first-of-type{width:18px;height:18px;border-radius:50%;background:linear-gradient(90deg,#fff 50%,#24515c 50%);border:1px solid #819795}.nx-preferences__contrast label>span.is-high{background:linear-gradient(90deg,#fff 50%,#071d23 50%);border-color:#071d23}
+.nx-preferences-preview{position:relative;display:grid;gap:6px;overflow:hidden;padding:13px;border-radius:17px;background:linear-gradient(145deg,#193842,#24515c);color:#fff;box-shadow:0 12px 24px -18px #193842}.nx-preferences-preview header{display:flex;justify-content:space-between;align-items:center}.nx-preferences-preview header span{font-size:8px;font-weight:900;letter-spacing:.12em}.nx-preferences-preview header i{width:9px;height:9px;border-radius:50%;background:#e45b38;animation:nx-preferences-pulse 1.8s ease-in-out infinite}.nx-preferences-preview>small{color:#d3ebdd;font-size:9px}.nx-preferences-preview>strong{font-size:22px}.nx-preferences-preview>div{display:flex;justify-content:space-between;gap:8px;font-size:9px}.nx-preferences-preview>p{margin:2px 0;padding:8px;border-radius:9px;background:rgb(255 255 255 / 10%);font-size:9px;line-height:1.4}.nx-preferences-preview__help{background:#d3ebdd!important;color:#193842}.nx-preferences-preview>button{min-height:40px;border:0;border-radius:11px;background:#fff;color:#193842;font-size:11px;font-weight:850;pointer-events:none}.nx-preferences-preview--advanced{background:linear-gradient(145deg,#102b33,#24515c)}.nx-preferences-preview--assisted{background:linear-gradient(145deg,#24515c,#327469)}.nx-preferences-preview.is-high-contrast{background:#071d23;box-shadow:inset 0 0 0 2px #fff}.nx-preferences-preview--text-small{font-size:12px}.nx-preferences-preview--text-large{font-size:16px}.nx-preferences-preview--text-largest{font-size:18px}.nx-preferences-preview.is-reduced-motion header i{animation:none}
+.nx-preferences--compact{margin-top:12px}.nx-preferences--compact .nx-preference-mode{min-height:58px}.nx-profile-preferences{padding-top:2px}.nx-profile-preferences__save{width:100%;min-height:46px;margin-top:10px;border:0;border-radius:13px;background:#193842;color:#fff;font-size:12px;font-weight:850}.nx-profile-preferences__save:disabled{background:#d9e5e1;color:#526d72;cursor:not-allowed}.nx-profile-preferences>p{margin:7px 0 0;color:#216b4b;font-size:11px;text-align:center}.nx-profile-preferences .nx-profile-preferences__error{padding:9px;border-radius:10px;background:#fff0ed;color:#a83b27}
+@keyframes nx-preferences-pulse{50%{transform:scale(1.45);box-shadow:0 0 8px #e45b38}}
+@media(max-width:359px){.nx-preferences__text-size>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.nx-preferences-preview header i{animation:none}}
 @media (max-width: 360px) {
   .nx-flow { padding-right: 19px; padding-left: 19px; }
   .nx-illustration { height: 128px; }

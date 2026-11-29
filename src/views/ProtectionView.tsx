@@ -8,6 +8,7 @@ import {
   analyzeProtectionInput,
 } from '../features/protection/service'
 import { nexoraServices } from '../lib/nexora-services'
+import { ContextualGuide, GuideHelpButton } from '../components/preferences/ContextualGuide'
 
 export interface ProtectionViewProps {
   readonly initialMessage?: string
@@ -236,6 +237,7 @@ export function ProtectionView({
 
   return (
     <main className={`box-border min-h-full w-full max-w-full overflow-x-hidden bg-marfil px-4 py-4 text-petroleo ${textSizeClass}`}>
+      <ContextualGuide module="protection" suggestedStep={analysis ? 2 : 0} contextNote={analysis ? 'El análisis disponible debe interpretarse junto con sus señales y recomendaciones.' : `Seleccionaste analizar ${mode === 'message' ? 'un mensaje' : mode === 'qr_link' ? 'un código QR o enlace' : 'un documento'}. Nexora no actuará sobre el contenido.`} />
       {/* Header limpio */}
       <header className="mb-3.5 flex items-center justify-between gap-2">
         {onBack ? (
@@ -262,7 +264,7 @@ export function ProtectionView({
           </p>
         </div>
 
-        <span className="w-11 shrink-0" />
+        <GuideHelpButton module="protection" />
       </header>
 
       {/* 1. Hero compacto "Centro de Protección" */}

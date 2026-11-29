@@ -3,11 +3,12 @@ import type { MissionDefinition, StampDefinition } from '../../features/passport
 import type { ReactNode } from 'react'
 import { StampArtwork } from './StampArtwork'
 import { MissionArtwork } from './MissionArtwork'
+import { GuideHelpButton } from '../preferences/ContextualGuide'
 
 export type PassportTab = 'passport' | 'stamps' | 'world' | 'missions' | 'history' | 'levels'
 
 export function PassportHeader({ account, noticeOpen, onBack, onToggleNotice }: { readonly account: Account; readonly noticeOpen: boolean; readonly onBack: () => void; readonly onToggleNotice: () => void }) {
-  return <header className="passport-header"><button className="passport-back" onClick={onBack} aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div className="passport-brand"><b>Nexora<span>.</span></b><small>Pasaporte financiero</small></div><button className="passport-bell" onClick={onToggleNotice} aria-label="Notificaciones" aria-expanded={noticeOpen}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M14 21h-4"/></svg></button><span className="passport-avatar" aria-hidden="true">{account.firstName[0]}{account.lastName[0]}</span>{noticeOpen && <div className="passport-notice" role="status"><b>Todo al día</b><p>No tienes notificaciones nuevas.</p></div>}</header>
+  return <header className="passport-header"><button className="passport-back" onClick={onBack} aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div className="passport-brand"><b>Nexora<span>.</span></b><small>Pasaporte financiero</small></div><GuideHelpButton module="passport"/><button className="passport-bell" onClick={onToggleNotice} aria-label="Notificaciones" aria-expanded={noticeOpen}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M14 21h-4"/></svg></button><span className="passport-avatar" aria-hidden="true">{account.firstName[0]}{account.lastName[0]}</span>{noticeOpen && <div className="passport-notice" role="status"><b>Todo al día</b><p>No tienes notificaciones nuevas.</p></div>}</header>
 }
 
 const NAV_ITEMS: ReadonlyArray<{ readonly id: PassportTab; readonly path: string; readonly label: string }> = [

@@ -55,7 +55,7 @@ export function DeviceFrame({ children, left, right, fullBleed = false }: Device
   const { w, h } = useViewport()
   const accessibility = account?.preferences.accessibility ?? pendingAccount?.preferences.accessibility
   const accessibilityClass = accessibility
-    ? ` nx-app-text-${accessibility.textSize}${accessibility.highContrast ? ' nx-app-high-contrast' : ''}${accessibility.reducedMotion ? ' nx-app-reduce-motion' : ''}`
+    ? ` nx-app-mode-${accessibility.experience} nx-app-text-${accessibility.textSize}${accessibility.highContrast ? ' nx-app-high-contrast' : ''}${accessibility.simpleExplanations ? ' nx-app-financial-help' : ''}${accessibility.reducedMotion ? ' nx-app-reduce-motion' : ''}`
     : ''
 
   // El marco compacto de escritorio mide 390 × 820 px; la app móvil real
@@ -67,6 +67,7 @@ export function DeviceFrame({ children, left, right, fullBleed = false }: Device
       <div className="nx-phone-real">
         {/* VISTA ACTIVA: el contenido de una pantalla vive en su propio componente. */}
         <div className={`nx-content${fullBleed ? ' nx-content--full-bleed' : ''}${accessibilityClass}`}>{children}</div>
+        <div className={`nx-modal-root${fullBleed ? ' nx-modal-root--full-bleed' : ''}`} />
       </div>
     )
   }
@@ -88,6 +89,7 @@ export function DeviceFrame({ children, left, right, fullBleed = false }: Device
           <div className="nx-island" aria-hidden="true" />
           <StatusBar />
           <div className={`nx-content${fullBleed ? ' nx-content--full-bleed' : ''}${accessibilityClass}`}>{children}</div>
+          <div className={`nx-modal-root${fullBleed ? ' nx-modal-root--full-bleed' : ''}`} />
           <div className="nx-home" aria-hidden="true" />
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Account, Wallet } from '../features/auth/models'
 import type { TransferCurrency } from '../features/transfers/models'
 import { convertToWalletMinorUnits, formatMoney } from '../features/transfers/service'
@@ -8,6 +9,8 @@ import { getErrorMessage } from '../utils/errors'
 import { TarjetaBolsilloMultipais } from './bolsillo/crear/TarjetaBolsilloMultipais'
 import { PassportView } from './PassportView'
 import { PassportEntryCard } from '../components/passport/PassportEntryCard'
+import { PreferencesPanel } from '../components/preferences/PreferencesPanel'
+import { ContextualGuide, GuideHelpButton } from '../components/preferences/ContextualGuide'
 
 interface HomeViewProps {
   readonly account: Account
@@ -89,7 +92,7 @@ export function HomeView({
   onCreatePocket,
   onOpenPocket,
 }: HomeViewProps) {
-  const { logout } = useAuth()
+  const { logout, updateAccessibilityPreferences } = useAuth()
   const [wallet, setWallet] = useState<Wallet | null>(() =>
     nexoraServices.wallet.getPrimaryWallet(account.id),
   )
@@ -102,6 +105,12 @@ export function HomeView({
   const [selectedPlanId, setSelectedPlanId] = useState<SmartRemittancePlan['id']>('balanced')
   const [error, setError] = useState<string | null>(null)
   const [showPassport, setShowPassport] = useState(false)
+  const [showPreferences, setShowPreferences] = useState(false)
+  const [preferenceDraft, setPreferenceDraft] = useState(account.preferences.accessibility)
+  const [preferencesSaved, setPreferencesSaved] = useState(false)
+  const [preferencesSaving, setPreferencesSaving] = useState(false)
+  const [preferencesError, setPreferencesError] = useState<string | null>(null)
+  const [pendingExit, setPendingExit] = useState<'profile' | 'logout' | null>(null)
 
   const carouselRef = useRef<HTMLDivElement | null>(null)
   const feedbackTimerRef = useRef<number | null>(null)
@@ -120,6 +129,46 @@ export function HomeView({
       if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current)
     }
   }, [account.id])
+
+  useEffect(() => setPreferenceDraft(account.preferences.accessibility), [account.preferences.accessibility])
+
+  const preferencesDirty = JSON.stringify(preferenceDraft) !== JSON.stringify(account.preferences.accessibility)
+
+  async function savePreferences() {
+    if (!preferencesDirty || preferencesSaving) return
+    setPreferencesError(null)
+    setPreferencesSaving(true)
+    try {
+      await Promise.resolve(updateAccessibilityPreferences(preferenceDraft))
+      setPreferencesSaved(true)
+    } catch (reason) {
+      setPreferencesError(getErrorMessage(reason, 'No pudimos guardar tus preferencias. Inténtalo nuevamente.'))
+    } finally {
+      setPreferencesSaving(false)
+    }
+  }
+
+  function requestProfileClose() {
+    if (preferencesDirty) return setPendingExit('profile')
+    setShowPreferences(false)
+    setOpenDrawer('none')
+  }
+
+  function discardPendingChanges() {
+    setPreferenceDraft(account.preferences.accessibility)
+    const action = pendingExit
+    setPendingExit(null)
+    if (action === 'logout') signOut(true)
+    else { setShowPreferences(false);setOpenDrawer('none') }
+  }
+
+  function continueAfterSave() {
+    setPreferencesSaved(false)
+    const action = pendingExit
+    setPendingExit(null)
+    if (action === 'logout') signOut(true)
+    else { setShowPreferences(false);setOpenDrawer('none') }
+  }
 
   const recentTransfers = nexoraServices.wallet.getTransferHistory(account.id).slice(0, 3)
   const latestTransfer = recentTransfers[0] ?? null
@@ -236,7 +285,8 @@ export function HomeView({
     }
   }
 
-  function signOut() {
+  function signOut(force = false) {
+    if (preferencesDirty && !force) { setPendingExit('logout');return }
     setError(null)
     try {
       logout()
@@ -264,6 +314,7 @@ export function HomeView({
           </div>
 
           <div className="flex items-center gap-2">
+            <GuideHelpButton module="home" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-petroleo/10 bg-menta text-sm font-black text-petroleo" />
             <button
               aria-label="Notificaciones"
               aria-expanded={openDrawer === 'notifications'}
@@ -283,7 +334,7 @@ export function HomeView({
               aria-label="Perfil y sesión"
               aria-expanded={openDrawer === 'profile'}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-petroleo/10 bg-white text-petroleo shadow-2xs transition-transform hover:bg-menta/35 active:scale-[0.98]"
-              onClick={() => setOpenDrawer((prev) => (prev === 'profile' ? 'none' : 'profile'))}
+              onClick={() => openDrawer === 'profile' ? requestProfileClose() : setOpenDrawer('profile')}
               type="button"
             >
               <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -332,14 +383,35 @@ export function HomeView({
               </span>
             </div>
             <button
+              className="mt-3 min-h-[44px] w-full rounded-2xl border border-petroleo/15 bg-menta/35 text-xs font-extrabold text-petroleo transition hover:bg-menta/55"
+              onClick={() => setShowPreferences(value => !value)}
+              type="button"
+              aria-expanded={showPreferences}
+            >
+              Personalizar mi experiencia
+            </button>
+            {showPreferences && <div className="nx-profile-preferences">
+              <PreferencesPanel compact value={preferenceDraft} onChange={setPreferenceDraft} />
+              <button className="nx-profile-preferences__save" disabled={!preferencesDirty || preferencesSaving} onClick={() => void savePreferences()} type="button">{preferencesSaving ? 'Guardando preferencias...' : preferencesDirty ? 'Guardar preferencias' : 'Preferencias actualizadas'}</button>
+              {preferencesError && <p className="nx-profile-preferences__error" role="alert">{preferencesError}</p>}
+            </div>}
+            <button
               className="mt-3 min-h-[44px] w-full rounded-2xl border border-coral/30 bg-coral/8 text-xs font-extrabold text-coral transition hover:bg-coral/15"
-              onClick={signOut}
+              onClick={() => signOut()}
               type="button"
             >
               Cerrar sesión
             </button>
           </section>
         )}
+
+        <ContextualGuide module="home" contextNote={recentTransfers.length === 0 ? 'Todavía no tienes transferencias registradas. Puedes comenzar con una simulación, Academia o el botón Enviar dinero.' : `Tienes ${recentTransfers.length} movimiento${recentTransfers.length === 1 ? '' : 's'} reciente${recentTransfers.length === 1 ? '' : 's'} para consultar.`} />
+
+        {accessibility.experience === 'advanced' && <details className="nx-advanced-details">
+          <summary>Ver detalles financieros</summary>
+          <div><span>Movimientos recientes <b>{recentTransfers.length}</b></span><span>Moneda principal <b>{primaryCurrency}</b></span><span>Passport <b>{passport ? 'Activo' : 'Pendiente'}</b></span></div>
+          <p>Estos datos provienen exclusivamente de tu actividad registrada en Nexora.</p>
+        </details>}
 
         {/* Carrusel deslizable horizontal: Slide 1 (Saldo) + Slide 2 (Tarjeta Virtual) */}
         <section aria-label="Tarjetas principales" className="mb-4">
@@ -923,7 +995,7 @@ export function HomeView({
 
           <button
             className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-oceano/75 transition hover:text-coral"
-            onClick={signOut}
+            onClick={() => signOut()}
             type="button"
           >
             <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -1095,6 +1167,17 @@ export function HomeView({
           </div>
         </div>
       )}
+      {typeof document !== 'undefined' && document.querySelector('.nx-modal-root') && createPortal(<>
+      {pendingExit && !preferencesSaved && <div className="nx-preferences-confirm" role="dialog" aria-modal="true" aria-labelledby="pending-preferences-title"><div>
+        <h2 id="pending-preferences-title">Tienes cambios sin guardar</h2><p>Guarda tus preferencias, descártalas o continúa editando.</p>
+        <button onClick={() => void savePreferences()} disabled={preferencesSaving} type="button">{preferencesSaving ? 'Guardando preferencias...' : 'Guardar cambios'}</button>
+        <button onClick={discardPendingChanges} type="button">Descartar cambios</button>
+        <button onClick={() => setPendingExit(null)} type="button">Seguir editando</button>
+      </div></div>}
+      {preferencesSaved && <div className="nx-preferences-success" role="status" aria-live="polite" aria-labelledby="preferences-success-title"><div>
+        <span aria-hidden="true">✓</span><small>PERSONALIZACIÓN NEXORA</small><h2 id="preferences-success-title">¡Preferencias guardadas!</h2><p>Tu experiencia Nexora se ha actualizado correctamente.</p><button onClick={continueAfterSave} type="button">Continuar</button>
+      </div></div>}
+      </>, document.querySelector('.nx-modal-root')!)}
     </main>
   )
 }

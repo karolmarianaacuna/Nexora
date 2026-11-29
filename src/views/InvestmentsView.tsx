@@ -4,6 +4,7 @@ import {
   type RiskProfile,
 } from '../services/aiAdvisor';
 import type { ImportedPlan } from './SimulatorView';
+import { ContextualGuide, GuideHelpButton } from '../components/preferences/ContextualGuide';
 
 type HorizonKey = '6m' | '1a' | '3a';
 
@@ -271,7 +272,8 @@ export function InvestmentsView({
   ).toFixed(1);
 
   return (
-    <main className="min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
+    <main className="min-h-full w-full max-w-full overflow-x-clip bg-marfil px-4 pb-8 pt-4 text-petroleo">
+      <ContextualGuide module="investments" />
       {/* Encabezado */}
       <header className="mb-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -280,7 +282,8 @@ export function InvestmentsView({
               ← Inicio
             </button>
           )}
-          <div className="ml-auto flex gap-2">
+          <div className="ml-auto flex items-center gap-2">
+            <GuideHelpButton module="investments" />
             {onOpenSimulator && <button type="button" onClick={onOpenSimulator} className="min-h-9 rounded-full bg-menta/70 px-3 text-[11px] font-bold text-petroleo">Simulador</button>}
             {onOpenAcademy && <button type="button" onClick={onOpenAcademy} className="min-h-9 rounded-full bg-salmon/20 px-3 text-[11px] font-bold text-petroleo">Academia</button>}
           </div>

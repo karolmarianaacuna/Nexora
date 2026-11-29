@@ -14,6 +14,7 @@ import {
   getCorridorByCurrency,
 } from '../features/transfers/service'
 import { nexoraServices } from '../lib/nexora-services'
+import { ContextualGuide, GuideHelpButton } from '../components/preferences/ContextualGuide'
 
 export interface AssistantViewProps {
   readonly onBack?: () => void
@@ -221,7 +222,13 @@ export function AssistantView({
     const delayMs = reducedMotion ? 120 : 420
     thinkingTimerRef.current = window.setTimeout(() => {
       thinkingTimerRef.current = null
-      const assistantReply = processAssistantPrompt(clean, defaultCurrency, account?.firstName)
+      const baseReply = processAssistantPrompt(clean, defaultCurrency, account?.firstName)
+      const experience = account?.preferences.accessibility.experience ?? 'essential'
+      const assistantReply: AssistantMessage = experience === 'advanced'
+        ? { ...baseReply, text: `${baseReply.text}\n\nDetalle: revisa las cifras, supuestos y comparaciones disponibles antes de tomar una decisión.` }
+        : experience === 'assisted'
+          ? { ...baseReply, text: `${baseReply.text}\n\nSiguiente paso: abre la opción relacionada, revisa sus datos y confirma solamente cuando todo coincida.` }
+          : baseReply
       setMessages((prev) => [...prev, assistantReply])
       speakReply(assistantReply.text)
     }, delayMs)
@@ -379,6 +386,7 @@ export function AssistantView({
 
   return (
     <main className={`flex min-h-full w-full max-w-full flex-col bg-marfil text-petroleo ${textSizeClass}`}>
+      <ContextualGuide module="assistant" />
       {/* Barra superior compacta + Escenario Conversation Live */}
       <header className="sticky top-0 z-10 bg-gradient-to-b from-petroleo via-petroleo to-oceano px-4 pt-2.5 pb-3 text-white shadow-sm">
         <div className="flex items-center justify-between gap-2">
@@ -400,7 +408,7 @@ export function AssistantView({
             <span className="w-11" />
           )}
 
-          <div className="min-w-0 text-center">
+          <div className="min-w-0 flex-1 text-center">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-0.5 text-[9px] font-extrabold tracking-[0.12em] text-menta uppercase">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
@@ -414,6 +422,8 @@ export function AssistantView({
             </h1>
           </div>
 
+          <div className="flex shrink-0 items-center gap-1">
+          <GuideHelpButton className="border-white/15 bg-white/10 text-white hover:bg-white/20" module="assistant" />
           <button
             aria-label={voiceOutputEnabled ? 'Silenciar voz del asistente' : 'Activar voz del asistente'}
             aria-pressed={voiceOutputEnabled}
@@ -436,6 +446,7 @@ export function AssistantView({
               </svg>
             )}
           </button>
+          </div>
         </div>
 
         {/* Orbe compacto y luminoso Conversation Live */}

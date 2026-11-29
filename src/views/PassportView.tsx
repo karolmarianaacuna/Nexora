@@ -7,6 +7,7 @@ import './PassportView.css'
 import { StampArtwork } from '../components/passport/StampArtwork'
 import { PassportBookCover } from '../components/passport/PassportBookCover'
 import { MissionArtwork } from '../components/passport/MissionArtwork'
+import { ContextualGuide } from '../components/preferences/ContextualGuide'
 
 const FinancialWorld = lazy(async () => {
   const module = await import('../components/passport/FinancialWorld')
@@ -54,6 +55,7 @@ export function PassportView({ account, onBack }: { readonly account: Account; r
   }
 
   return <main className={`nx-passport passport-shell passport-text-${account.preferences.accessibility.textSize} ${account.preferences.accessibility.highContrast ? 'passport-contrast' : ''}`}>
+    <ContextualGuide module="passport" suggestedStep={tab === 'passport' ? 0 : tab === 'stamps' ? 1 : tab === 'world' ? 2 : 3} contextNote={tab === 'passport' ? `Tu pasaporte tiene ${activeEarnedCount} de 20 sellos verificados.` : tab === 'stamps' ? 'Compara sellos obtenidos y bloqueados; abre cualquiera para consultar su requisito.' : tab === 'world' ? 'El mapa muestra únicamente países y rutas de operaciones registradas.' : tab === 'missions' ? 'Selecciona una misión disponible y completa sus pasos para registrar el aprendizaje.' : tab === 'history' ? 'Filtra los acontecimientos registrados por tipo.' : 'Revisa tu nivel actual y los sellos necesarios para avanzar.'} />
     <PassportHeader account={account} noticeOpen={noticeOpen} onBack={onBack} onToggleNotice={() => setNoticeOpen(value => !value)} />
     <section className="passport-content">
       {tab === 'passport' && <>

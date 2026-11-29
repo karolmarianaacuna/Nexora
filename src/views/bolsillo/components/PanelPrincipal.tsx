@@ -9,6 +9,7 @@ import { AvatarMiembro } from "./AvatarMiembro";
 import { Bandera } from "./Bandera";
 import { BarraConPerilla } from "./FrascoAhorro";
 import { ICONO_META, IlustracionMeta } from "./IlustracionMeta";
+import { GuideHelpButton } from "../../../components/preferences/ContextualGuide";
 
 const VIDRIO =
   "border border-white/80 bg-white/55 shadow-[0_14px_36px_-18px_rgb(25_56_66/0.35),inset_0_0_0_1px_rgb(160_230_220/0.3)] backdrop-blur-xl";
@@ -31,6 +32,7 @@ export function CabeceraHero({ usuario }: { usuario?: Miembro }) {
           nexora<span className="text-[#f0846a]">.</span>
         </span>
         <div className="flex items-center gap-3">
+          <GuideHelpButton className="border-white/25 bg-white/15 text-white hover:bg-white/25" module="pocket" />
           <button
             className="relative rounded-full border border-white/25 bg-white/15 p-2.5 backdrop-blur-md"
             aria-label="Notificaciones"

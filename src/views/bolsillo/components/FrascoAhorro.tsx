@@ -1,12 +1,13 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, MoreHorizontal } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { porcentajeVisible } from "../lib/calculos";
 import { formatearMoneda } from "../lib/monedas";
 import type { ResumenMeta } from "../types";
 import { LogoNexus } from "./Encabezado";
 import { ICONO_META } from "./IlustracionMeta";
+import { GuideHelpButton } from "../../../components/preferences/ContextualGuide";
 
 /** Contorno del vidrio (cuello + hombros + cuerpo): también recorta lo que hay adentro */
 const CUERPO = "M58 100 L242 100 C262 104 272 118 272 140 L272 282 Q272 322 232 322 L68 322 Q28 322 28 282 L28 140 C28 118 38 104 58 100 Z";
@@ -256,9 +257,7 @@ export function FrascoHero({ resumen, volverA }: { resumen: ResumenMeta; volverA
         <div className="flex justify-center">
           <LogoNexus />
         </div>
-        <button className="rounded-full p-2 text-tinta" aria-label="Más opciones">
-          <MoreHorizontal size={24} />
-        </button>
+        <GuideHelpButton className="h-10 w-10" module="pocket" />
       </header>
 
       <div className="px-5 pt-5">

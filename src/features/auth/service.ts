@@ -1,7 +1,7 @@
 import { AppError } from '../../shared/errors/AppError.ts'
 import { hashPassword } from '../../infrastructure/providers/mock/crypto.ts'
 import type { MockProviderContract, SessionIdentity } from '../../infrastructure/providers/mock/contracts.ts'
-import type { Account, RegisterAccountInput, VerificationChallenge } from './models.ts'
+import type { AccessibilityPreferences, Account, RegisterAccountInput, VerificationChallenge } from './models.ts'
 import { validateRegistration } from './validation.ts'
 
 export class AuthService {
@@ -31,6 +31,10 @@ export class AuthService {
 
   logout(sessionId: string): void {
     this.provider.logout(sessionId)
+  }
+
+  updateAccessibilityPreferences(userId: string, preferences: AccessibilityPreferences): Account {
+    return this.provider.updateAccessibilityPreferences(userId, preferences)
   }
 
   requestVerificationCode(userId: string): Promise<VerificationChallenge> {

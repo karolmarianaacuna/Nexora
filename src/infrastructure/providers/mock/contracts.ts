@@ -32,6 +32,7 @@ export interface MockProviderContract {
   getOnboardingProgress(userId: string): OnboardingProgress
   saveOnboardingProgress(userId: string, progress: OnboardingProgress): OnboardingProgress
   activateAccount(userId: string, input: OnboardingInput): Account
+  updateAccessibilityPreferences(userId: string, accessibility: Account['preferences']['accessibility']): Account
   getWallet(userId: string): Wallet | null
   debitWallet(userId: string, amountMinorUnits: number): Wallet
   topUpWallet(userId: string, amountMinorUnits: number): Wallet

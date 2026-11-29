@@ -112,3 +112,39 @@ test('verifies, onboards, activates once, and creates isolated simulated-balance
   assert.equal(secondWallet?.ownerId, secondActive.id)
   assert.notEqual(secondWallet?.id, walletId)
 })
+
+test('updates smart preferences per user without changing wallet or Passport data', async () => {
+  const services = createServices()
+  const identity = await services.auth.register({
+    ...registration,
+    alias: 'preferencias.user',
+    email: 'preferencias@example.test',
+  })
+  const challenge = await services.auth.requestVerificationCode(identity.account.id)
+  await services.auth.verifyAccount(identity.account.id, challenge.code)
+  const active = services.onboarding.complete(identity.account.id, onboardingInput)
+  const walletBefore = services.wallet.getPrimaryWallet(active.id)
+  const passportBefore = services.passport.getInitialPassport(active.id)
+
+  const updated = services.auth.updateAccessibilityPreferences(active.id, {
+    experience: 'assisted',
+    textSize: 'small',
+    highContrast: true,
+    simpleExplanations: true,
+    reducedMotion: true,
+  })
+
+  assert.deepEqual(updated.preferences.accessibility, {
+    experience: 'assisted',
+    textSize: 'small',
+    highContrast: true,
+    simpleExplanations: true,
+    reducedMotion: true,
+  })
+  assert.equal(services.wallet.getPrimaryWallet(active.id)?.id, walletBefore?.id)
+  assert.equal(services.wallet.getPrimaryWallet(active.id)?.balanceMinorUnits, walletBefore?.balanceMinorUnits)
+  assert.equal(services.passport.getInitialPassport(active.id)?.id, passportBefore?.id)
+  assert.deepEqual(services.passport.getInitialPassport(active.id)?.events, passportBefore?.events)
+  const loggedInAgain = await services.auth.login('preferencias.user', registration.password)
+  assert.deepEqual(loggedInAgain.account.preferences.accessibility, updated.preferences.accessibility)
+})

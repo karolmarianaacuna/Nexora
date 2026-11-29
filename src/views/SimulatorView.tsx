@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { askAcademyGuide } from '../services/aiAdvisor';
+import { ContextualGuide, GuideHelpButton } from '../components/preferences/ContextualGuide';
 
 type SimInstrument = 'usdt' | 'oro' | 'btc';
 
@@ -233,14 +234,18 @@ export function SimulatorView({ onApplyPlan, onBack }: SimulatorViewProps) {
   };
 
   return (
-    <main className="min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
+    <main className="min-h-full w-full max-w-full overflow-x-clip bg-marfil px-4 pb-8 pt-4 text-petroleo">
+      <ContextualGuide module="simulator" />
       {/* Encabezado */}
       <header className="mb-4">
-        {onBack && (
-          <button type="button" onClick={onBack} className="mb-3 min-h-9 rounded-full border border-petroleo/10 bg-white px-3 text-xs font-bold text-petroleo">
-            ← Inicio
-          </button>
-        )}
+        <div className="mb-3 flex items-center justify-between gap-2">
+          {onBack && (
+            <button type="button" onClick={onBack} className="min-h-9 rounded-full border border-petroleo/10 bg-white px-3 text-xs font-bold text-petroleo">
+              ← Inicio
+            </button>
+          )}
+          <GuideHelpButton module="simulator" />
+        </div>
         <h1 className="text-2xl font-extrabold tracking-tight">
           Simulador <span className="text-coral">financiero</span>
         </h1>

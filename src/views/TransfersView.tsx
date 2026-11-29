@@ -22,6 +22,7 @@ import {
 } from '../features/transfers/service'
 import { nexoraServices } from '../lib/nexora-services'
 import { getErrorMessage } from '../utils/errors'
+import { ContextualGuide, GuideHelpButton } from '../components/preferences/ContextualGuide'
 
 export interface TransfersViewProps {
   readonly initialDraft?: TransferDraft | null
@@ -527,6 +528,7 @@ export function TransfersView({
   if (receipt) {
     return (
       <main className={`box-border min-h-full w-full max-w-full overflow-x-hidden bg-marfil px-4 py-4 text-petroleo ${textSizeClass}`}>
+        <ContextualGuide module="transfers" suggestedStep={4} contextNote="La operación fue registrada por el servicio simulado. Revisa el comprobante y consulta tu historial para verificarla." />
         <header className="mb-4 flex items-center justify-between gap-2">
           {onBack ? (
             <button
@@ -548,7 +550,7 @@ export function TransfersView({
             </h1>
             <p className="text-[11px] font-medium text-oceano/75">Envío simulado</p>
           </div>
-          <span className="w-11 shrink-0" />
+          <GuideHelpButton module="transfers" />
         </header>
 
         <section className="overflow-hidden rounded-[24px] border border-petroleo/10 bg-white shadow-xs">
@@ -663,6 +665,7 @@ export function TransfersView({
   return (
     <main className={`relative flex min-h-full w-full max-w-full flex-col overflow-x-clip bg-marfil text-petroleo ${textSizeClass}`}>
       <div className="box-border flex-1 overflow-x-hidden px-4 pt-4 pb-28">
+        <ContextualGuide module="transfers" suggestedStep={mirror.requiresHumanPause ? 3 : amountInput ? 1 : 0} contextNote={mirror.requiresHumanPause ? 'La pausa humana está activa: completa las verificaciones antes de autorizar.' : 'Verifica destinatario y monto; después compara costo, tasa y monto recibido en el GPS financiero.'} />
       {/* Header limpio y bien alineado */}
       <header className="mb-4 flex items-center justify-between gap-2">
         {onBack ? (
@@ -689,6 +692,8 @@ export function TransfersView({
           </p>
         </div>
 
+        <div className="flex shrink-0 items-center gap-1">
+        <GuideHelpButton module="transfers" />
         {onOpenProtection ? (
           <button
             aria-label="Abrir Escudo Anti-Estafas"
@@ -703,6 +708,7 @@ export function TransfersView({
         ) : (
           <span className="w-11 shrink-0" />
         )}
+        </div>
       </header>
 
       {/* Banner si viene de borrador del Asistente */}

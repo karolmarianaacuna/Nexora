@@ -12,7 +12,7 @@ export type FinancialInterest =
 
 export interface AccessibilityPreferences {
   readonly experience: 'essential' | 'advanced' | 'assisted'
-  readonly textSize: 'normal' | 'large' | 'largest'
+  readonly textSize: 'small' | 'normal' | 'large' | 'largest'
   readonly highContrast: boolean
   readonly simpleExplanations: boolean
   readonly reducedMotion: boolean

@@ -1,6 +1,7 @@
 import { AppError } from '../../../shared/errors/AppError.ts'
 import type {
   Account,
+  AccessibilityPreferences,
   CurrencyCode,
   FinancialPassport,
   MockSession,
@@ -45,9 +46,40 @@ const DEFAULT_ACCESSIBILITY = {
   experience: 'essential',
   textSize: 'normal',
   highContrast: false,
-  simpleExplanations: true,
+  simpleExplanations: false,
   reducedMotion: false,
 } as const
+
+const PREFERENCES_STORAGE_PREFIX = 'nexora:accessibility:'
+
+function readStoredAccessibility(userId: string): AccessibilityPreferences | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(`${PREFERENCES_STORAGE_PREFIX}${userId}`)
+    if (!raw) return null
+    const stored = JSON.parse(raw) as Partial<AccessibilityPreferences>
+    const experience = ['essential', 'advanced', 'assisted'].includes(String(stored.experience)) ? stored.experience : DEFAULT_ACCESSIBILITY.experience
+    const textSize = ['small', 'normal', 'large', 'largest'].includes(String(stored.textSize)) ? stored.textSize : DEFAULT_ACCESSIBILITY.textSize
+    return {
+      experience: experience as AccessibilityPreferences['experience'],
+      textSize: textSize as AccessibilityPreferences['textSize'],
+      highContrast: Boolean(stored.highContrast),
+      simpleExplanations: Boolean(stored.simpleExplanations),
+      reducedMotion: Boolean(stored.reducedMotion),
+    }
+  } catch {
+    return null
+  }
+}
+
+function storeAccessibility(userId: string, accessibility: AccessibilityPreferences): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(`${PREFERENCES_STORAGE_PREFIX}${userId}`, JSON.stringify(accessibility))
+  } catch {
+    // El almacenamiento puede estar deshabilitado; la sesión activa sigue funcionando en memoria.
+  }
+}
 
 export const INITIAL_WALLET_BALANCES_MINOR_UNITS: Readonly<Record<CurrencyCode, number>> = {
   COP: 150000000, // $1.500.000 COP
@@ -93,7 +125,7 @@ export class MockProvider implements MockProviderContract {
         primaryCurrency: 'COP',
         locale: 'es-CO',
         financialInterests: ['learn', 'send_money', 'save'],
-        accessibility: { ...DEFAULT_ACCESSIBILITY },
+        accessibility: readStoredAccessibility(JURY_DEMO_USER_ID) ?? { ...DEFAULT_ACCESSIBILITY },
       },
       createdAt: now,
     }
@@ -262,6 +294,7 @@ export class MockProvider implements MockProviderContract {
     }
 
     this.accounts.set(userId, active)
+    storeAccessibility(userId, active.preferences.accessibility)
     this.wallets.set(userId, {
       id: randomId(),
       ownerId: userId,
@@ -290,6 +323,20 @@ export class MockProvider implements MockProviderContract {
     })
     this.onboarding.delete(userId)
     return active
+  }
+
+  updateAccessibilityPreferences(userId: string, accessibility: Account['preferences']['accessibility']): Account {
+    const account = this.requireAccount(userId, 'active')
+    const updated: Account = {
+      ...account,
+      preferences: {
+        ...account.preferences,
+        accessibility: { ...accessibility },
+      },
+    }
+    this.accounts.set(userId, updated)
+    storeAccessibility(userId, updated.preferences.accessibility)
+    return updated
   }
 
   getWallet(userId: string): Wallet | null {

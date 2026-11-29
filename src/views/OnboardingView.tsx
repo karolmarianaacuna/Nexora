@@ -10,6 +10,7 @@ import type {
 import { useAuth } from '../context/AuthContext'
 import { FlowButton, FlowPage, FormError, TourSpotlight } from '../components/flow/FlowPrimitives'
 import { getErrorMessage } from '../utils/errors'
+import { PreferencesPanel } from '../components/preferences/PreferencesPanel'
 
 interface OnboardingViewProps {
   readonly onComplete: (account: Account) => void
@@ -40,7 +41,7 @@ const DEFAULT_ACCESSIBILITY: AccessibilityPreferences = {
   experience: 'essential',
   textSize: 'normal',
   highContrast: false,
-  simpleExplanations: true,
+  simpleExplanations: false,
   reducedMotion: false,
 }
 
@@ -241,56 +242,8 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
         )}
         {step === 3 && (
           <>
-            <fieldset className="nx-choice-group" data-onboarding-tour="experience">
-              <legend className="nx-field__label">¿Cómo prefieres usar Nexora?</legend>
-              {([
-                ['essential', 'Esencial', 'Quiero una experiencia sencilla.'],
-                ['advanced', 'Avanzada', 'Prefiero ver más detalle.'],
-                ['assisted', 'Acompañada', 'Quiero explicaciones paso a paso.'],
-              ] as const).map(([value, title, description]) => (
-                <label className={`nx-radio-card${accessibility.experience === value ? ' is-selected' : ''}`} key={value}>
-                  <input checked={accessibility.experience === value} name="experience" onChange={() => setAccessibility((currentValue) => ({ ...currentValue, experience: value }))} type="radio" />
-                  <span><strong>{title}</strong><small>{description}</small></span>
-                </label>
-              ))}
-            </fieldset>
-            <section aria-label="Ajustes de accesibilidad" className="nx-accessibility-panel" data-onboarding-tour="preferences">
-              <fieldset className="nx-contrast-control">
-                <legend>Contraste de pantalla</legend>
-                <p>Elige la opción que te ayude a leer mejor.</p>
-                <div className="nx-contrast-options">
-                  {([false, true] as const).map((highContrast) => (
-                    <label className={`nx-contrast-option${accessibility.highContrast === highContrast ? ' is-selected' : ''}`} key={String(highContrast)}>
-                      <input checked={accessibility.highContrast === highContrast} name="contrast" onChange={() => setAccessibility((currentValue) => ({ ...currentValue, highContrast }))} type="radio" />
-                      <span aria-hidden="true" className={`nx-contrast-disc${highContrast ? ' nx-contrast-disc--high' : ''}`} />
-                      <span>{highContrast ? 'Alto' : 'Normal'}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <div className="nx-text-size-control" data-onboarding-tour="text-size">
-                <label htmlFor="onboarding-text-size"><strong>Tamaño del texto</strong><small>Desliza para ajustar la lectura.</small></label>
-                <div className="nx-text-size-slider">
-                  <span aria-hidden="true" className="nx-text-size-slider__small">A−</span>
-                  <input aria-label="Tamaño del texto" id="onboarding-text-size" max="2" min="0" onChange={(event) => {
-                    const sizes = ['normal', 'large', 'largest'] as const
-                    const textSize = sizes[Number(event.currentTarget.value)] ?? 'normal'
-                    setAccessibility((currentValue) => ({ ...currentValue, textSize }))
-                  }} step="1" type="range" value={['normal', 'large', 'largest'].indexOf(accessibility.textSize)} />
-                  <span aria-hidden="true" className="nx-text-size-slider__large">A+</span>
-                </div>
-                <p aria-live="polite" className={`nx-text-size-preview nx-text-size-preview--${accessibility.textSize}`}>Tu saldo y tus movimientos están aquí.</p>
-              </div>
-              <label className="nx-preference-switch"><span><strong>Explicaciones sencillas</strong><small>Usar palabras más directas.</small></span><input checked={accessibility.simpleExplanations} onChange={(event) => {
-                const simpleExplanations = event.currentTarget.checked
-                setAccessibility((currentValue) => ({ ...currentValue, simpleExplanations }))
-              }} type="checkbox" /></label>
-              <label className="nx-preference-switch"><span><strong>Reducir movimiento</strong><small>Usar menos animaciones en pantalla.</small></span><input checked={accessibility.reducedMotion} onChange={(event) => {
-                const reducedMotion = event.currentTarget.checked
-                setAccessibility((currentValue) => ({ ...currentValue, reducedMotion }))
-              }} type="checkbox" /></label>
-            </section>
-            <p className="nx-form-note">Vista de demostración: en una app móvil, algunas preferencias pueden depender de los ajustes del teléfono.</p>
+            <PreferencesPanel value={accessibility} onChange={setAccessibility} />
+            <p className="nx-form-note">La vista previa usa datos ilustrativos y no realiza operaciones financieras.</p>
             {error && <FormError>{error}</FormError>}
             <div className="nx-form-actions">
               <FlowButton onClick={() => setStep(2)} type="button" variant="secondary">Atrás</FlowButton>

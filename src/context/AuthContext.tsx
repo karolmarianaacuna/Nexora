@@ -9,6 +9,7 @@ import {
 import { AppError } from '../shared/errors/AppError'
 import type {
   Account,
+  AccessibilityPreferences,
   MockSession,
   OnboardingInput,
   OnboardingProgress,
@@ -28,6 +29,7 @@ interface AuthContextValue {
   getOnboardingProgress(): OnboardingProgress
   saveOnboardingProgress(progress: OnboardingProgress): OnboardingProgress
   completeOnboarding(input: OnboardingInput): Account
+  updateAccessibilityPreferences(preferences: AccessibilityPreferences): Account
   requestRecovery(email: string): { readonly available: false }
   logout(): void
 }
@@ -94,6 +96,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const requestRecovery = useCallback((_email: string) => nexoraServices.auth.requestRecovery(), [])
 
+  const updateAccessibilityPreferences = useCallback((preferences: AccessibilityPreferences) => {
+    if (!account) throw new AppError('SESSION_REQUIRED', 'Inicia sesiÃ³n para cambiar tus preferencias.')
+    const updated = nexoraServices.auth.updateAccessibilityPreferences(account.id, preferences)
+    setAccount(updated)
+    return updated
+  }, [account])
+
   const logout = useCallback(() => {
     if (session) nexoraServices.auth.logout(session.id)
     setSession(null)
@@ -112,6 +121,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     getOnboardingProgress,
     saveOnboardingProgress,
     completeOnboarding,
+    updateAccessibilityPreferences,
     requestRecovery,
     logout,
   }), [
@@ -125,6 +135,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     getOnboardingProgress,
     saveOnboardingProgress,
     completeOnboarding,
+    updateAccessibilityPreferences,
     requestRecovery,
     logout,
   ])

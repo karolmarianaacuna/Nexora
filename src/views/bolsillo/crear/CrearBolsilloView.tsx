@@ -18,6 +18,7 @@ import { formatearMoneda, formatearNumero, MONEDA_DE_PAIS, NOMBRE_PAIS, TASAS_SI
 import type { BolsilloFamiliar, CodigoPais, IconoMeta, Miembro } from "../types";
 import { Bandera } from "../components/Bandera";
 import { AvatarMiembro } from "../components/AvatarMiembro";
+import { ContextualGuide, GuideHelpButton } from "../../../components/preferences/ContextualGuide";
 import { ICONO_META } from "../components/IlustracionMeta";
 
 /* ============================ Datos del asistente ============================ */
@@ -212,6 +213,7 @@ export function CrearBolsilloView({ nombreUsuario, onBack, onCreated }: Props) {
   /* ---------------------------------- Pasos ---------------------------------- */
   return (
     <main className="relative flex min-h-full flex-col bg-marfil text-petroleo">
+      <ContextualGuide module="pocket" contextNote="Define una meta, moneda y objetivo. Crear el bolsillo no añade aportes ni conversiones por sí solo." />
       <header className="flex items-center gap-2 px-3 pt-4">
         <button
           onClick={() => (paso === 0 ? onBack() : setPaso((p) => p - 1))}
@@ -220,6 +222,7 @@ export function CrearBolsilloView({ nombreUsuario, onBack, onCreated }: Props) {
         >
           <ChevronLeft size={24} />
         </button>
+        <GuideHelpButton className="ml-auto" module="pocket" />
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold tracking-wider text-oceano uppercase">
             Paso {paso + 1} de {PASOS.length}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { askAcademyGuide } from '../services/aiAdvisor';
+import { ContextualGuide, GuideHelpButton } from '../components/preferences/ContextualGuide';
 
 interface Lesson {
   id: string;
@@ -115,7 +116,8 @@ export function AcademyView({ onBack, onOpenSimulator }: AcademyViewProps) {
   };
 
   return (
-    <main className="min-h-full w-full max-w-full bg-marfil px-4 pb-8 pt-12 text-petroleo">
+    <main className="min-h-full w-full max-w-full overflow-x-clip bg-marfil px-4 pb-8 pt-4 text-petroleo">
+      <ContextualGuide module="academy" />
       {/* Encabezado */}
       <header className="mb-4">
         <div className="mb-3 flex items-center justify-between gap-2">
@@ -124,11 +126,14 @@ export function AcademyView({ onBack, onOpenSimulator }: AcademyViewProps) {
               ← Inicio
             </button>
           )}
+          <div className="ml-auto flex items-center gap-2">
+          <GuideHelpButton module="academy" />
           {onOpenSimulator && (
             <button type="button" onClick={onOpenSimulator} className="ml-auto min-h-9 rounded-full bg-menta/70 px-3 text-[11px] font-bold text-petroleo">
               Probar simulador →
             </button>
           )}
+          </div>
         </div>
         <p className="text-[11px] font-bold text-oceano">
           Academia financiera contextual con IA

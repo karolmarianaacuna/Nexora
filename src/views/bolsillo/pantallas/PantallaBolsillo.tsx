@@ -13,6 +13,7 @@ import {
   SaldoBolsillo,
   TarjetaMetaHero,
 } from "../components/PanelPrincipal";
+import { ContextualGuide } from "../../../components/preferences/ContextualGuide";
 
 /** Pantalla 1: Bolsillo familiar multipaís (meta + familia + saldo por moneda + actividad) */
 export function PantallaBolsillo() {
@@ -35,6 +36,7 @@ export function PantallaBolsillo() {
   return (
     <>
       <div className="flex flex-1 flex-col bg-gradient-to-b from-[#eaf3f1] to-[#e2eded]">
+        <ContextualGuide module="pocket" suggestedStep={principal ? 1 : 0} contextNote={principal ? `Tu meta principal registra su saldo y aportes disponibles. Consulta cuánto falta sin generar movimientos automáticos.` : 'Crea una meta para comenzar a organizar aportes y monedas.'} />
         <CabeceraHero usuario={usuario} />
 
         {principal && (

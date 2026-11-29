@@ -11,6 +11,7 @@ import { GraficaCrecimiento } from "../components/GraficaCrecimiento";
 import { HistorialAportes } from "../components/HistorialAportes";
 import { HojaAportar } from "../components/HojaAportar";
 import { UsarPlata } from "../components/UsarPlata";
+import { ContextualGuide } from "../../../components/preferences/ContextualGuide";
 
 /** Pantalla 2: detalle de una meta de ahorro (progreso + aportes por país) */
 export function PantallaMeta({ metaId }: { metaId: string }) {
@@ -34,6 +35,7 @@ export function PantallaMeta({ metaId }: { metaId: string }) {
 
   return (
     <div className="flex flex-1 flex-col bg-gradient-to-b from-[#f6f8fb] via-[#e8eef4] to-[#dfe7ef]">
+      <ContextualGuide module="pocket" contextNote={`Consulta el avance de ${resumen.meta.nombre}, sus aportes y el saldo disponible antes de realizar una nueva acción.`} />
       <FrascoHero resumen={resumen} volverA="/bolsillo-familiar" />
 
       <main className="flex flex-1 flex-col gap-4 px-5 pt-4 pb-2">
