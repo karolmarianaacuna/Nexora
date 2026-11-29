@@ -29,7 +29,6 @@
 .nx-welcome__tour-play { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; background: #d9f4ec; color: #168d7e; font-size: 12px; }
 .nx-welcome__tour-top:hover { transform: translateY(-1px); background: linear-gradient(110deg, #ed6d43, #d94b33); box-shadow: 0 11px 22px rgb(210 76 48 / 28%), inset 0 1px 0 rgb(255 255 255 / 24%); }
 .nx-welcome__tour-top .nx-welcome__tour-play { background: rgb(255 255 255 / 22%); color: #fff; }
-.nx-welcome__tour-top:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #087d73, 0 8px 18px rgb(210 76 48 / 22%); }
 .nx-welcome__login-link, .nx-welcome__secondary { border: 0; background: transparent; color: #226b68; cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; }
 .nx-welcome__login-link { padding: 9px 12px; border: 1px solid #cce5df; border-radius: 999px; background: rgb(255 255 255 / 80%); }
 .nx-welcome__login-link span { margin-left: 4px; }
@@ -311,7 +310,7 @@
 }
 .nx-tour-target { position: relative; border-radius: 12px; }
 .nx-tour-target[data-tour="names"], .nx-tour-target[data-tour="pin"] { display: grid; gap: 12px; }
-.nx-tour-target.is-tour-active, .nx-tour-target[data-tour-active="true"] { z-index: 51; padding: 5px; margin: -5px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 3px #fff, 0 0 0 7px #14a997, 0 0 25px 10px rgb(20 169 151 / 35%); }
+.nx-tour-target.is-tour-active, .nx-tour-target[data-tour-active="true"] { z-index: auto; padding: 0; margin: 0; border-radius: 14px; background: transparent; box-shadow: none; }
 .nx-guide-button { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin-left: 8px; padding: 0 14px; border: 1px solid #e45b38; border-radius: 999px; background: linear-gradient(110deg, #f17b4a, #df4c32); box-shadow: 0 5px 14px rgb(228 91 56 / 24%); color: #fff; cursor: pointer; font: inherit; font-size: 14px; font-weight: 800; white-space: nowrap; transition: background-color 140ms ease, border-color 140ms ease; }
 .nx-guide-button:hover { border-color: #c9492e; background: linear-gradient(110deg, #e96b3d, #cb402d); }
 .nx-guide-button > span { display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; background: rgb(255 255 255 / 22%); color: #fff; font-size: 11px; }
@@ -333,20 +332,23 @@
 .nx-voice-input__message { color: var(--nx-muted); font-size: 11px; line-height: 1.45; }
 .nx-welcome__tour-link { display: block; align-self: center; margin: 10px auto 0; padding: 7px; border: 0; background: transparent; color: #287267; cursor: pointer; font: inherit; font-size: 12px; font-weight: 750; }
 .nx-welcome__tour-link span { margin-left: 3px; }
-.nx-tour-backdrop { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; overflow-y: auto; overscroll-behavior: contain; padding: 24px; background: rgb(17 39 42 / 58%); backdrop-filter: blur(5px); }
-.nx-tour-card { position: relative; width: min(100%, 360px); box-sizing: border-box; padding: 27px 23px 21px; border: 1px solid #e5eee9; border-radius: 25px; background: #fff; box-shadow: 0 24px 70px rgb(8 35 37 / 24%); }
+.nx-tour-backdrop { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; overflow-y: auto; overscroll-behavior: contain; padding: 24px; background: transparent; }
+.nx-tour-card { position: relative; width: min(100%, 360px); box-sizing: border-box; padding: 19px 18px 15px; border: 1px solid #e5eee9; border-radius: 23px; background: #fff; box-shadow: 0 24px 70px rgb(8 35 37 / 24%); }
 .nx-tour-backdrop { align-items: end; }
-.nx-tour-card { max-height: min(48dvh, 390px); overflow-y: auto; }
-.nx-tour-card h2 { margin: 0; color: var(--nx-ink); font-size: 27px; letter-spacing: -.7px; }
-.nx-tour-card > p:not(.nx-flow__eyebrow) { margin: 11px 0 22px; color: var(--nx-muted); font-size: 15px; line-height: 1.6; }
-.nx-tour-card .nx-flow__eyebrow { margin: 0 0 8px; font-size: 10px; }
-.nx-tour-close { position: absolute; top: 11px; right: 13px; display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 50%; background: #f2f7f4; color: var(--nx-ink); cursor: pointer; font-size: 24px; }
-.nx-tour-progress { display: flex; gap: 6px; margin-bottom: 18px; }
+.nx-tour-card { z-index: 2; max-height: min(43dvh, 340px); overflow-y: auto; }
+.nx-tour-backdrop:has(.nx-tour-spotlight[data-placement="top"]) .nx-tour-card { align-self: start; margin-top: 10px; }
+.nx-tour-spotlight { position: fixed; z-index: 1; display: block; border-radius: 14px; background: transparent; box-shadow: 0 0 0 3px #fff, 0 0 0 7px #18a894, 0 0 0 9999px rgb(17 39 42 / 64%); pointer-events: none; }
+.nx-tour-card h2 { max-width: calc(100% - 36px); margin: 0; color: var(--nx-ink); font-size: 23px; letter-spacing: -.5px; line-height: 1.2; }
+.nx-tour-card > p:not(.nx-flow__eyebrow) { margin: 8px 0 13px; color: var(--nx-muted); font-size: 13px; line-height: 1.45; }
+.nx-tour-card .nx-flow__eyebrow { margin: 0 0 6px; font-size: 9px; }
+.nx-tour-close { position: absolute; top: 9px; right: 10px; display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 50%; background: #f2f7f4; color: var(--nx-ink); cursor: pointer; font-size: 22px; }
+.nx-tour-progress { display: flex; gap: 6px; margin-bottom: 12px; }
 .nx-tour-progress span { width: 8px; height: 8px; border-radius: 99px; background: #dce7e2; }
 .nx-tour-progress span[aria-current="step"] { width: 24px; background: #2c8a75; }
 .nx-tour-actions { display: flex; align-items: center; gap: 10px; }
 .nx-tour-actions .nx-button { flex: 1; }
-.nx-tour-back { min-height: 48px; padding: 0 15px; border: 1px solid var(--nx-line); border-radius: 13px; background: #fff; color: var(--nx-ink); cursor: pointer; font: inherit; font-size: 13px; font-weight: 750; }
+.nx-tour-back { min-height: 42px; padding: 0 15px; border: 1px solid var(--nx-line); border-radius: 13px; background: #fff; color: var(--nx-ink); cursor: pointer; font: inherit; font-size: 13px; font-weight: 750; }
+.nx-tour-actions .nx-button { min-height: 42px; }
 .nx-tour-back:hover { background: #f4faf6; }
 .nx-login-hero { position: relative; display: grid; height: clamp(205px, 26dvh, 245px); place-items: center; margin: -8px -10px 0; }
 .nx-login-hero__halo { position: absolute; width: min(64vw, 230px); aspect-ratio: 1; border: 1px solid rgb(46 200 188 / 18%); border-radius: 50%; box-shadow: 0 0 0 14px rgb(46 200 188 / 4%), 0 0 0 28px rgb(46 200 188 / 2%); }
@@ -559,6 +561,7 @@
 .nx-skip-link { position: absolute; z-index: 50; top: 8px; left: 8px; transform: translateY(-160%); padding: 10px 14px; border-radius: 10px; background: var(--nx-ink); color: #fff; font-size: 13px; font-weight: 750; }
 .nx-skip-link:focus { transform: translateY(0); }
 .nx-flow :is(button, a, input, select):focus-visible { outline: 3px solid #237d6d; outline-offset: 3px; }
+.nx-flow.nx-welcome .nx-welcome__tour-top:focus-visible { outline: none; box-shadow: 0 8px 18px rgb(210 76 48 / 22%), inset 0 1px 0 rgb(255 255 255 / 28%); }
 .nx-flow { -webkit-tap-highlight-color: rgb(35 125 109 / 18%); }
 /* Login and registration remain easy to read and tap on the phone screen. */
 .nx-flow:has(.nx-switch-copy) .nx-flow__content { max-width: 390px; }

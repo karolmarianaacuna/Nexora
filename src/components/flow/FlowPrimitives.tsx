@@ -1,4 +1,4 @@
-import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useState, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import type { AccessibilityPreferences } from '../../features/auth/models'
 import { NexoraIllustration, NexoraMark, NexoraWordmark, type NexoraIllustrationKind } from './NexoraIllustration'
@@ -58,6 +58,47 @@ interface FlowButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function FlowButton({ variant = 'primary', className = '', ...props }: FlowButtonProps) {
   return <button {...props} className={`nx-button nx-button--${variant}${className ? ` ${className}` : ''}`} />
+}
+
+export function TourSpotlight({ selector }: { readonly selector: string }) {
+  const [rect, setRect] = useState<{ readonly left: number; readonly top: number; readonly width: number; readonly height: number; readonly placement: 'top' | 'bottom' } | null>(null)
+
+  useEffect(() => {
+    const target = document.querySelector<HTMLElement>(selector)
+    if (!target) return
+
+    const update = () => {
+      const targetRect = target.getBoundingClientRect()
+      const screen = document.querySelector<HTMLElement>('.nx-screen')
+      const screenRect = screen?.getBoundingClientRect()
+      const scale = screen && screenRect && screen.offsetWidth ? screenRect.width / screen.offsetWidth : 1
+      const originX = screenRect?.left ?? 0
+      const originY = screenRect?.top ?? 0
+      const top = (targetRect.top - originY) / scale
+      const screenHeight = screen && scale ? screen.offsetHeight : window.innerHeight
+      setRect({
+        left: (targetRect.left - originX) / scale - 7,
+        top: top - 7,
+        width: targetRect.width / scale + 14,
+        height: targetRect.height / scale + 14,
+        placement: top + targetRect.height / scale > screenHeight / 2 ? 'top' : 'bottom',
+      })
+    }
+
+    update()
+    window.addEventListener('resize', update)
+    window.addEventListener('scroll', update, true)
+    const observer = new ResizeObserver(update)
+    observer.observe(target)
+    return () => {
+      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', update, true)
+      observer.disconnect()
+    }
+  }, [selector])
+
+  if (!rect) return null
+  return <span aria-hidden="true" className="nx-tour-spotlight" data-placement={rect.placement} style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height } as CSSProperties} />
 }
 
 interface FlowFieldProps extends InputHTMLAttributes<HTMLInputElement> {

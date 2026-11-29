@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import type { Account } from '../features/auth/models'
 import { useAuth } from '../context/AuthContext'
 import { DocumentVoiceInput } from '../components/flow/DocumentVoiceInput'
-import { FlowButton, FlowField } from '../components/flow/FlowPrimitives'
+import { FlowButton, FlowField, TourSpotlight } from '../components/flow/FlowPrimitives'
 import { NexoraMark } from '../components/flow/NexoraIllustration'
 import { CountryFlag } from '../components/flow/CountryFlag'
 import { createDemoCredentials, normalizeDocument } from './demoCredentials'
@@ -180,6 +180,7 @@ export function WelcomeView({ onLogin, onRegister }: WelcomeViewProps) {
       </section>
       {tourStep !== null && (
         <div className="nx-tour-backdrop" onClick={closeTour}>
+          <TourSpotlight selector={`[data-tour="${tour[tourStep].target}"]`} />
           <section aria-describedby="nx-tour-description" aria-labelledby="nx-tour-title" aria-modal="true" className="nx-tour-card" id="nx-tour-dialog" onClick={(event) => event.stopPropagation()} role="dialog">
             <button aria-label="Cerrar recorrido" className="nx-tour-close" onClick={closeTour} ref={tourCloseButton} type="button">×</button>
             <p className="nx-flow__eyebrow">TOUR GUIADO · PASO {tourStep + 1} DE {tour.length}</p>

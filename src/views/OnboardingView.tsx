@@ -8,7 +8,7 @@ import type {
   OnboardingInput,
 } from '../features/auth/models'
 import { useAuth } from '../context/AuthContext'
-import { FlowButton, FlowPage, FormError } from '../components/flow/FlowPrimitives'
+import { FlowButton, FlowPage, FormError, TourSpotlight } from '../components/flow/FlowPrimitives'
 import { getErrorMessage } from '../utils/errors'
 
 interface OnboardingViewProps {
@@ -301,6 +301,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
       </form>
       <p className="nx-form-note">El avance se conserva solo en memoria durante esta sesión.</p>
       {tourIndex !== null && <div className="nx-tour-backdrop" onClick={closeTour}>
+        <TourSpotlight selector={`[data-onboarding-tour="${tour[tourIndex].target}"]`} />
         <section aria-describedby="onboarding-tour-description" aria-labelledby="onboarding-tour-title" aria-modal="true" className="nx-tour-card" id="onboarding-tour-dialog" onClick={(event) => event.stopPropagation()} role="dialog">
           <button aria-label="Cerrar recorrido" className="nx-tour-close" onClick={closeTour} ref={tourCloseRef} type="button">×</button>
           <p className="nx-flow__eyebrow">TOUR GUIADO · PASO {tourIndex + 1} DE {tour.length}</p>

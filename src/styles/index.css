@@ -172,13 +172,12 @@ body {
 .nx-phone-real .nx-content--full-bleed { padding: 0; }
 .nx-content:has(.nx-login-success) { inset: 0; overflow: hidden; }
 .nx-phone-real .nx-content:has(.nx-login-success) { padding: 0; }
-.nx-content:has(.nx-welcome) { overflow: hidden; }
-.nx-content:has(.nx-welcome) { background: linear-gradient(to bottom, #fff 0 calc(100% - 22px), #24505C calc(100% - 22px)); }
-.nx-screen:has(.nx-welcome) .nx-content { top: 50px; }
+.nx-content:has(.nx-welcome) { overflow: hidden; background: #24505C; }
+.nx-screen:has(.nx-welcome) .nx-content { top: 54px; bottom: 0; }
 .nx-screen:has(.nx-welcome) { background: #fff; }
-.nx-screen:has(.nx-welcome)::after { position: absolute; z-index: 0; right: 0; bottom: 0; left: 0; height: 22px; background: #24505C; content: ""; pointer-events: none; }
+.nx-screen:has(.nx-welcome)::after { display: none; }
 .nx-screen:has(.nx-welcome) .nx-home { background: #fff; }
-.nx-phone-real .nx-content:has(.nx-welcome) { background: linear-gradient(to bottom, #fff 0 calc(100% - env(safe-area-inset-bottom)), #24505C calc(100% - env(safe-area-inset-bottom))); }
+.nx-phone-real .nx-content:has(.nx-welcome) { background: #24505C; }
 .nx-content:has(.nx-welcome input:focus) { overflow-y: auto; }
 
 /* ===================================================================

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Account } from '../features/auth/models'
 import { useAuth } from '../context/AuthContext'
 import { DocumentVoiceInput } from '../components/flow/DocumentVoiceInput'
-import { FlowButton, FlowField, FlowPage, FormError } from '../components/flow/FlowPrimitives'
+import { FlowButton, FlowField, FlowPage, FormError, TourSpotlight } from '../components/flow/FlowPrimitives'
 import { createDemoCredentials, normalizeDocument } from './demoCredentials'
 import { getErrorMessage } from '../utils/errors'
 
@@ -148,6 +148,7 @@ export function RegisterView({ onBack, onLogin, onRegistered }: RegisterViewProp
       </form>
       <p className="nx-switch-copy">¿Ya tienes cuenta? <button className="nx-link" onClick={onLogin} type="button">Iniciar sesión</button></p>
       {tourStep !== null && <div className="nx-tour-backdrop" onClick={closeTour}>
+        <TourSpotlight selector={`[data-tour="${activeTour[tourStep].target}"]`} />
         <section aria-describedby="register-tour-description" aria-labelledby="register-tour-title" aria-modal="true" className="nx-tour-card" id="register-tour-dialog" onClick={(event) => event.stopPropagation()} role="dialog">
           <button aria-label="Cerrar recorrido" className="nx-tour-close" onClick={closeTour} ref={tourCloseButton} type="button">×</button>
           <p className="nx-flow__eyebrow">TOUR GUIADO · PASO {tourStep + 1} DE {activeTour.length}</p>
