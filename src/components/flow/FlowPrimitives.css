@@ -755,6 +755,12 @@
 .nx-welcome__auth-zone .nx-welcome__account-prompt { color: #d8eeea; font-size: 13px; }
 .nx-welcome__auth-zone .nx-welcome__account-prompt .nx-link { color: #fff; font-size: 13px; font-weight: 850; }
 .nx-welcome__auth-zone .nx-welcome-note { color: #bddbd5; }
+.nx-jury-demo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 7px auto 0; padding: 8px 10px; border: 1px solid rgb(219 245 237 / 22%); border-radius: 13px; background: rgb(255 255 255 / 8%); }
+.nx-jury-demo > div { display: grid; gap: 2px; min-width: 0; }
+.nx-jury-demo strong { color: #f5fffc; font-size: 10px; }
+.nx-jury-demo span { color: #d0ebe5; font-size: 9px; white-space: nowrap; }
+.nx-jury-demo button { flex: 0 0 auto; min-height: 30px; padding: 0 9px; border: 0; border-radius: 999px; background: #e65d3d; color: #fff; font-size: 9px; font-weight: 800; }
+.nx-jury-demo button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .nx-welcome__login-content::before { border-color: rgb(196 244 231 / 14%); box-shadow: 0 0 0 13px rgb(196 244 231 / 4%), 0 0 0 29px rgb(196 244 231 / 7%), 0 0 0 44px rgb(196 244 231 / 3%); }
 .nx-welcome__login-content::after { border-color: rgb(237 125 97 / 28%); }
 .nx-welcome:has(.nx-login-panel--intuitive) { background: #fff; }
