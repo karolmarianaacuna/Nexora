@@ -720,50 +720,54 @@
   .nx-flow *, .nx-flow *::before, .nx-flow *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
   .nx-motion-toggle { display: none; }
 }
-.nx-welcome__auth-zone { position: relative; z-index: 1; flex: 1; margin: 12px -24px -10px; padding: 29px 28px 22px; border-radius: 30px 30px 0 0; background: #24505C; box-shadow: 0 -8px 26px rgb(7 83 78 / 13%), inset 0 1px 0 rgb(255 255 255 / 10%); color: #f5fffc; }
-.nx-welcome__auth-zone .nx-welcome__login-copy { margin: 0 0 13px; }
-.nx-welcome__auth-zone .nx-welcome__login-copy .nx-welcome__title { font-size: clamp(25px, 7.2vw, 30px); font-weight: 900; letter-spacing: -.9px; line-height: 1.08; }
-.nx-welcome__auth-zone .nx-welcome__login-copy .nx-welcome__description { margin-top: 7px; font-size: 14px; line-height: 1.45; }
+.nx-welcome__auth-zone { position: relative; z-index: 1; flex: 1; margin: 6px -20px -8px; padding: 18px 22px 16px; border-radius: 26px 26px 0 0; background: #24505C; box-shadow: 0 -8px 26px rgb(7 83 78 / 13%), inset 0 1px 0 rgb(255 255 255 / 10%); color: #f5fffc; }
+.nx-welcome__auth-zone .nx-welcome__login-copy { margin: 0 0 9px; }
+.nx-welcome__auth-zone .nx-welcome__login-copy .nx-welcome__title { font-size: clamp(22px, 6.4vw, 26px); font-weight: 900; letter-spacing: -.9px; line-height: 1.08; }
+.nx-welcome__auth-zone .nx-welcome__login-copy .nx-welcome__description { margin-top: 4px; font-size: 13px; line-height: 1.4; }
 .nx-welcome__auth-zone .nx-welcome__login-copy .nx-welcome__title > span,
 .nx-welcome__auth-zone .nx-welcome__login-copy .nx-welcome__title > em { color: #f7fffd; }
 .nx-welcome__auth-zone .nx-welcome__login-copy .nx-welcome__description { color: #d0ebe5; }
-.nx-welcome__auth-zone .nx-login-panel--intuitive { margin: 0; padding: 2px 4px 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-field__label { color: #f5fffc; font-size: 14px; font-weight: 800; letter-spacing: .05px; }
-.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-welcome__login-form { gap: 12px; }
-.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-field__input { min-height: 49px; border-color: #e1efeb; background: #fff; color: #183f45; box-shadow: 0 2px 6px rgb(3 54 57 / 10%); font-size: 16px; }
+.nx-welcome__auth-zone .nx-login-panel--intuitive { margin: 0; padding: 2px 2px 2px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-field__label { color: #f5fffc; font-size: 13px; font-weight: 800; letter-spacing: .05px; }
+.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-welcome__login-form { gap: 8px; }
+.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-field__input { min-height: 44px; border-color: #e1efeb; background: #fff; color: #183f45; box-shadow: 0 2px 6px rgb(3 54 57 / 10%); font-size: 15px; }
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-field__input::placeholder { color: #8b9da0; }
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-field__leading-icon { color: #34787a; }
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-voice-input--compact .nx-voice-input__button { background: #e4f4f0; color: #147c73; }
-.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry { border-color: rgb(223 241 235 / 46%); background: rgb(6 83 82 / 36%); }
-.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry { padding-right: 58px; }
-.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__slots { gap: 8px; }
-.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__slots > span { min-height: 46px; border-radius: 13px; font-size: 19px; }
-.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__toggle { right: 1px; width: 44px; height: 44px; border: 1px solid #d9ebe5; box-shadow: 0 2px 5px rgb(3 54 57 / 9%); }
+.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry { min-height: 48px; border-color: rgb(223 241 235 / 46%); background: rgb(6 83 82 / 36%); }
+.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry { padding-right: 54px; }
+.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__slots { gap: 7px; }
+.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__slots > span { min-height: 42px; border-radius: 12px; font-size: 18px; }
+.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__toggle { right: 1px; width: 42px; height: 42px; border: 1px solid #d9ebe5; box-shadow: 0 2px 5px rgb(3 54 57 / 9%); }
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__slots > span { border-color: #e4eeeb; background: #fff; color: #0f4751; }
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__slots > span.is-filled { border-color: #9fddbd; background: #edf8f1; color: #145f53; }
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__toggle { background: #f4fbf8; color: #08746e; }
-.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-forgot-code { min-height: 38px; color: #e1fff5; font-size: 13px; font-weight: 750; }
+.nx-welcome__auth-zone .nx-login-panel--intuitive .nx-forgot-code { min-height: 32px; color: #e1fff5; font-size: 12px; font-weight: 750; }
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-field__input.is-invalid,
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-field__input[aria-invalid="true"] { border-color: #ffaaa0; background: #fff8f7; }
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry.is-invalid { border-color: #ffaaa0; background: rgb(118 34 39 / 22%); }
 .nx-welcome__auth-zone .nx-login-panel--intuitive .nx-pin-entry__slots > span.is-invalid { border-color: #f4a49c; background: #fff0ee; color: #a63c36; }
 .nx-welcome__auth-zone .nx-login-field-status--valid { color: #bdffdb; }
 .nx-welcome__auth-zone .nx-login-field-status--error { color: #ffd1cb; }
-.nx-welcome__auth-zone [data-tour="signin"] .nx-button { border-color: #f2fcf8; background: linear-gradient(180deg, #fff, #e9f3ef); box-shadow: 0 7px 14px rgb(3 50 54 / 18%), inset 0 1px 0 #fff; color: #15575a; }
+.nx-welcome__auth-zone [data-tour="signin"] .nx-button { min-height: 46px; border-color: #f2fcf8; background: linear-gradient(180deg, #fff, #e9f3ef); box-shadow: 0 7px 14px rgb(3 50 54 / 18%), inset 0 1px 0 #fff; color: #15575a; }
 .nx-welcome__auth-zone [data-tour="signin"] .nx-button:hover:not(:disabled) { background: #fff; box-shadow: 0 10px 19px rgb(3 50 54 / 22%); }
 .nx-welcome__auth-zone [data-tour="signin"] .nx-button:disabled { border-color: #abc9c3; background: #a9c4c1; box-shadow: none; color: #315f60; cursor: not-allowed; opacity: 1; }
-.nx-welcome__auth-zone .nx-welcome__account-prompt { color: #d8eeea; font-size: 13px; }
-.nx-welcome__auth-zone .nx-welcome__account-prompt .nx-link { color: #fff; font-size: 13px; font-weight: 850; }
-.nx-welcome__auth-zone .nx-welcome-note { color: #bddbd5; }
-.nx-jury-demo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 7px auto 0; padding: 8px 10px; border: 1px solid rgb(219 245 237 / 22%); border-radius: 13px; background: rgb(255 255 255 / 8%); }
+.nx-welcome__auth-zone .nx-welcome__account-prompt { min-height: 36px; margin-top: 2px; color: #d8eeea; font-size: 13px; }
+.nx-welcome__auth-zone .nx-welcome__account-prompt .nx-link { min-height: 36px; color: #fff; font-size: 13px; font-weight: 850; }
+.nx-welcome__auth-zone .nx-welcome-note { margin-top: 2px; color: #bddbd5; }
+.nx-jury-demo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px auto 0; padding: 8px 11px; border: 1px solid rgb(219 245 237 / 24%); border-radius: 13px; background: rgb(255 255 255 / 9%); }
 .nx-jury-demo > div { display: grid; gap: 2px; min-width: 0; }
-.nx-jury-demo strong { color: #f5fffc; font-size: 10px; }
-.nx-jury-demo span { color: #d0ebe5; font-size: 9px; white-space: nowrap; }
-.nx-jury-demo button { flex: 0 0 auto; min-height: 30px; padding: 0 9px; border: 0; border-radius: 999px; background: #e65d3d; color: #fff; font-size: 9px; font-weight: 800; }
+.nx-jury-demo strong { color: #f5fffc; font-size: 10.5px; }
+.nx-jury-demo span { color: #d0ebe5; font-size: 9.5px; white-space: nowrap; }
+.nx-jury-demo button { flex: 0 0 auto; min-height: 34px; padding: 0 11px; border: 0; border-radius: 999px; background: #e65d3d; color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; }
 .nx-jury-demo button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .nx-welcome__login-content::before { border-color: rgb(196 244 231 / 14%); box-shadow: 0 0 0 13px rgb(196 244 231 / 4%), 0 0 0 29px rgb(196 244 231 / 7%), 0 0 0 44px rgb(196 244 231 / 3%); }
 .nx-welcome__login-content::after { border-color: rgb(237 125 97 / 28%); }
-.nx-welcome:has(.nx-login-panel--intuitive) { background: #fff; }
+.nx-welcome:has(.nx-login-panel--intuitive) { padding: 8px 20px 8px; background: #fff; }
+.nx-welcome:has(.nx-login-panel--intuitive) .nx-welcome__topbar { min-height: 40px; padding: 0 1px 2px; }
+.nx-welcome:has(.nx-login-panel--intuitive) .nx-welcome__tour-top { min-height: 38px; padding: 0 13px 0 10px; font-size: 13px; }
+.nx-welcome:has(.nx-login-panel--intuitive) .nx-welcome__hero--login { min-height: clamp(106px, 14dvh, 124px); margin: -4px -15px -4px; }
+.nx-welcome:has(.nx-login-panel--intuitive) .nx-welcome__hero--login .nx-welcome__globe { width: min(56%, 158px); max-height: 112px; }
 .nx-welcome:has(.nx-login-panel--intuitive)::before, .nx-welcome:has(.nx-login-panel--intuitive)::after,
 .nx-welcome:has(.nx-login-panel--intuitive) .nx-welcome__login-content::before, .nx-welcome:has(.nx-login-panel--intuitive) .nx-welcome__login-content::after { display: none; }
 .nx-flow--reduce-motion *, .nx-flow--reduce-motion *::before, .nx-flow--reduce-motion *::after {

@@ -127,6 +127,10 @@ export function NexoraFlow() {
     return (
       <AssistantView
         onBack={() => setRoute('home')}
+        onOpenInvestments={() => {
+          setImportedPlan(null)
+          setRoute('investments')
+        }}
         onOpenProtection={(prefillText) => openProtection(prefillText, 'assistant')}
         onOpenTransferDraft={(draft) => openTransfers(draft)}
       />

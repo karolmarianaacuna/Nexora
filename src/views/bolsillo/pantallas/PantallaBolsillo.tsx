@@ -34,22 +34,22 @@ export function PantallaBolsillo() {
 
   return (
     <>
-      <div className="flex flex-1 flex-col bg-gradient-to-b from-[#eaf3f1] to-[#e2eded]">
+      <div className="flex flex-1 flex-col overflow-x-hidden bg-marfil text-petroleo">
         <CabeceraHero usuario={usuario} />
 
         {principal && (
-          <div className="flex flex-1 flex-col gap-5 pb-5">
+          <div className="flex flex-1 flex-col gap-4 pt-3 pb-5">
             <TarjetaMetaHero resumen={principal} />
             <FamiliaDelMes bolsillo={bolsillo} metaId={principal.meta.id} />
             <SaldoBolsillo resumen={principal} />
             <ActividadReciente bolsillo={bolsillo} metaId={principal.meta.id} />
 
-            <div className="px-5">
+            <div className="px-4">
               <button
                 onClick={() => setHojaAbierta(true)}
-                className="flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#f2694a] to-[#fb9a5a] py-4 text-lg font-bold text-white shadow-[0_14px_28px_-10px_rgb(242_105_74/0.7)] transition hover:brightness-105 active:scale-[0.98]"
+                className="flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-2xl bg-petroleo py-3.5 text-[15px] font-extrabold text-white shadow-sm transition hover:bg-oceano active:scale-[0.98]"
               >
-                <Users size={22} /> Aportar a la meta
+                <Users size={20} /> Aportar a la meta
               </button>
             </div>
           </div>

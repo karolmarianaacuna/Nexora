@@ -21,6 +21,11 @@ export const ASSISTANT_QUICK_CHIPS: readonly QuickCommandChip[] = [
     prompt: 'Estaba trabajando y me llegaron 40.000 pesos, no sé qué hacer, ¿qué me recomiendas?',
   },
   {
+    id: 'invest-money',
+    label: '¿Cómo puedo invertir mi plata?',
+    prompt: 'Quiero hacer crecer mi plata, ¿cómo puedo invertir?',
+  },
+  {
     id: 'send-mom-chile',
     label: 'Enviar 250.000 COP a mi mamá en Chile',
     prompt: 'Enviar 250.000 COP a mi mamá en Chile',
@@ -443,10 +448,35 @@ export function processAssistantPrompt(
     }
   }
 
+  // 3.5. Intención de inversión / hacer crecer el dinero / rendimiento / portafolio
+  const isInvestmentIntent =
+    /\b(invertir|inversion|inversiones|hacer crecer|crecer mi plata|crecer mi dinero|rendimiento|rendimientos|rentabilidad|portafolio|donde meto mi plata|donde pongo mi plata|donde meto mi dinero|donde pongo mi dinero|acciones|fondos|cdt|cdts)\b/.test(
+      normalized,
+    )
+
+  if (isInvestmentIntent) {
+    const amount = parseAmountFromText(normalized)
+    const sourceCurrency = detectSourceCurrencyForTransfer(normalized, defaultSourceCurrency)
+    const amountPhrase = amount ? ` con ${formatMoney(amount, sourceCurrency)}` : ''
+
+    return {
+      id: createId('msg'),
+      role: 'assistant',
+      text: `¡Excelente iniciativa, ${friendlyName}! Para empezar${amountPhrase} sin apuros, lo más sano es definir primero tu objetivo y nivel de riesgo: combinar estabilidad en dólares digitales con opciones según tu plazo. Recuerda que yo te oriento, pero tú siempre tienes el control y decides antes de mover tu plata.`,
+      timestamp: currentTimeLabel(),
+      investmentCard: {
+        badge: 'Inversión asistida · Simulado',
+        title: 'Explora perfiles y escenarios de inversión',
+        summary:
+          'Compara portafolios conservadores, balanceados y de crecimiento según tus metas, sin arriesgar dinero real.',
+      },
+    }
+  }
+
   // 4. SEPARACIÓN ESTRICTA: Consejo / duda / ingreso reportado vs orden directa de envío
   // Si hay frases de duda, pregunta o relato de ingreso, NUNCA crear borrador de transferencia ni asignar destinatario.
   const hasAdviceOrDoubtCue =
-    /\b(me llegaron|me llego|recibi|me pagaron|estaba trabajando|gane|no se que hacer|que me recomiendas|que opinas|que deberia|deberia|sera que|tu que dices|que hago|consejo|vale la pena|mejor ahorrar|ahorrar|ahorro|invertir|inflacion)\b/.test(
+    /\b(me llegaron|me llego|recibi|me pagaron|estaba trabajando|gane|no se que hacer|que me recomiendas|que opinas|que deberia|deberia|sera que|tu que dices|que hago|consejo|vale la pena|mejor ahorrar|ahorrar|ahorro|inflacion)\b/.test(
       normalized,
     ) && !/\b(cuanto son|cuanto es|convertir|conversion|tasa)\b/.test(normalized)
 

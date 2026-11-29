@@ -15,6 +15,12 @@ export interface AssistantTopUpCard {
   readonly summary: string
 }
 
+export interface AssistantInvestmentCard {
+  readonly badge: string
+  readonly title: string
+  readonly summary: string
+}
+
 export interface QuickCommandChip {
   readonly id: string
   readonly label: string
@@ -34,5 +40,6 @@ export interface AssistantMessage {
   }
   readonly protectionCard?: AssistantProtectionCard
   readonly topUpCard?: AssistantTopUpCard
+  readonly investmentCard?: AssistantInvestmentCard
   readonly quickReplies?: readonly QuickCommandChip[]
 }
