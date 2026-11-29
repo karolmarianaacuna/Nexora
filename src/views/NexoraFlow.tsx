@@ -7,6 +7,7 @@ import { AssistantView } from './AssistantView'
 import { CrearBolsilloView } from './bolsillo/crear/CrearBolsilloView'
 import { GoalsView } from './GoalsView'
 import { HomeView } from './HomeView'
+import { LoginSuccessView } from './LoginSuccessView'
 import { VerificationView } from './IdentityViews'
 import { RegisterView } from './AccessViews'
 import { OnboardingView } from './OnboardingView'
@@ -16,6 +17,7 @@ import { WelcomeView } from './WelcomeView'
 
 type Route =
   | 'welcome'
+  | 'login-success'
   | 'register'
   | 'verification'
   | 'onboarding'
@@ -35,7 +37,7 @@ export function NexoraFlow() {
   const [protectionReturnRoute, setProtectionReturnRoute] = useState<'home' | 'transfers' | 'assistant'>('home')
 
   function onLogin(nextAccount: Account) {
-    if (nextAccount.status === 'active') setRoute('home')
+    if (nextAccount.status === 'active') setRoute('login-success')
     else if (nextAccount.status === 'pending_onboarding') setRoute('onboarding')
     else setRoute('verification')
   }
@@ -64,6 +66,9 @@ export function NexoraFlow() {
   }
   if (route === 'register') {
     return <RegisterView onBack={() => setRoute('welcome')} onLogin={() => setRoute('welcome')} onRegistered={onRegistered} />
+  }
+  if (route === 'login-success' && account) {
+    return <LoginSuccessView account={account} onContinue={() => setRoute('home')} />
   }
   if (route === 'verification' && pendingAccount) {
     return <VerificationView account={pendingAccount} onBack={() => setRoute('welcome')} onVerified={() => setRoute('onboarding')} />

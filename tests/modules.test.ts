@@ -17,7 +17,10 @@ import {
   QR_LINK_EXAMPLES,
   analyzeProtectionInput,
 } from '../src/features/protection/service.ts'
-import { processAssistantPrompt } from '../src/features/assistant/service.ts'
+import {
+  createInitialAssistantMessages,
+  processAssistantPrompt,
+} from '../src/features/assistant/service.ts'
 
 test('transfers GPS compares 3 routes and highlights real savings for Nexora Directo USDC', () => {
   const routes = compareTransferRoutes(250000, 'COP', 'CLP')
@@ -135,6 +138,32 @@ test('wallet initializes realistic simulated balance, debits transfers, records 
 
   const afterTopUp = walletService.topUpTestBalance(account.id)
   assert.ok(afterTopUp.balanceMinorUnits > afterDebit.balanceMinorUnits)
+
+  // Remesa entrante Anti-Pasamanos suma saldo y registra movimiento entrante
+  const { wallet: afterRemittance, transfer: remittanceTx } = walletService.creditRemittance(
+    account.id,
+    125000000,
+    {
+      referenceCode: 'REM-9999',
+      planSummary: '50% COP · 35% USDC (+5.2%) · 15% BTC/Oro',
+      recipientName: 'Remesa recibida (+$300 USDC)',
+      recipientTag: '@laurademo-TEST',
+      targetCountryName: 'Plan Inteligente',
+      sourceCurrency: 'COP',
+      targetCurrency: 'USDC',
+      sendAmount: 1250000,
+      feeAmount: 0,
+      totalDebit: 1250000,
+      walletDebitMinorUnits: 125000000,
+      walletCurrency: 'COP',
+      recipientAmount: 300,
+      routeName: 'Plan Inteligente',
+      createdAt: 'hoy',
+    },
+  )
+  assert.equal(afterRemittance.balanceMinorUnits, afterTopUp.balanceMinorUnits + 125000000)
+  assert.equal(remittanceTx.direction, 'in')
+  assert.equal(walletService.getLatestTransfer(account.id)?.direction, 'in')
 })
 
 test('protection engine distinguishes scams from legitimate messages and QRs', () => {
@@ -156,6 +185,10 @@ test('protection engine distinguishes scams from legitimate messages and QRs', (
 })
 
 test('assistant separates personal accountant advice from direct transfer commands and never invents recipients', () => {
+  // 0. Saludo inicial siempre capitaliza la primera letra del nombre
+  const initialMsgs = createInitialAssistantMessages('johan')
+  assert.match(initialMsgs[0].text, /¡Hola, Johan!/)
+
   // 1. Duda / relato de ingreso con mención de enviar => NO crea borrador ni asigna contacto, responde con chips contextuales
   const doubtWithSendWord = processAssistantPrompt(
     'Estaba trabajando y me llegaron 40.000 pesos, no sé qué hacer, ¿será que los mando o los ahorro?',

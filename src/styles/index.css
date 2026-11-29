@@ -170,7 +170,15 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .nx-phone-real .nx-content--full-bleed { padding: 0; }
+.nx-content:has(.nx-login-success) { inset: 0; overflow: hidden; }
+.nx-phone-real .nx-content:has(.nx-login-success) { padding: 0; }
 .nx-content:has(.nx-welcome) { overflow: hidden; }
+.nx-content:has(.nx-welcome) { background: linear-gradient(to bottom, #fff 0 calc(100% - 22px), #24505C calc(100% - 22px)); }
+.nx-screen:has(.nx-welcome) .nx-content { top: 50px; }
+.nx-screen:has(.nx-welcome) { background: #fff; }
+.nx-screen:has(.nx-welcome)::after { position: absolute; z-index: 0; right: 0; bottom: 0; left: 0; height: 22px; background: #24505C; content: ""; pointer-events: none; }
+.nx-screen:has(.nx-welcome) .nx-home { background: #fff; }
+.nx-phone-real .nx-content:has(.nx-welcome) { background: linear-gradient(to bottom, #fff 0 calc(100% - env(safe-area-inset-bottom)), #24505C calc(100% - env(safe-area-inset-bottom))); }
 .nx-content:has(.nx-welcome input:focus) { overflow-y: auto; }
 
 /* ===================================================================
@@ -320,3 +328,40 @@ body {
 .nx-screen:has(.nx-hero-oscuro) .nx-statusbar {
   color: #fff;
 }
+/* Preferencias de lectura del usuario: se aplican a todas las vistas dentro del teléfono. */
+.nx-content.nx-app-text-large { --nx-app-text-scale: 1.12; }
+.nx-content.nx-app-text-largest { --nx-app-text-scale: 1.24; }
+.nx-content.nx-app-text-large [class~="text-xs"] { font-size: calc(.75rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-sm"] { font-size: calc(.875rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-base"] { font-size: calc(1rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-lg"] { font-size: calc(1.125rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-xl"] { font-size: calc(1.25rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-2xl"] { font-size: calc(1.5rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[9px]"] { font-size: calc(9px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[10px]"] { font-size: calc(10px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[11px]"] { font-size: calc(11px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[13px]"] { font-size: calc(13px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[14px]"] { font-size: calc(14px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[15px]"] { font-size: calc(15px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[15.5px]"] { font-size: calc(15.5px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[17px]"] { font-size: calc(17px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[22px]"] { font-size: calc(22px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-large [class~="text-[30px]"] { font-size: calc(30px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-xs"] { font-size: calc(.75rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-sm"] { font-size: calc(.875rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-base"] { font-size: calc(1rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-lg"] { font-size: calc(1.125rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-xl"] { font-size: calc(1.25rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-2xl"] { font-size: calc(1.5rem * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[9px]"] { font-size: calc(9px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[10px]"] { font-size: calc(10px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[11px]"] { font-size: calc(11px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[13px]"] { font-size: calc(13px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[14px]"] { font-size: calc(14px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[15px]"] { font-size: calc(15px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[15.5px]"] { font-size: calc(15.5px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[17px]"] { font-size: calc(17px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[22px]"] { font-size: calc(22px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-text-largest [class~="text-[30px]"] { font-size: calc(30px * var(--nx-app-text-scale)) !important; }
+.nx-content.nx-app-high-contrast { filter: contrast(1.15); }
+.nx-content.nx-app-reduce-motion *, .nx-content.nx-app-reduce-motion *::before, .nx-content.nx-app-reduce-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }

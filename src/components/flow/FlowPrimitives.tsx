@@ -1,10 +1,14 @@
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { NexoraIllustration, NexoraWordmark, type NexoraIllustrationKind } from './NexoraIllustration'
+import type { AccessibilityPreferences } from '../../features/auth/models'
+import { NexoraIllustration, NexoraMark, NexoraWordmark, type NexoraIllustrationKind } from './NexoraIllustration'
 import './FlowPrimitives.css'
 
 interface FlowPageProps {
   readonly eyebrow?: string
+  readonly progress?: { readonly current: number; readonly total: number; readonly label: string }
+  readonly accessibilityOverride?: AccessibilityPreferences
+  readonly brandMark?: boolean
   readonly title: ReactNode
   readonly description?: string
   readonly hero?: NexoraIllustrationKind
@@ -15,9 +19,9 @@ interface FlowPageProps {
   readonly className?: string
 }
 
-export function FlowPage({ eyebrow, title, description, hero, children, back, topAction, heroContent, className = '' }: FlowPageProps) {
+export function FlowPage({ eyebrow, progress, accessibilityOverride, brandMark = false, title, description, hero, children, back, topAction, heroContent, className = '' }: FlowPageProps) {
   const { account, pendingAccount } = useAuth()
-  const accessibility = account?.preferences.accessibility ?? pendingAccount?.preferences.accessibility
+  const accessibility = accessibilityOverride ?? account?.preferences.accessibility ?? pendingAccount?.preferences.accessibility
   const accessibilityClass = accessibility
     ? ` nx-flow--text-${accessibility.textSize}${accessibility.highContrast ? ' nx-flow--high-contrast' : ''}${accessibility.reducedMotion ? ' nx-flow--reduce-motion' : ''}`
     : ''
@@ -27,16 +31,18 @@ export function FlowPage({ eyebrow, title, description, hero, children, back, to
       <a className="nx-skip-link" href="#nx-flow-content">Saltar al contenido principal</a>
       <header className="nx-flow__topbar">
         {back && <button aria-label="Volver" className="nx-flow__back" onClick={back} type="button">←</button>}
-        <NexoraWordmark />
+        {brandMark ? <span aria-label="Nexora" className="nx-flow__brand-lockup"><NexoraMark /><span>exora<span>.</span></span></span> : <NexoraWordmark />}
         <span className="nx-flow__topbar-note">by Agentes P</span>
         {topAction}
       </header>
       <section className="nx-flow__content" id="nx-flow-content">
         {heroContent ?? (hero && <NexoraIllustration kind={hero} />)}
-        {eyebrow && <p className="nx-flow__eyebrow">{eyebrow}</p>}
-        <h1 className="nx-flow__title">{title}</h1>
-        {description && <p className="nx-flow__description">{description}</p>}
-        {children}
+        <div className="nx-flow__body">
+          {progress ? <div aria-label={`${progress.label}: ${progress.current} de ${progress.total}`} aria-valuemax={progress.total} aria-valuemin={0} aria-valuenow={progress.current} className="nx-flow__progress" role="progressbar"><span style={{ width: `${Math.round((progress.current / progress.total) * 100)}%` }} /></div> : eyebrow && <p className="nx-flow__eyebrow">{eyebrow}</p>}
+          <h1 className="nx-flow__title">{title}</h1>
+          {description && <p className="nx-flow__description">{description}</p>}
+          {children}
+        </div>
       </section>
       <footer className="nx-flow__footer">
         <span>Tu plata, tus decisiones.</span>
