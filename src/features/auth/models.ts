@@ -127,7 +127,13 @@ export interface PassportEvent {
   readonly metadata?: Readonly<Record<string, string>>
 }
 
-export type StampId = 'first-step' | 'borderless' | 'first-exchange' | 'money-received' | 'frequent-sender' | 'global-legend' | 'multicurrency' | 'saver' | 'protected' | 'future-home' | 'united-family' | 'learner' | 'smart-route' | 'goal-achieved' | 'organized' | 'global-explorer'
+export type StampId =
+  | 'first-step' | 'borderless' | 'first-exchange' | 'money-received'
+  | 'frequent-sender' | 'global-legend' | 'multicurrency' | 'saver'
+  | 'protected' | 'future-home' | 'united-family' | 'learner'
+  | 'smart-route' | 'goal-achieved' | 'organized' | 'global-explorer'
+  | 'global-connector' | 'financial-strategist' | 'conscious-investor'
+  | 'digital-guardian' | 'financial-master'
 
 export interface PassportStamp {
   readonly id: StampId

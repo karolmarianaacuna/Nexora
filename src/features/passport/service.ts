@@ -20,6 +20,11 @@ export const STAMP_DEFINITIONS: readonly StampDefinition[] = [
   { id:'goal-achieved', name:'Meta cumplida', description:'Alcanzaste una meta de ahorro.', icon:'target', category:'Metas', condition:'Completar una meta registrada.' },
   { id:'organized', name:'Finanzas en orden', description:'Completaste un presupuesto.', icon:'chart', category:'Bienestar', condition:'Completar la organización del presupuesto.' },
   { id:'global-explorer', name:'Explorador global', description:'Completaste la planificación internacional.', icon:'compass', category:'Global', condition:'Completar la misión de planificación internacional.' },
+  { id:'global-connector', name:'Conector global', description:'Conectaste tu experiencia financiera con otro país.', icon:'network', category:'Global', condition:'Completar una planificación o operación internacional verificada.' },
+  { id:'financial-strategist', name:'Estratega financiero', description:'Organizaste tus finanzas y aplicaste una ruta inteligente.', icon:'strategy', category:'Bienestar', condition:'Registrar un presupuesto organizado y utilizar una ruta inteligente.' },
+  { id:'conscious-investor', name:'Inversionista consciente', description:'Comprendiste antes de evaluar una oportunidad de inversión.', icon:'invest', category:'Inversión', condition:'Completar una actividad educativa de inversión verificada.' },
+  { id:'digital-guardian', name:'Guardián digital', description:'Activaste protecciones verificadas para tu cuenta.', icon:'guardian', category:'Seguridad', condition:'Activar protección financiera o completar una configuración de seguridad.' },
+  { id:'financial-master', name:'Maestro financiero', description:'Integraste educación, metas y organización financiera.', icon:'master', category:'Maestría', condition:'Completar educación, una meta y el presupuesto financiero.' },
 ]
 
 export const MISSIONS: readonly MissionDefinition[] = [
@@ -49,6 +54,11 @@ const stampRules: ReadonlyArray<{ id: StampId; matches: (events: readonly Passpo
   { id: 'goal-achieved', matches: e => e.some(x => x.type === 'savings_goal_completed') },
   { id: 'organized', matches: e => e.some(x => x.type === 'budget_organized') },
   { id:'global-explorer', matches:e => e.some(x => x.type === 'international_planning_completed') },
+  { id:'global-connector', matches:e => e.some(x => x.type === 'international_planning_completed') || e.some(x => x.type === 'international_transfer_completed') },
+  { id:'financial-strategist', matches:e => e.some(x => x.type === 'budget_organized') && e.some(x => x.type === 'smart_route_used') },
+  { id:'conscious-investor', matches:e => e.some(x => x.type === 'education_completed') && e.some(x => x.metadata?.topic === 'investment') },
+  { id:'digital-guardian', matches:e => e.some(x => x.type === 'protection_activated') || e.some(x => x.type === 'security_configured') },
+  { id:'financial-master', matches:e => e.some(x => x.type === 'education_completed') && e.some(x => x.type === 'savings_goal_completed') && e.some(x => x.type === 'budget_organized') },
 ]
 
 export class PassportService {
@@ -69,12 +79,12 @@ export class PassportService {
 
   getLevel(passport: FinancialPassport) {
     const count = this.evaluate(passport).stamps.filter(stamp => ACTIVE_STAMP_IDS.has(stamp.id)).length
-    const thresholds = [0, 3, 6, 9, 12, 15]
+    const thresholds = [0, 4, 8, 12, 16, 20]
     const level = thresholds.filter(t => count >= t).length
     const nextAt = thresholds[level] ?? thresholds.at(-1)!
     const floor = thresholds[level - 1] ?? 0
     const progress = level === thresholds.length || nextAt === floor ? 100 : Math.round(((count - floor) / (nextAt - floor)) * 100)
-    return { level, name: ['', 'Viajero inicial', 'Explorador financiero', 'Viajero internacional', 'Ciudadano sin fronteras', 'Embajador Nexora', 'Leyenda Nexora'][level] ?? 'Leyenda Nexora', progress, totalProgress: Math.round(count / 15 * 100), nextAt }
+    return { level, name: ['', 'Viajero inicial', 'Explorador financiero', 'Viajero internacional', 'Ciudadano sin fronteras', 'Embajador Nexora', 'Leyenda Nexora'][level] ?? 'Leyenda Nexora', progress, totalProgress: Math.round(count / 20 * 100), nextAt }
   }
 
   getCountries(passport: FinancialPassport): readonly string[] { return [...new Set(passport.events.filter(e => e.type === 'international_transfer_completed').flatMap(e => [e.metadata?.originCountry, e.metadata?.destinationCountry]).filter((x): x is string => Boolean(x)))] }

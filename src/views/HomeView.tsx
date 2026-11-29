@@ -7,6 +7,7 @@ import { nexoraServices } from '../lib/nexora-services'
 import { getErrorMessage } from '../utils/errors'
 import { TarjetaBolsilloMultipais } from './bolsillo/crear/TarjetaBolsilloMultipais'
 import { PassportView } from './PassportView'
+import { PassportEntryCard } from '../components/passport/PassportEntryCard'
 
 interface HomeViewProps {
   readonly account: Account
@@ -727,32 +728,7 @@ export function HomeView({
 
         {/* Lista inferior minimalista: Passport + Movimientos + Seguridad y Anti-Estafas */}
         <section aria-label="Resumen y seguridad" className="space-y-3">
-          <button
-            className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border border-petroleo/8 bg-white p-3.5 text-left transition-transform hover:border-coral/30 active:scale-[0.98]"
-            onClick={() => setShowPassport(true)}
-            type="button"
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-petroleo text-menta">
-              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path d="M5 3h12a2 2 0 012 2v16H7a2 2 0 01-2-2V3z" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M8 3v18M11 8h5M11 12h5" strokeLinecap="round" />
-              </svg>
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <strong className="text-xs font-extrabold text-petroleo">Pasaporte financiero</strong>
-                <span className="shrink-0 rounded-full bg-menta px-2 py-0.5 text-[9px] font-extrabold text-petroleo">
-                  {passport ? 'Activo' : 'Pendiente'}
-                </span>
-              </div>
-              <p className="mt-0.5 truncate text-[11px] text-oceano/80">
-                Sellos, misiones y conexiones internacionales
-              </p>
-            </div>
-            <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-coral" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-              <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+          <PassportEntryCard onClick={() => setShowPassport(true)} />
 
           <div className="overflow-hidden rounded-2xl border border-petroleo/8 bg-white">
             <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
